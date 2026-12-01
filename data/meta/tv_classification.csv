@@ -1508,6 +1508,7 @@ IPRINGLTD,IP Rings Limited,stock,Producer Manufacturing,Industrial Conglomerates
 IPSL,Integrated Personnel Services Ltd.,stock,Commercial Services,Personnel Services,12.970800000000002
 IRB,IRB Infrastructure Developers Limited,stock,Industrial Services,Engineering & Construction,32.7071
 IRBINVIT,IRB InvIT Fund,fund,Finance,Real Estate Investment Trusts,91.30340000000001
+IRBIT,IRB Infrastructure Trust,stock,Miscellaneous,Investment Trusts/Mutual Funds,0.05389999999999863
 IRCON,IRCON International Ltd.,stock,Industrial Services,Engineering & Construction,34.8306
 IRCTC,Indian Railway Catering & Tourism Corp. Ltd.,stock,Consumer Services,Other Consumer Services,37.603500000000004
 IREDA,Indian Renewable Energy Development Agency Ltd.,stock,Finance,Finance/Rental/Leasing,28.2429
@@ -1996,7 +1997,7 @@ MGL,Mahanagar Gas Ltd,stock,Utilities,Gas Distributors,57.49999999999999
 MGSL,Matrix Geo Solutions Ltd.,stock,Industrial Services,Engineering & Construction,
 MHHL,Mohini Health & Hygiene Ltd.,stock,Health Technology,Medical Specialties,100.0
 MHLXMIRU,Mahalaxmi Rubtech Ltd,stock,Process Industries,Industrial Specialties,35.611
-MHRIL,Mahindra Holidays & Resorts India Limited,stock,Consumer Services,Other Consumer Services,27.352899999999998
+MHRIL,Mahindra Holidays & Resorts India Limited,stock,Consumer Services,Other Consumer Services,27.3529
 MICEL,MIC Electronics Limited,stock,Health Technology,Medical Specialties,27.723599999999998
 MICROPRO,Micropro Software Solutions Limited,stock,Technology Services,Packaged Software,
 MID150,Kotak Nifty Midcap 150 ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -2437,6 +2438,7 @@ PIRAMALFIN,Piramal Finance Limited,stock,Finance,Finance/Rental/Leasing,53.5392
 PITTIENG,Pitti Engineering Ltd.,stock,Producer Manufacturing,Industrial Machinery,43.262699999999995
 PIXTRANS,PIX Transmissions Ltd,stock,Producer Manufacturing,Miscellaneous Manufacturing,33.1544
 PKTEA,Peria Karamalai Tea & Produce Co. Ltd.,stock,Process Industries,Agricultural Commodities/Milling,
+PLADAINFO,Plada Infotech Services Limited,stock,Commercial Services,Miscellaneous Commercial Services,
 PLASTIBLEN,Plastiblends India Limited,stock,Process Industries,Chemicals: Major Diversified,32.7289
 PLATIND,Platinum Industries Limited,stock,Process Industries,Chemicals: Major Diversified,24.0016
 PLAZACABLE,Plaza Wires Limited,stock,Producer Manufacturing,Electrical Products,28.0694
@@ -3425,7 +3427,7 @@ VEDPOWER,Vedanta Power Ltd,stock,Utilities,Electric Utilities,41.5466
 VEEDOL,Veedol Corp. Ltd,stock,Energy Minerals,Oil Refining/Marketing,35.0363
 VEEFIN,Veefin Solutions Ltd.,stock,Technology Services,Packaged Software,47.4303
 VEEGALAND,Veegaland Developers Limited,stock,Finance,Real Estate Development,
-VEEKAYEM,Veekayem Fashion And Apparels Limited,stock,Process Industries,Textiles,60.3284
+VEEKAYEM,Veekayem Fashion And Apparels Limited,stock,Process Industries,Textiles,60.328399999999995
 VELJAN,Veljan Denison Limited,stock,Producer Manufacturing,Industrial Machinery,13.0533
 VENKEYS,Venky's (India) Limited,stock,Process Industries,Agricultural Commodities/Milling,40.5145
 VENTIVE,Ventive Hospitality Limited,stock,Consumer Services,Hotels/Resorts/Cruise lines,11.066699999999999
@@ -3492,7 +3494,7 @@ VIVIDHA,Visagar Polytex Limited,stock,Process Industries,Textiles,22.7453
 VIVIMEDLAB,Vivimed Labs Limited,stock,Health Technology,Pharmaceuticals: Major,60.30459999999999
 VIVO,Vivo Collaboration Solutions Limited,stock,Technology Services,Information Technology Services,
 VIVOBIOT,Vivo Bio Tech Ltd.,stock,Distribution Services,Medical Distributors,
-VIYASH,Viyash Scientific Limited,stock,Health Technology,Pharmaceuticals: Major,44.2104
+VIYASH,Viyash Scientific Limited,stock,Health Technology,Pharmaceuticals: Major,44.21040000000001
 VLEGOV,VL E-Governance & IT Solutions Ltd.,stock,Technology Services,Information Technology Services,60.757600000000004
 VLINFRA,V.L.Infraprojects Limited,stock,Industrial Services,Engineering & Construction,
 VLSFINANCE,V L S Finance Limited,stock,Finance,Investment Banks/Brokers,32.063
