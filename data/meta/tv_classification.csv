@@ -838,7 +838,6 @@ DPABHUSHAN,D. P. Abhushan Ltd.,stock,Retail Trade,Specialty Stores,18.9853
 DPEL,Divine Power Energy Ltd.,stock,Producer Manufacturing,Electrical Products,
 DPSCLTD,India Power Corp. Ltd.,stock,Utilities,Electric Utilities,40.5002
 DPWIRES,DP Wires Ltd.,stock,Producer Manufacturing,Metal Fabrication,22.089799999999997
-DRAGARWQ,Dr. Agarwal'S Eye Hospital Limited,stock,Health Services,Medical/Nursing Services,18.99460000000002
 DRCSYSTEMS,DRC Systems India Limited,stock,Technology Services,Packaged Software,
 DREAMFOLKS,Dreamfolks Services Limited,stock,Transportation,Other Transportation,34.283199999999994
 DREDGECORP,Dredging Corporation of India Limited,stock,Transportation,Marine Shipping,26.5285
@@ -880,7 +879,7 @@ ECOSMOBLTY,ECOS (India) Mobility & Hospitality Limited,stock,Finance,Finance/Ren
 EDELALTS,EAAA India Alternatives Limited,stock,Finance,Investment Managers,
 EDELWEISS,Edelweiss Financial Services Limited,stock,Finance,Investment Banks/Brokers,63.729
 EDUCOMP,Educomp Solutions Limited,stock,Commercial Services,Miscellaneous Commercial Services,49.244200000000006
-EENERGY,Edelweiss Nifty Energy ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
+EENERGY,Edelweiss Nifty Energy ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 EEPL,Eppeltone Engineers Limited,stock,Producer Manufacturing,Electrical Products,34.9509
 EFACTOR,E Factor Experiences Ltd.,stock,Commercial Services,Miscellaneous Commercial Services,100.0
 EFCIL,EFC (I) Ltd.,stock,Distribution Services,Wholesale Distributors,40.4089
@@ -1492,7 +1491,7 @@ INSUREIETF,ICICI Prudential BSE Insurance ETF Exchange Traded Fund Units,fund,Mi
 INTEGRITY,Integrity Infrabuild Developers Limited,stock,Industrial Services,Engineering & Construction,
 INTELLECT,Intellect Design Arena Ltd,stock,Technology Services,Packaged Software,54.50279999999999
 INTENTECH,Intense Technologies Limited,stock,Technology Services,Information Technology Services,92.0442
-INTERARCH,INTERARCH BLDNG SOLTN LTD,stock,Producer Manufacturing,Building Products,
+INTERARCH,Interarch Building Solutions Limited,stock,Producer Manufacturing,Building Products,
 INTERNET,Mirae Asset Nifty India Internet ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 INTLCONV,International Conveyors Ltd.,stock,Producer Manufacturing,Miscellaneous Manufacturing,28.345100000000006
 INVENTURE,Inventure Growth & Securities Ltd.,stock,Finance,Investment Banks/Brokers,43.1048
@@ -2036,7 +2035,7 @@ MMP,MMP Industries Ltd.,stock,Non-Energy Minerals,Other Metals/Minerals,22.8902
 MMTC,MMTC Limited,stock,Distribution Services,Wholesale Distributors,10.0731
 MMWL,Media Matrix Worldwide Limited,stock,Technology Services,Information Technology Services,7.5032000000000085
 MNC,Kotak Nifty MNC Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-MO10YGSEC,Motilal Oswal Nifty 10 yr Benchmark G-Sec ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
+MO10YGSEC,Motilal Oswal Nifty 10 yr Benchmark G-Sec ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOALPHA50,Motilal Oswal Nifty Alpha 50 ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOBANK10,Motilal Oswal Mutual Fund - Motilal Oswal BSE Top 10 Banks ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOBIKWIK,One Mobikwik Systems Limited,stock,Commercial Services,Miscellaneous Commercial Services,43.425
@@ -2050,7 +2049,7 @@ MODISONLTD,Modison Limited,stock,Industrial Services,Engineering & Construction,
 MODTHREAD,Modern Threads (India) Ltd,stock,Process Industries,Textiles,
 MOENERGY,Motilal Oswal Nifty Energy ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOGOLD,Motilal Oswal Gold ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-MOGROWTH,Motilal Oswal Nifty500 Growth 50 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
+MOGROWTH,Motilal Oswal Nifty500 Growth 50 ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOGSEC,MOTILAL OSWAL 5 YEAR G-SEC ETF Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOHEALTH,Motilal Oswal S&P BSE Healthcare ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOHITE,Mohite Industries Ltd.,stock,Process Industries,Textiles,
@@ -2092,12 +2091,12 @@ MONTECARLO,Monte Carlo Fashions Ltd.,stock,Consumer Non-Durables,Apparel/Footwea
 MONTEIL,Monteil Limited,stock,Consumer Non-Durables,Apparel/Footwear,44.094
 MOOILGAS,Motilal Oswal Nifty Oil & Gas ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOPSE,Motilal Oswal Nifty PSE ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-MOPSUBANK,Motilal Oswal Nifty PSU Bank ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-MOPVTBANK,Motilal Oswal Nifty Private Bank ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
+MOPSUBANK,Motilal Oswal Nifty PSU Bank ETF Exchange Traded Funds Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
+MOPVTBANK,Motilal Oswal Nifty Private Bank ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOQUALITY,Motilal Oswal S&P BSE Quality ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MORARJEE,Morarjee Textiles Limited,stock,Process Industries,Textiles,
 MOREALTY,Motilal Oswal Nifty Realty ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-MOREIT,Motilal Oswal Nifty REITs & Realty ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
+MOREIT,Motilal Oswal Nifty REITs & Realty ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOREPENLAB,Morepen Laboratories Limited,stock,Health Technology,Pharmaceuticals: Major,57.3519
 MOS,MOS Utility Ltd.,stock,Technology Services,Internet Software/Services,
 MOSCHIP,Moschip Technologies Ltd,stock,Electronic Technology,Semiconductors,56.0484
@@ -3514,7 +3513,6 @@ VPRPL,Vishnu Prakash R Punglia Ltd.,stock,Industrial Services,Engineering & Cons
 VR,V R Infraspace Ltd.,stock,Finance,Real Estate Development,
 VRAJ,Vraj Iron & Steel Ltd.,stock,Non-Energy Minerals,Steel,
 VRLLOG,VRL Logistics Ltd.,stock,Transportation,Trucking,39.76070000000001
-VSCL,Vadivarhe Speciality Chemicals Ltd.,stock,Process Industries,Chemicals: Specialty,
 VSSL,Vardhman Special Steels Limited,stock,Non-Energy Minerals,Steel,22.2939
 VSTIND,VST Industries Limited,stock,Consumer Non-Durables,Tobacco,37.9829
 VSTL,Vibhor Steel Tubes Ltd.,stock,Non-Energy Minerals,Steel,77.16770000000001
