@@ -190,7 +190,7 @@ AMRUTANJAN,Amrutanjan Health Care Limited,stock,Health Technology,Pharmaceutical
 ANANDRATHI,Anand Rathi Wealth Ltd.,stock,Finance,Investment Managers,61.6426
 ANANTAM,Anantam Highways Trust,stock,Miscellaneous,Investment Trusts/Mutual Funds,
 ANANTRAJ,Anant Raj Ltd.,stock,Consumer Durables,Homebuilding,37.7293
-ANAWIL,Anawil Wire & Engineering Ltd.,stock,Producer Manufacturing,Metal Fabrication,30.0069
+ANAWIL,Anawil Wire & Engineering Ltd.,stock,Producer Manufacturing,Electrical Products,30.0069
 ANDHRAPAP,Andhra Paper Ltd.,stock,Process Industries,Pulp & Paper,22.5018
 ANDHRSUGAR,Andhra Sugars Limited,stock,Process Industries,Chemicals: Specialty,53.0553
 ANDREWYU,Andrew Yule & Co. Ltd.,stock,Producer Manufacturing,Industrial Machinery,8.5512
@@ -1556,7 +1556,6 @@ JAINAM,Jainam Ferro Alloys (I) Ltd.,stock,Producer Manufacturing,Metal Fabricati
 JAINIK,Jainik Power and Cables Ltd.,stock,Non-Energy Minerals,Aluminum,
 JAINREC,Jain Resource Recycling Limited,stock,Non-Energy Minerals,Other Metals/Minerals,18.230800000000002
 JAIPURKURT,Nandani Creation Ltd.,stock,Consumer Non-Durables,Apparel/Footwear,48.956100000000006
-JAKHARIA,Jakharia Fabric Ltd.,stock,Process Industries,Textiles,31.587500000000002
 JALAN,Jalan Transolutions (India) Limited,stock,Transportation,Air Freight/Couriers,26.476899999999997
 JAMNAAUTO,Jamna Auto Industries Limited,stock,Producer Manufacturing,Auto Parts: OEM,53.7598
 JARO,Jaro Institute of Technology Management and Research Limited,stock,Technology Services,Internet Software/Services,35.7131
@@ -1572,7 +1571,6 @@ JAYSREETEA,Jay Shree Tea & Industries Ltd.,stock,Process Industries,Agricultural
 JBMA,JBM Auto Limited,stock,Producer Manufacturing,Auto Parts: OEM,16.991799999999998
 JENBURPH,Jenburkt Pharmaceuticals Ltd,stock,Health Technology,Pharmaceuticals: Major,48.7806
 JETFREIGHT,Jet Freight Logistics Ltd.,stock,Transportation,Airlines,26.6399
-JETKNIT,Jet Knitwears Ltd.,stock,Consumer Non-Durables,Apparel/Footwear,
 JEYYAM,Jeyyam Global Foods Limited,stock,Consumer Non-Durables,Food: Major Diversified,
 JFLLIFE,JFL Life Sciences Limited,stock,Health Technology,Pharmaceuticals: Major,
 JGCHEM,JG Chemicals Limited,stock,Process Industries,Chemicals: Specialty,24.9037
@@ -2918,6 +2916,7 @@ SHREEKARNI,Shree Karni Fabcom Limited,stock,Process Industries,Textiles,
 SHREEOSFM,Shree OSFM E-Mobility Limited,stock,Transportation,Other Transportation,
 SHREEPUSHK,Shree Pushkar Chemicals & Fertilisers Ltd.,stock,Process Industries,Chemicals: Specialty,29.490600000000004
 SHREERAMA,Shree Rama Multi-Tech Limited,stock,Process Industries,Containers/Packaging,32.323800000000006
+SHREESIDHI,SHREE SIDDHIVINAYAK G I L,stock,Process Industries,Agricultural Commodities/Milling,
 SHREMINVIT,Shrem Infra Invest Private Limited,stock,Miscellaneous,Investment Trusts/Mutual Funds,53.242900000000006
 SHRENIK,Shrenik Limited,stock,Distribution Services,Wholesale Distributors,99.5609
 SHREYANIND,Shreyans Industries Limited,stock,Process Industries,Pulp & Paper,
@@ -3230,7 +3229,7 @@ TECHNOCRAF,Technocraft Ventures Limited,stock,Industrial Services,Engineering & 
 TECHNOE,Techno Electric & Engineering Company Limited,stock,Industrial Services,Engineering & Construction,43.076899999999995
 TECHNVISN,TechNVision Ventures Ltd.,stock,Technology Services,Data Processing Services,6.679099999999999
 TECILCHEM,TECIL Chemicals & Hydro Power Ltd,stock,Process Industries,Chemicals: Major Diversified,
-TEGA,Tega Industries Ltd.,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,32.793000000000006
+TEGA,Tega Industries Ltd.,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,32.793
 TEJA,Teja Engineering Industries Limited,stock,Industrial Services,Engineering & Construction,26.8502
 TEJASCARGO,Tejas Cargo India Limited,stock,Transportation,Air Freight/Couriers,
 TEJASNET,Tejas Networks Ltd.,stock,Electronic Technology,Telecommunications Equipment,45.1844
@@ -3335,6 +3334,7 @@ TURTLEMINT,Turtlemint Fintech Solutions Limited,stock,Finance,Insurance Brokers/
 TUTIALKA,Tuticorin Alkali Chemicals & Fertilizers Limited,stock,Process Industries,Chemicals: Specialty,8.7664
 TVSELECT,TVS Electronics Limited,stock,Electronic Technology,Electronic Equipment/Instruments,33.4538
 TVSHLTD,TVS Holdings Limited,stock,Producer Manufacturing,Auto Parts: OEM,27.871499999999997
+TVSINVIT,TVS Infrastructure Trust Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 TVSMOTOR,TVS Motor Company Limited,stock,Consumer Durables,Motor Vehicles,47.7457
 TVSSCS,TVS Supply Chain Solutions Ltd.,stock,Transportation,Air Freight/Couriers,34.0085
 TVSSRICHAK,TVS Srichakra Limited,stock,Consumer Durables,Automotive Aftermarket,46.3459
