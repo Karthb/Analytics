@@ -128,6 +128,7 @@ AILIMITED,Abhishek Integrations Ltd.,stock,Transportation,Other Transportation,
 AIMTRON,Aimtron Electronics Limited,stock,Electronic Technology,Electronic Components,28.865399999999998
 AIRAN,Airan Ltd.,stock,Technology Services,Information Technology Services,26.411800000000003
 AIROLAM,Airo Lam Ltd.,stock,Non-Energy Minerals,Forest Products,52.52440000000001
+AIRPRO,AIRPRO TECHNOLOGY INDIA L,stock,,,
 AISL,ANI Integrated Services Ltd.,stock,Commercial Services,Personnel Services,17.4199
 AJANTPHARM,Ajanta Pharma Limited,stock,Health Technology,Pharmaceuticals: Major,36.5131
 AJAXENGG,Ajax Engineering Ltd.,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,17.0714
@@ -213,7 +214,7 @@ ANURAS,Anupam Rasayan India Ltd.,stock,Health Technology,Pharmaceuticals: Major,
 ANYA,Anya Polytech & Fertilizers Limited,stock,Process Industries,Chemicals: Agricultural,
 ANZEN,Anzen India Energy Yield Plus Trust Units,stock,Miscellaneous,Investment Trusts/Mutual Funds,72.5467
 AONEGOLD,Angel One Gold ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-AONELIQUID,Angel One Nifty 1D Rate Liquid ETF - Growth Units Exchange Traded Fund,fund,,,
+AONELIQUID,Angel One Nifty 1D Rate Liquid ETF - Growth Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 AONENIFTY,Angel One Nifty 50 ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 AONESILVER,Angel One Silver ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 AONESTEELS,A-One Steels India Limited,stock,Non-Energy Minerals,Steel,
@@ -255,7 +256,6 @@ ARIHANTACA,Arihant Academy Ltd.,stock,Commercial Services,Miscellaneous Commerci
 ARIHANTCAP,Arihant Capital Markets Limited,stock,Finance,Investment Banks/Brokers,27.212099999999996
 ARIHANTSUP,Arihant Superstructures Limited,stock,Finance,Real Estate Development,19.8826
 ARIS,ArisInfra Solutions Limited,stock,Technology Services,Packaged Software,36.569
-ARISTO,Aristo Bio Tech and Lifescience Limited,stock,Process Industries,Chemicals: Agricultural,
 ARKADE,Arkade Developers Limited,stock,Consumer Durables,Homebuilding,17.740000000000002
 ARMANFIN,Arman Financial Services Limited,stock,Finance,Finance/Rental/Leasing,60.9324
 ARMEE,ArMee Infotech Limited,stock,Technology Services,Information Technology Services,
@@ -842,7 +842,6 @@ DREAMFOLKS,Dreamfolks Services Limited,stock,Transportation,Other Transportation
 DREDGECORP,Dredging Corporation of India Limited,stock,Transportation,Marine Shipping,26.5285
 DRONE,Drone Destination Ltd.,stock,Electronic Technology,Aerospace & Defense,
 DRREDDY,Dr. Reddy's Laboratories Ltd.,stock,Health Technology,Pharmaceuticals: Major,73.3135
-DRSDILIP,DRS Dilip Roadlines Ltd.,stock,Transportation,Trucking,
 DSFCL,DCM Shriram Fine Chemicals Limited,stock,Process Industries,Chemicals: Major Diversified,
 DSKULKARNI,DS Kulkarni Developers Ltd,stock,Finance,Real Estate Development,62.393699999999995
 DSSL,Dynacons Systems & Solutions Ltd.,stock,Technology Services,Information Technology Services,40.873200000000004
@@ -1035,7 +1034,7 @@ FMNL,Future Market Networks Limited,stock,Transportation,Air Freight/Couriers,14
 FOCE,Foce India Limited,stock,Consumer Durables,Other Consumer Specialties,
 FOCUS,Focus Lighting and Fixtures Ltd,stock,Producer Manufacturing,Electrical Products,39.826299999999996
 FONEBOX,Fonebox Retail Limited,stock,Retail Trade,Electronics/Appliance Stores,
-FOODLINK,FOODLINK F&B HOLD IND L,stock,Consumer Services,Restaurants,
+FOODLINK,Foodlink F&B Holdings (India) Limited,stock,Consumer Services,Restaurants,
 FOODSIN,Foods & Inns Ltd.,stock,Consumer Non-Durables,Food: Specialty/Candy,58.34830000000001
 FORCAS,Forcas Studio Limited,stock,Consumer Non-Durables,Apparel/Footwear,
 FORCEMOT,Force Motors Limited,stock,Consumer Durables,Motor Vehicles,36.7887
@@ -1873,7 +1872,6 @@ MAFANG,Mirae Asset NYSE FANG+ ETF Exchange Traded Fund Units,fund,Miscellaneous,
 MAFATIND,Mafatlal Industries Limited,stock,Process Industries,Textiles,24.925900000000002
 MAGADSUGAR,Magadh Sugar & Energy Ltd.,stock,Process Industries,Agricultural Commodities/Milling,17.1368
 MAGNUM,Magnum Ventures Limited.,stock,Process Industries,Pulp & Paper,
-MAGSON,Magson Retail and Distribution Limited,stock,Retail Trade,Food Retail,26.9299
 MAHABANK,Bank of Maharashtra,stock,Finance,Major Banks,26.3982
 MAHACOAL,Mahanadi Coalfields Limited,stock,Energy Minerals,Coal,
 MAHAPEXLTD,Maha Rashtra Apex Corporation Limited,stock,Finance,Finance/Rental/Leasing,
@@ -3529,7 +3527,6 @@ WAKEFIT,Wakefit Innovations Limited,stock,Retail Trade,Specialty Stores,25.04959
 WALCHANNAG,Walchandnagar Industries Limited,stock,Producer Manufacturing,Industrial Machinery,59.3653
 WALPAR,Walpar Nutritions Ltd.,stock,Health Technology,Pharmaceuticals: Other,
 WANBURY,Wanbury Limited,stock,Health Technology,Pharmaceuticals: Major,49.5418
-WARDINMOBI,Wardwizard Innovations & Mobility Ltd.,stock,Finance,Real Estate Development,65.73819999999999
 WATERBASE,Waterbase Limited,stock,Process Industries,Agricultural Commodities/Milling,28.839599999999997
 WATRANA,Watrana Rentals Limited,stock,Finance,Finance/Rental/Leasing,
 WCIL,Western Carriers (India) Limited,stock,Transportation,Air Freight/Couriers,26.6984
