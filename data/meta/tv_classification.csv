@@ -25,7 +25,7 @@ AARTISURF,Aarti Surfactants Ltd.,stock,Process Industries,Chemicals: Major Diver
 AARVI,Aarvi Encon Ltd.,stock,Commercial Services,Personnel Services,26.6098
 AASTHA,Aastha Spintex Limited,stock,Process Industries,Textiles,
 AATMAJ,Aatmaj Healthcare Limited,stock,Health Services,Hospital/Nursing Management,
-AAVAS,Aavas Financiers Ltd.,stock,Finance,Finance/Rental/Leasing,28.011800000000004
+AAVAS,Aavas Financiers Ltd.,stock,Finance,Finance/Rental/Leasing,28.011799999999997
 ABAN,Aban Offshore Limited,stock,Industrial Services,Contract Drilling,53.60480000000001
 ABANSENT,ABans Enterprises Ltd.,stock,Distribution Services,Wholesale Distributors,
 ABB,ABB India Limited,stock,Producer Manufacturing,Electrical Products,24.6822
@@ -128,7 +128,7 @@ AILIMITED,Abhishek Integrations Ltd.,stock,Transportation,Other Transportation,
 AIMTRON,Aimtron Electronics Limited,stock,Electronic Technology,Electronic Components,28.865399999999998
 AIRAN,Airan Ltd.,stock,Technology Services,Information Technology Services,26.411800000000003
 AIROLAM,Airo Lam Ltd.,stock,Non-Energy Minerals,Forest Products,52.52440000000001
-AIRPRO,AIRPRO TECHNOLOGY INDIA L,stock,,,
+AIRPRO,AIRPRO TECHNOLOGY INDIA L,stock,Electronic Technology,Telecommunications Equipment,
 AISL,ANI Integrated Services Ltd.,stock,Commercial Services,Personnel Services,17.4199
 AJANTPHARM,Ajanta Pharma Limited,stock,Health Technology,Pharmaceuticals: Major,36.5131
 AJAXENGG,Ajax Engineering Ltd.,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,17.0714
@@ -1258,7 +1258,7 @@ HALEOSLABS,Haleos Labs Ltd.,stock,Health Technology,Biotechnology,
 HAMPTON,Hampton Sky Realty Limited,stock,Finance,Investment Banks/Brokers,71.193
 HAPPSTMNDS,Happiest Minds Technologies Ltd.,stock,Technology Services,Data Processing Services,44.76690000000001
 HAPPY,Happy Steels Ltd.,stock,Producer Manufacturing,Auto Parts: OEM,27.0097
-HAPPYFORGE,Happy Forging Limited,stock,Producer Manufacturing,Metal Fabrication,21.538099999999996
+HAPPYFORGE,Happy Forging Limited,stock,Producer Manufacturing,Metal Fabrication,21.5381
 HARDWYN,Hardwyn India Ltd.,stock,Distribution Services,Wholesale Distributors,17.3185
 HARIOMPIPE,Hariom Pipe Industries Ltd.,stock,Non-Energy Minerals,Steel,30.2257
 HARRMALAYA,Harrisons Malayalam Ltd,stock,Process Industries,Agricultural Commodities/Milling,38.4454
@@ -1277,7 +1277,7 @@ HCC,Hindustan Construction Co. Ltd.,stock,Industrial Services,Engineering & Cons
 HCG,HealthCare Global Enterprises Ltd.,stock,Health Services,Hospital/Nursing Management,38.10659999999999
 HCLTECH,HCL Technologies Limited,stock,Technology Services,Information Technology Services,37.3109
 HCL_INSYS,HCL Infosystems Limited,stock,Technology Services,Information Technology Services,34.1221
-HDBFS,HDB Financial Services Limited,stock,Finance,Finance/Rental/Leasing,24.632799999999996
+HDBFS,HDB Financial Services Limited,stock,Finance,Finance/Rental/Leasing,24.6328
 HDFCAMC,HDFC Asset Management Co. Ltd.,stock,Finance,Investment Managers,47.533500000000004
 HDFCBANK,HDFC Bank Limited,stock,Finance,Major Banks,99.62570000000001
 HDFCBSE500,HDFC BSE 500 ETF Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -2550,7 +2550,7 @@ QGOLDHALF,Quantum Gold ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 QLINE,Q-Line Biotech Limited,stock,Health Technology,Medical Specialties,
 QMSMEDI,QMS Medical Allied Services Limited,stock,Distribution Services,Medical Distributors,15.6872
 QNIFTY,Quantum Nifty 50 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-QPOWER,Quality Power Electrical Equipments Ltd.,stock,Producer Manufacturing,Electrical Products,24.539799999999996
+QPOWER,Quality Power Electrical Equipments Ltd.,stock,Producer Manufacturing,Electrical Products,24.5398
 QUADFUTURE,Quadrant Future Tek Limited,stock,Producer Manufacturing,Electrical Products,26.5385
 QUAL30IETF,ICICI Prudential Nifty 200 Quality 30 ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 QUALIANCE,Qualiance International Ltd.,stock,Consumer Non-Durables,Apparel/Footwear,36.344
@@ -2592,7 +2592,7 @@ RAMCOCEM,Ramco Cements Limited,stock,Non-Energy Minerals,Construction Materials,
 RAMCOIND,Ramco Industries Limited,stock,Non-Energy Minerals,Construction Materials,36.2621
 RAMCOSYS,Ramco Systems Limited,stock,Technology Services,Information Technology Services,33.9551
 RAMKY,Ramky Infrastructure Limited,stock,Industrial Services,Engineering & Construction,26.322500000000005
-RAMRAT,Ram Ratna Wires Limited,stock,Producer Manufacturing,Electrical Products,25.319800000000004
+RAMRAT,Ram Ratna Wires Limited,stock,Producer Manufacturing,Electrical Products,25.319799999999997
 RANASUG,Rana Sugars Limited,stock,Process Industries,Agricultural Commodities/Milling,72.5245
 RANEHOLDIN,Rane Holdings Limited,stock,Producer Manufacturing,Auto Parts: OEM,42.2754
 RAPIDFLEET,Rapid Fleet Management Services Limited,stock,Transportation,Trucking,
@@ -3413,6 +3413,7 @@ VARDHACRLC,Vardhman Acrylics Ltd.,stock,Consumer Non-Durables,Apparel/Footwear,2
 VARDMNPOLY,Vardhman Polytex Ltd,stock,Process Industries,Textiles,62.4967
 VARMORA,Varmora Granito Limited,stock,Producer Manufacturing,Building Products,10.8309
 VARROC,Varroc Engineering Limited,stock,Producer Manufacturing,Auto Parts: OEM,24.9967
+VASA,Vasa Retail & Overseas Ltd.,stock,Process Industries,Textiles,
 VASCONEQ,Vascon Engineers Limited,stock,Industrial Services,Engineering & Construction,50.728899999999996
 VASUPRADA,Shri Vasuprada Plantations Limited.,stock,Consumer Non-Durables,Food: Specialty/Candy,
 VASWANI,Vaswani Industries Limited,stock,Non-Energy Minerals,Steel,41.67000000000001
