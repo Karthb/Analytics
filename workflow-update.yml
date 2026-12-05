@@ -60,6 +60,12 @@ jobs:
         continue-on-error: true
         run: python scripts/build_swinglab.py
 
+      - name: Build the Intraday Pulse page data
+        # Small morning helper for intraday.html: last 10 sessions, Camarilla inputs, sector lists and Swing Lab triggers.
+        # Live prices are read by the page itself. A failure here never blocks the other pages.
+        continue-on-error: true
+        run: python scripts/build_intraday.py
+
       - name: Save new NSE data to the repository
         run: |
           git config user.name "screener-bot"

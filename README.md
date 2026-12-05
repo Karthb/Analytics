@@ -191,6 +191,36 @@ Notes
 - Checks: `python tests/check_swinglab.py` (the Market Lab port reproduces HAL's two VCP trades from Market Lab's
   README) and `python tests/check_smc.py` (the page's smart-money engine against a Python reference).
 
+## 2e. Intraday Pulse page
+
+The fifth page, **`https://<your-github-username>.github.io/<repo>/intraday.html`** (linked from every header), is a
+board for the trading day: how every F&O stock has moved **since the open**, which sectors are beating Nifty, which
+stocks are past their daily Camarilla levels, and a tape of events as they happen. It started from Market Lab's
+"F&O since the open" view and adds this site's levels, sectors and Swing Lab setups.
+
+| Tab | What it shows |
+|---|---|
+| **Since the open** | Index tiles; a line for every stock (% since the open, or vs the previous close, or in ATRs) with the top and bottom names labelled and Nifty in bold; breadth through the day (stocks up vs down, % above VWAP); strongest / weakest lists; a heat map of tiles with sparklines. Choose F&O stocks, Nifty 50, Nifty 500, all tracked stocks, any sector or your watchlist. |
+| **Sectors vs Nifty** | 33 sector, theme and size groups built from their NSE members (free-float weighted) next to the actual index where TradingView carries it: move since the open vs Nifty, breadth, leaders and laggards. Click a sector to open its stocks. |
+| **Levels & events** | Index Camarilla table; one-click lists (above daily R4, R3–R4, S4–S3, below S4, rejected at R3, bounced at S3, above / below the previous day's high / low, above the previous week's high, gap up holding / fading, gap down, opening drive, heavy volume, opening-range breakout, at a 52-week high, above yearly R4, near a Swing Lab trigger, watchlist) with the nearest level for each stock; the live event tape with filters; CSV export. |
+| **Methodology** | Data, delay, recorded vs sketched lines, every measure and event. |
+
+Click a stock for its day chart (recorded line, sketched gaps, VWAP, previous close, PDH / PDL, daily R3–R5 / S3–S5,
+yearly R4, 52-week high, opening range and Swing Lab trigger lines), its numbers and its events, with links to the
+Swing Lab chart, TradingView and NSE. Star stocks (★) for a watchlist; *Notify me* shows browser notifications for
+watchlist events while the page is open.
+
+Notes
+- Prices come from TradingView's free screener feed, **about 15 minutes delayed**. The page reads it once a minute
+  from 09:15 to 16:15 IST, also in a background tab. The time shown is the time of the data, not of the fetch.
+- No free source gives a website the day's minute history, so the page **records the day in your browser**
+  (localStorage; it survives a reload). Before you opened it, or while the computer slept, lines are **sketched**
+  from the opening prices of TradingView's current 4-hour … 5-minute bars and shaded grey. Keep the tab open in market
+  hours for a full recording. Each browser keeps its own record; nothing is sent anywhere.
+- The workflow writes a small helper, `site/intraday-data.js`, after each NSE close (stock lists, the last 10
+  sessions, ATR, 20-day volume, 52-week / yearly levels, free-float weights, Swing Lab setups ready at the close).
+- Educational research, not a trading terminal: check your broker's live price before acting.
+
 ---
 
 ## 3. Where the numbers come from
@@ -245,7 +275,8 @@ python scripts/build_data.py          # download new NSE days + build site/data.
 python scripts/build_rotation.py      # NSE index files + build the rotation page data
 python scripts/build_smartmoney.py    # delivery, F&O, deals + build the smart-money page data
 python scripts/build_swinglab.py      # swing backtest, radar, charts, research notes
-# then open site/index.html, site/rotation.html, site/smartmoney.html or site/swinglab.html in a browser
+python scripts/build_intraday.py      # small helper for the intraday page (live prices load in the browser)
+# then open site/index.html, rotation.html, smartmoney.html, swinglab.html or intraday.html in a browser
 ```
 Useful flags: `--no-download` (rebuild offline), `--no-fundamentals`, `--no-live`, `--start 2025-01-01`.
 
@@ -262,6 +293,8 @@ Useful flags: `--no-download` (rebuild offline), `--no-fundamentals`, `--no-live
 | Data stuck on an old date | NSE may not have published yet (holiday or late). Runs retry at 20:00 and 22:00. You can also click *Run workflow*. |
 | NSE blocks GitHub's servers (download errors in the log) | Use `run_local.bat` on your PC, which uses your own Indian internet connection. |
 | Smart-money page says *smartmoney-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Smart Money* step failed (open the run log). |
+| Intraday page says *intraday-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Intraday Pulse* step failed (open the run log). |
+| Intraday page shows *Live prices unavailable* | TradingView's feed didn't answer (ad blockers or office networks can block `scanner.tradingview.com`). The page retries every minute; the levels and last session still show. |
 | Swing Lab says *swinglab-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Swing Lab* step failed (open the run log). The other pages are unaffected. |
 | Rotation page says *rotation-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Sector Rotation* step failed (open the run log). The screener is unaffected. |
 | Scheduled runs stopped | GitHub pauses schedules after 60 days without commits. The daily data commits normally prevent this. If it happens, click *Enable workflow* in Actions. |
@@ -288,6 +321,8 @@ scripts/build_swinglab.py      swing backtest (25 rules x 11 exits), model portf
                                site/swinglab-data.js, site/sl-hist/ (per-stock bars, trades, notes; on demand)
 scripts/sl_industries.py       plain-language explainers for TradingView's 121 NSE industries (research note)
 site/swinglab.html             Swing Lab page (charts with smart-money layers, research notes, live radar)
+scripts/build_intraday.py      helper for the intraday page (stock lists, last 10 sessions, levels) → site/intraday-data.js
+site/intraday.html             Intraday Pulse page (since-the-open board, sectors vs Nifty, levels, event tape)
 tests/sm_fixture_server.py     local stand-in for NSE/TradingView to test the smart-money build offline
 site/vendor/echarts.min.js     Apache ECharts 5.6 (charting library used by rotation.html)
 data/                          stored NSE history (kept from 1 Jan four years back, ~5 years; older files pruned)
