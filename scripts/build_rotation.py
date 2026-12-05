@@ -271,17 +271,18 @@ def main() -> int:
 
     now = dt.datetime.fromisoformat(args.now).replace(tzinfo=IST) if args.now else dt.datetime.now(IST)
     today = now.date()
-    keep_from = dt.date(today.year - 2, 1, 1)
+    keep_from = dt.date(today.year - 2, 1, 1)      # this page reads two years
+    store_from = nse.store_start(today)              # the index store keeps ~5 years (Swing Lab)
     data_dir = Path(args.data)
     store = nse.EodStore(data_dir)
     istore = ni.IndexStore(data_dir)
     session = nse.make_session()
 
     # ---- 1. NSE index files for every stored stock session
-    sessions = sorted(d for d in store.existing_dates() if d >= keep_from)
+    sessions = sorted(d for d in store.existing_dates() if d >= store_from)
     if not args.no_download:
         ni.update_index_store(istore, sessions, session, workers=args.workers)
-        istore.prune(keep_from)
+        istore.prune(store_from)
         members_doc = ni.update_members(store.meta, session, now)
     else:
         members_doc = ni.load_members(store.meta)

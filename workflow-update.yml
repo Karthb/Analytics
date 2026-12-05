@@ -53,6 +53,13 @@ jobs:
         continue-on-error: true
         run: python scripts/build_smartmoney.py
 
+      - name: Build the Swing Lab page data
+        # Backtest of 25 swing rules on the ~5-year NSE store, your handbook systems, the daily radar, stock charts
+        # and research notes (TradingView fundamentals). A failure here never blocks the other pages; swinglab.html
+        # then shows "data not found" until the next good run.
+        continue-on-error: true
+        run: python scripts/build_swinglab.py
+
       - name: Save new NSE data to the repository
         run: |
           git config user.name "screener-bot"

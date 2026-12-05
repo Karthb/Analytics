@@ -154,6 +154,43 @@ Notes
   files (a few extra minutes; F&O completes over two runs). Deal history back-fill uses NSE's report API and
   fills a little each run where NSE allows it; FII/DII cash history starts on the day the page is installed.
 
+## 2d. Swing Lab page
+
+The fourth page, **`https://<your-github-username>.github.io/<repo>/swinglab.html`** (linked from every header),
+backtests swing rules on about five years of NSE data and shows which stocks are setting up today. It re-creates
+the Swing Lab of [Market Lab](https://github.com/heysanjeevv/market-lab) (MIT) on this repository's own NSE store and
+adds the systems from the project handbooks.
+
+| Tab | What it shows |
+|---|---|
+| **Radar** | Market filter (Nifty vs its 200-DMA) and breadth regime; stocks whose setup is ready (buy-above price, distance, stop, risk, target, volume needed), rules that fired at the last close, open positions and recent exits of the model portfolios. Live prices mark setups that are above their trigger during the day (provisional). |
+| **Your systems** | +10% swing, Trend (20-day-low exit), Leader breakout (200-SMA exit), Pocket Pivot R4 playbook, and Market Lab's VCP system: model portfolios vs Nifty 50 and the equal-weight universe, year by year, results by market condition, and the same trades with other market gates or the next-day entry |
+| **Strategy leaderboard** | 25 rules (23 from Market Lab + your R4/52-week breakout and Pocket Pivot R4) × 11 exits (Market Lab's 7 + your 4): trades, win %, net per trade, R, excess over the universe per trade and per 20 days held, in- and out-of-sample, model-portfolio CAGR / drawdown, "working" flag |
+| **Which stocks it works in** | For each rule or system: results by market condition, Nifty trend, RS Rating, liquidity rank, turnover, daily swing and sector, plus the stocks where it worked best |
+| **Methodology** | Data, universe, costs, how rules are judged, every rule and exit |
+
+Click any stock (or search for it) for its **chart**: daily or weekly candles with smart-money layers (structure
+BOS/CHoCH with HH/HL/LH/LL, order blocks, fair-value gaps, liquidity levels and sweeps), yearly Camarilla
+R3/R4/R5/S3/S4, EMAs and the selected rule's past trades with stop/target boxes; a side panel with the setup now
+(buy above / stop / target / risk : reward), the rule's record on that stock and every trade. Below it, a
+**research note in plain words**: what the company does, the last 8 quarters of results, valuation against its
+industry, peers, which parts of the economy move it (with 3-month moves of crude, the rupee, copper, the S&P 500,
+bond yields and gold), a score out of 100 and a strengths / weaknesses / opportunities / threats list.
+
+Notes
+- Universe: each day the 800 most liquid main-board stocks (60-day median turnover, close ≥ ₹20, ≥ 252 sessions),
+  point in time and survivorship-free (delisted stocks stay in until their last session). Costs 0.341% a round
+  trip (0.541% outside the 400 most liquid). Signals at the close; entry at the next open, and for your systems also
+  at the signal day's close.
+- The NSE store now keeps ~5 years (from 1 Jan four years back). The first runs after installing back-fill
+  2022–23 from NSE's older bhavcopy files, ~420 calendar days per run (newest first), so the backtest grows to its
+  full length over two runs. For 2022–23, when NSE published no share counts, splits and bonuses also use the
+  ratios NSE announced in its corporate-action file.
+- Research notes use TradingView's screener feed (one request per run); company summaries come from Wikipedia,
+  fetched by your browser. If TradingView does not answer, charts and the backtest still publish.
+- Checks: `python tests/check_swinglab.py` (the Market Lab port reproduces HAL's two VCP trades from Market Lab's
+  README) and `python tests/check_smc.py` (the page's smart-money engine against a Python reference).
+
 ---
 
 ## 3. Where the numbers come from
@@ -207,7 +244,8 @@ pip install -r requirements.txt
 python scripts/build_data.py          # download new NSE days + build site/data.js
 python scripts/build_rotation.py      # NSE index files + build the rotation page data
 python scripts/build_smartmoney.py    # delivery, F&O, deals + build the smart-money page data
-# then open site/index.html, site/rotation.html or site/smartmoney.html in a browser
+python scripts/build_swinglab.py      # swing backtest, radar, charts, research notes
+# then open site/index.html, site/rotation.html, site/smartmoney.html or site/swinglab.html in a browser
 ```
 Useful flags: `--no-download` (rebuild offline), `--no-fundamentals`, `--no-live`, `--start 2025-01-01`.
 
@@ -224,6 +262,7 @@ Useful flags: `--no-download` (rebuild offline), `--no-fundamentals`, `--no-live
 | Data stuck on an old date | NSE may not have published yet (holiday or late). Runs retry at 20:00 and 22:00. You can also click *Run workflow*. |
 | NSE blocks GitHub's servers (download errors in the log) | Use `run_local.bat` on your PC, which uses your own Indian internet connection. |
 | Smart-money page says *smartmoney-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Smart Money* step failed (open the run log). |
+| Swing Lab says *swinglab-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Swing Lab* step failed (open the run log). The other pages are unaffected. |
 | Rotation page says *rotation-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Sector Rotation* step failed (open the run log). The screener is unaffected. |
 | Scheduled runs stopped | GitHub pauses schedules after 60 days without commits. The daily data commits normally prevent this. If it happens, click *Enable workflow* in Actions. |
 
@@ -245,9 +284,13 @@ scripts/nse_smartmoney.py      NSE delivery / F&O / participant OI / deals / FII
 scripts/build_smartmoney.py    SMF score, Institutional Score, setups, post-move stats → site/smartmoney-data.js,
                                site/sm-hist/ (per-stock history, loaded on demand)
 site/smartmoney.html           Smart Money & Institutional page
+scripts/build_swinglab.py      swing backtest (25 rules x 11 exits), model portfolios, radar, research notes →
+                               site/swinglab-data.js, site/sl-hist/ (per-stock bars, trades, notes; on demand)
+scripts/sl_industries.py       plain-language explainers for TradingView's 121 NSE industries (research note)
+site/swinglab.html             Swing Lab page (charts with smart-money layers, research notes, live radar)
 tests/sm_fixture_server.py     local stand-in for NSE/TradingView to test the smart-money build offline
 site/vendor/echarts.min.js     Apache ECharts 5.6 (charting library used by rotation.html)
-data/                          stored NSE history (kept from 1 Jan two years back; older files pruned)
+data/                          stored NSE history (kept from 1 Jan four years back, ~5 years; older files pruned)
 tests/                         synthetic fixtures + checks (python tests/make_fixtures.py, etc.)
 run_local.bat                  optional Windows launcher
 workflow-update.yml            copy of the workflow, for pasting into GitHub if needed

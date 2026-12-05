@@ -2,7 +2,9 @@
 Official NSE end-of-day data: download, normalise and store.
 
 Sources (all public files on nsearchives.nseindia.com, no login, no cookies):
-  * UDiFF CM bhavcopy  -> daily OHLC, previous close, volume, value, trades, ISIN
+  * UDiFF CM bhavcopy  -> daily OHLC, previous close, volume, value, trades, ISIN (from Jan 2024)
+  * old CM bhavcopy    -> the same fields for days before 2024 (cmDDMONYYYYbhav.csv.zip; used by the
+                          5-year back-fill for the Swing Lab page)
   * PR bundle (MCAP)   -> issue size (shares) per security  -> market cap + split/bonus detection
   * PR bundle (Bc)     -> corporate-action announcements (bonus / split text, for reference)
   * sec_bhavdata_full  -> delivery % (only fetched for recent days)
@@ -45,6 +47,14 @@ STORE_COLUMNS = [
     "volume", "value", "trades", "issue_size", "deliv_pct",
 ]
 POLITE_DELAY = float(os.environ.get("NSE_DELAY", "0.25"))  # seconds between requests per worker
+UDIFF_FROM = dt.date(2024, 1, 1)   # NSE's UDiFF archive starts here; older days use the old CM bhavcopy
+STORE_YEARS = 4                    # keep NSE history from 1 Jan four years back (~5 years) for the Swing Lab
+_MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+
+
+def store_start(today: dt.date) -> dt.date:
+    """First day the EOD and index stores keep (the pages themselves read shorter windows)."""
+    return dt.date(today.year - STORE_YEARS, 1, 1)
 
 INDEX_FILES = {
     "N50": "ind_nifty50list.csv",
@@ -120,6 +130,11 @@ def secbhav_url(d: dt.date) -> str:
     return f"{NSE_ARCHIVES}/products/content/sec_bhavdata_full_{d:%d%m%Y}.csv"
 
 
+def cm_bhav_url(d: dt.date) -> str:
+    mon = _MONTHS[d.month - 1]  # locale-independent month name
+    return f"{NSE_ARCHIVES}/content/historical/EQUITIES/{d:%Y}/{mon}/cm{d:%d}{mon}{d:%Y}bhav.csv.zip"
+
+
 def parse_udiff(content: bytes, expect: dt.date | None = None) -> tuple[pd.DataFrame, pd.DataFrame] | None:
     members = _zip_members(content)
     raw = next(iter(members.values()))
@@ -142,6 +157,34 @@ def parse_udiff(content: bytes, expect: dt.date | None = None) -> tuple[pd.DataF
     })
     names = pd.DataFrame({"symbol": df["TckrSymb"].values, "name": df["FinInstrmNm"].values})
     return out, names
+
+
+def parse_cm_bhav(content: bytes, expect: dt.date | None = None) -> tuple[pd.DataFrame, pd.DataFrame] | None:
+    """Old-format CM bhavcopy (before UDiFF): SYMBOL,SERIES,OPEN,HIGH,LOW,CLOSE,LAST,PREVCLOSE,TOTTRDQTY,
+    TOTTRDVAL,TIMESTAMP,TOTALTRADES,ISIN (checked 5 Dec 2026 on cm03JAN2022bhav.csv.zip)."""
+    members = _zip_members(content)
+    raw = next(iter(members.values()))
+    df = _read_csv(raw)
+    df.columns = [c.upper() for c in df.columns]
+    if expect is not None and len(df):
+        ts = pd.to_datetime(df["TIMESTAMP"].iloc[0], format="%d-%b-%Y", errors="coerce")
+        if pd.isna(ts) or ts.date() != expect:
+            return None  # file does not belong to the requested date
+    df = df[df["SERIES"].isin(EQUITY_SERIES)]
+    out = pd.DataFrame({
+        "symbol": df["SYMBOL"].values,
+        "isin": df["ISIN"].values if "ISIN" in df.columns else "",
+        "series": df["SERIES"].values,
+        "open": _num(df["OPEN"]).values,
+        "high": _num(df["HIGH"]).values,
+        "low": _num(df["LOW"]).values,
+        "close": _num(df["CLOSE"]).values,
+        "prev_close": _num(df["PREVCLOSE"]).values,
+        "volume": _num(df["TOTTRDQTY"]).values,
+        "value": _num(df["TOTTRDVAL"]).values,
+        "trades": _num(df["TOTALTRADES"]).values if "TOTALTRADES" in df.columns else float("nan"),
+    })
+    return out, None
 
 
 def parse_secbhav(content: bytes, expect: dt.date | None = None) -> pd.DataFrame | None:
@@ -199,8 +242,12 @@ def parse_pr(content: bytes) -> tuple[pd.DataFrame | None, pd.DataFrame | None]:
 def fetch_day(session: requests.Session, d: dt.date, with_delivery: bool):
     """Download one trading day. Returns (frame, names, corp_actions) or None if no session."""
     names = None
-    content = http_get(session, udiff_url(d))
-    parsed = parse_udiff(content, d) if content is not None else None
+    if d < UDIFF_FROM:   # before NSE's UDiFF archive: the old-format CM bhavcopy has the same fields
+        content = http_get(session, cm_bhav_url(d))
+        parsed = parse_cm_bhav(content, d) if content is not None else None
+    else:
+        content = http_get(session, udiff_url(d))
+        parsed = parse_udiff(content, d) if content is not None else None
     if parsed is not None:
         day, names = parsed
         day["deliv_pct"] = float("nan")
@@ -344,8 +391,12 @@ def remove_duplicate_days(store: EodStore, df: pd.DataFrame) -> pd.DataFrame:
 
 
 def update_store(store: EodStore, start: dt.date, today: dt.date, session: requests.Session,
-                 workers: int = 4) -> list[dt.date]:
-    """Download every missing trading day between start and today. Returns new dates."""
+                 workers: int = 4, backfill_max: int | None = None) -> list[dt.date]:
+    """Download every missing trading day between start and today. Returns new dates.
+
+    Days older than the earliest stored day are a back-fill. At most `backfill_max` calendar days of it are
+    checked per run, newest first, so the stored history always stays one unbroken block and a long first
+    back-fill is spread over a few workflow runs."""
     have = store.existing_dates()
     no_session = store.no_session_dates()
     todo = []
@@ -357,6 +408,14 @@ def update_store(store: EodStore, start: dt.date, today: dt.date, session: reque
     if not todo:
         log("store up to date")
         return []
+    first_have = min(have) if have else None
+    if first_have is not None and backfill_max is not None:
+        old = [x for x in todo if x < first_have]
+        if len(old) > backfill_max:
+            keep = set(sorted(old)[-backfill_max:])
+            log(f"back-fill: {len(old)} older day(s) to check; doing the newest {backfill_max} now, "
+                f"the rest ({min(old)} .. {min(keep) - dt.timedelta(days=1)}) in later runs")
+            todo = [x for x in todo if x >= first_have or x in keep]
     log(f"checking {len(todo)} day(s): {todo[0]} .. {todo[-1]}")
 
     def job(day: dt.date):

@@ -3,13 +3,15 @@ REM Optional: run the screener on this Windows PC instead of, or as well as, Git
 REM Needs Python 3.10 or newer from https://www.python.org/downloads/ - tick "Add python.exe to PATH".
 cd /d "%~dp0"
 if not exist .venv\Scripts\python.exe call :setup || goto :nopython
-echo Fetching the latest NSE data - the first run downloads about 2 years and takes 10-15 minutes...
+echo Fetching the latest NSE data - the first run downloads about 5 years and takes 20-30 minutes...
 .venv\Scripts\python scripts\build_data.py
 .venv\Scripts\python scripts\build_rotation.py
 .venv\Scripts\python scripts\build_smartmoney.py
+.venv\Scripts\python scripts\build_swinglab.py
 start "" "%~dp0site\index.html"
 start "" "%~dp0site\rotation.html"
 start "" "%~dp0site\smartmoney.html"
+start "" "%~dp0site\swinglab.html"
 goto :eof
 
 :setup

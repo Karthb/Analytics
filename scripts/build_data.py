@@ -5,7 +5,7 @@ Build site/data.js for the NSE Camarilla Screener.
     python scripts/build_data.py --no-download   # rebuild from stored data only
 
 Pipeline
-  1. Download missing NSE EOD days (first run back-fills from 1 Jan of last year).
+  1. Download missing NSE EOD days (the store keeps ~5 years, back-filled over the first few runs).
   2. Join history across symbol renames, adjust for splits / bonuses (TradingView-style).
   3. Optionally add today's provisional bar from TradingView during market hours.
   4. Per stock: previous / current Daily, Weekly, Monthly, Quarterly, Yearly H-L-C
@@ -181,7 +181,8 @@ def load_ca_notices(meta: Path) -> set:
     return out
 
 
-def adjust_corporate_actions(df: pd.DataFrame, unknown_days=(), notices=frozenset()) -> tuple[pd.DataFrame, pd.DataFrame]:
+def adjust_corporate_actions(df: pd.DataFrame, unknown_days=(), notices=frozenset(),
+                             ratios: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Back-adjust prices for splits / bonuses / consolidations so period highs & lows match
     TradingView's (split-adjusted) charts.
 
@@ -193,7 +194,11 @@ def adjust_corporate_actions(df: pd.DataFrame, unknown_days=(), notices=frozense
          loose price check is enough; otherwise the price move must match 1/k closely (so share
          issues from QIPs, rights or ESOPs on an ordinary trading day are not mistaken for splits).
       C. Issue size unknown: price gap beyond any circuit limit that matches a standard ratio.
-    A and C are skipped when a session between the two rows is missing from the store
+      D. (only when `ratios` is given, used by the Swing Lab for 2022-23 when NSE published no issue sizes)
+         Issue size unknown, NSE's Bc file announced the ratio for that symbol and ex-date (e.g. "BONUS 1:3",
+         "FVSPLT FRM RS 10 TO RE 1"), and the open and close moved by roughly that ratio. Takes precedence
+         over C, so small bonuses (1:4 = x0.8) and combined split + bonus days are caught too.
+    A, C and D are skipped when a session between the two rows is missing from the store
     (download error), because then "yesterday" is not really yesterday.
     """
     df = df.sort_values(["symbol", "date"]).reset_index(drop=True)
@@ -232,6 +237,11 @@ def adjust_corporate_actions(df: pd.DataFrame, unknown_days=(), notices=frozense
         s = _snap(float(ro.iat[i]))
         if s is not None:
             factor.iat[i] = s
+    if ratios:
+        rf = pd.Series([ratios.get((s, d), np.nan) for s, d in zip(df["symbol"], df["date"])], index=df.index)
+        ev_d = (~gap & ~ev_a & ~ev_b & k.isna() & rf.notna() & prev_c.notna() & pc.gt(0)
+                & ((ro / rf - 1).abs() < 0.3) & ((rc / rf - 1).abs() < 0.3) & ((rf <= 0.95) | (rf >= 1.05)))
+        factor[ev_d] = rf[ev_d]
 
     df["_f"] = factor.to_numpy()
     rev = df.iloc[::-1].groupby("symbol", sort=False)["_f"].cumprod().iloc[::-1]
@@ -433,20 +443,21 @@ def main() -> int:
     ap.add_argument("--no-fundamentals", action="store_true")
     ap.add_argument("--no-live", action="store_true", help="never add provisional intraday bars")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--backfill-max", type=int, default=420,
+                    help="calendar days of older history to back-fill per run (newest first)")
     args = ap.parse_args()
 
     now = (dt.datetime.fromisoformat(args.now).replace(tzinfo=IST) if args.now else dt.datetime.now(IST))
     today = now.date()
     start = dt.date.fromisoformat(args.start) if args.start else dt.date(today.year - 1, 1, 1)
-    # The store keeps one extra year (from 1 Jan two years back) for the Sector Rotation page, which
-    # needs >= 1 year of history for 52-week RS lines, RS Ratings and 200-day breadth. The screener
-    # itself still only reads from `start`.
-    keep_from = min(start, dt.date(today.year - 2, 1, 1))
+    # The store keeps ~5 years (from 1 Jan four years back): the Sector Rotation page reads two years and the
+    # Swing Lab backtest reads all of it. The screener itself still only reads from `start`.
+    keep_from = min(start, nse.store_start(today))
     store = nse.EodStore(Path(args.data))
     session = nse.make_session()
 
     if not args.no_download:
-        nse.update_store(store, keep_from, today, session, workers=args.workers)
+        nse.update_store(store, keep_from, today, session, workers=args.workers, backfill_max=args.backfill_max)
         pruned = store.prune(keep_from)
         if pruned:
             log(f"pruned {pruned} file(s) older than {keep_from}")

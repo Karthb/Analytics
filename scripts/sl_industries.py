@@ -1,0 +1,295 @@
+"""
+Plain-language explainers for the research note on the Swing Lab page, keyed by TradingView's industry names
+(the classification the screener already uses: 20 sectors, 121 industries on NSE).
+
+Each entry: (what such a company does, in one plain line, [(factor, effect, why)]).
+Factors and the sign convention of `effect`:
+    oil      crude price                       +1 = does better when crude rises
+    inr      rupee vs dollar                   +1 = does better when the RUPEE WEAKENS (exporters)
+    rates    interest rates (India 10-yr)      +1 = does better when RATES FALL
+    metals   global metal prices (copper)      +1 = does better when metal prices rise
+    us       US economy / S&P 500              +1 = does better when the US market rises
+    gold     gold price                        +1 = does better when gold rises
+    rural    monsoon & village demand          (no live reading; shown as a driver only)
+    capex    government & company project spending
+    credit   loan growth
+    consumer city shopping, travel, eating out
+    reg      rules, approvals, price controls
+    china    cheap Chinese imports
+ 0 = matters both ways (big swings hurt).
+"""
+
+FACTOR_NAMES = {
+    "oil": "Crude oil price", "inr": "Rupee vs dollar", "rates": "Interest rates", "metals": "Global metal prices",
+    "us": "US economy & markets", "gold": "Gold price", "rural": "Monsoon & rural demand",
+    "capex": "Government & project spending", "credit": "Loan growth", "consumer": "Urban spending",
+    "reg": "Regulation & approvals", "china": "Cheap Chinese imports",
+}
+# factors that have a live market reading (TradingView global scan) and the ticker used
+MACRO_TICKERS = {"oil": "NYMEX:CL1!", "inr": "FX_IDC:USDINR", "metals": "COMEX:HG1!", "us": "SP:SPX",
+                 "rates": "TVC:IN10Y", "gold": "TVC:GOLD"}
+
+IND = {
+    # ---- Commercial services
+    "Advertising/Marketing Services": ("Plans and runs advertising and marketing campaigns for other companies and earns fees on them.",
+        [("consumer", 1, "brands spend more on ads when shoppers spend"), ("us", 0, "global clients' budgets")]),
+    "Commercial Printing/Forms": ("Prints labels, packaging, forms, books and security documents for businesses.",
+        [("consumer", 1, "packaged-goods volumes"), ("metals", -1, "paper, ink and foil costs")]),
+    "Financial Publishing/Services": ("Sells financial data, ratings or research to banks, companies and investors.",
+        [("credit", 1, "more bond issues and loans to rate"), ("reg", 0, "SEBI / RBI rules")]),
+    "Miscellaneous Commercial Services": ("Provides services to other businesses (consulting, testing, facility management, outsourcing and similar).",
+        [("capex", 1, "companies outsource more when they expand"), ("consumer", 0, "follows the general economy")]),
+    "Personnel Services": ("Supplies staff to companies (temporary workers, recruitment, payroll) and earns a margin on each person placed.",
+        [("capex", 1, "hiring rises when companies expand"), ("reg", -1, "labour laws")]),
+    # ---- Communications
+    "Major Telecommunications": ("Runs mobile, broadband and fibre networks and charges customers monthly plans.",
+        [("reg", -1, "spectrum fees and tariff rules"), ("consumer", 1, "data usage keeps rising"), ("rates", 1, "networks are built with heavy borrowing")]),
+    "Specialty Telecommunications": ("Provides niche telecom services: towers, enterprise connectivity, satellite or data-centre links.",
+        [("capex", 1, "telecom operators' network spending"), ("rates", 1, "capital-heavy, runs on debt")]),
+    "Wireless Telecommunications": ("Runs mobile networks and sells prepaid and postpaid plans.",
+        [("reg", -1, "spectrum costs and government dues"), ("consumer", 1, "more data per user")]),
+    # ---- Consumer durables
+    "Automotive Aftermarket": ("Makes replacement parts, tyres and batteries that vehicle owners buy after the original wears out.",
+        [("consumer", 1, "more vehicles on the road"), ("oil", -1, "rubber and crude-based inputs"), ("rural", 1, "two-wheeler and tractor demand")]),
+    "Electronics/Appliances": ("Makes ACs, fans, TVs, fridges, kitchen and other home appliances.",
+        [("consumer", 1, "home spending"), ("metals", -1, "copper, steel and aluminium costs"), ("china", -1, "imported parts and competition")]),
+    "Home Furnishings": ("Makes furniture, mattresses, tiles, sanitaryware, carpets or home textiles.",
+        [("consumer", 1, "new homes and renovations"), ("rates", 1, "cheaper home loans lift housing"), ("us", 0, "export orders for home textiles")]),
+    "Homebuilding": ("Builds and sells homes and housing projects.",
+        [("rates", 1, "cheaper home loans bring buyers"), ("consumer", 1, "city incomes"), ("metals", -1, "steel and cement costs")]),
+    "Motor Vehicles": ("Makes cars, SUVs, two-wheelers, trucks or buses.",
+        [("consumer", 1, "city incomes"), ("rural", 1, "villages buy most bikes and tractors"), ("rates", 1, "vehicle loans"), ("metals", -1, "steel and aluminium costs")]),
+    "Other Consumer Specialties": ("Sells branded consumer products such as jewellery, watches, luggage, stationery or pens.",
+        [("consumer", 1, "discretionary spending"), ("gold", 0, "gold price swings change jewellery demand")]),
+    "Recreational Products": ("Makes products for leisure: bicycles, sports goods, toys or fitness gear.",
+        [("consumer", 1, "leisure spending"), ("china", -1, "cheap imports")]),
+    "Tools & Hardware": ("Makes hand tools, locks and hardware for homes and workshops.",
+        [("capex", 1, "construction activity"), ("metals", -1, "steel costs")]),
+    # ---- Consumer non-durables
+    "Apparel/Footwear": ("Makes clothes, innerwear, shoes or fabrics sold in shops or exported.",
+        [("consumer", 1, "city spending"), ("us", 1, "export orders from the US and Europe"), ("inr", 1, "exports paid in dollars")]),
+    "Beverages: Alcoholic": ("Makes and sells beer, whisky and other liquor.",
+        [("consumer", 1, "spending on leisure"), ("reg", -1, "state taxes and licence rules"), ("rural", 0, "grain and molasses costs")]),
+    "Beverages: Non-Alcoholic": ("Makes soft drinks, juices, packaged water, tea or coffee drinks.",
+        [("consumer", 1, "summer and city demand"), ("oil", -1, "plastic packaging and freight")]),
+    "Consumer Sundries": ("Makes everyday household items such as matches, candles, incense or cleaning products.",
+        [("rural", 1, "village demand"), ("oil", -1, "chemical and packaging inputs")]),
+    "Food: Major Diversified": ("Makes branded packaged foods (biscuits, noodles, edible oils, spices) sold across India.",
+        [("rural", 1, "village demand"), ("consumer", 1, "city demand"), ("oil", -1, "packaging and freight")]),
+    "Food: Meat/Fish/Dairy": ("Processes milk, dairy products, poultry or seafood, often for export.",
+        [("rural", 1, "milk and feed prices follow the monsoon"), ("inr", 1, "seafood exports"), ("us", 0, "US shrimp demand and duties")]),
+    "Food: Specialty/Candy": ("Makes specialty foods: snacks, confectionery, rice, tea, sugar or ready-to-eat products.",
+        [("rural", 0, "crop prices set its raw-material cost"), ("consumer", 1, "snacking and city demand")]),
+    "Household/Personal Care": ("Makes soaps, shampoos, toothpaste, creams and detergents sold in every shop.",
+        [("rural", 1, "village demand"), ("consumer", 1, "premium products in cities"), ("oil", -1, "palm oil and crude-based inputs")]),
+    "Tobacco": ("Makes cigarettes and other tobacco products; often also runs hotels, foods or paper businesses.",
+        [("reg", -1, "tobacco taxes"), ("consumer", 1, "steady daily demand")]),
+    # ---- Consumer services
+    "Broadcasting": ("Runs TV channels and earns from advertising and subscription fees.",
+        [("consumer", 1, "ad spending"), ("reg", -1, "tariff rules for channels")]),
+    "Cable/Satellite TV": ("Delivers TV channels and broadband to homes through cable or satellite dishes.",
+        [("consumer", 0, "subscribers moving to streaming"), ("reg", -1, "pricing rules")]),
+    "Hotels/Resorts/Cruise lines": ("Runs hotels and resorts; earns from rooms, food, weddings and events.",
+        [("consumer", 1, "travel, tourism and weddings"), ("us", 0, "foreign tourist arrivals")]),
+    "Movies/Entertainment": ("Makes or shows films, music and shows (studios, cinemas, streaming, music labels).",
+        [("consumer", 1, "spending on entertainment"), ("reg", 0, "content and censorship rules")]),
+    "Other Consumer Services": ("Provides services to people: education, travel booking, wellness, events or similar.",
+        [("consumer", 1, "city spending")]),
+    "Publishing: Books/Magazines": ("Publishes books, school textbooks or magazines.",
+        [("consumer", 0, "readers moving online"), ("metals", -1, "paper prices")]),
+    "Publishing: Newspapers": ("Prints newspapers and runs news websites; earns from ads and copies sold.",
+        [("consumer", 1, "ad spending"), ("metals", -1, "newsprint costs")]),
+    "Restaurants": ("Runs restaurant and quick-service food chains (pizza, burgers, coffee, cafés).",
+        [("consumer", 1, "eating out in cities"), ("rural", 0, "food ingredient costs")]),
+    # ---- Distribution services
+    "Electronics Distributors": ("Buys electronics and IT products from makers and sells them on to shops and companies.",
+        [("consumer", 1, "gadget demand"), ("inr", -1, "most products are imported")]),
+    "Food Distributors": ("Buys and distributes food, grains or farm produce to shops and processors.",
+        [("rural", 0, "crop prices and supply")]),
+    "Medical Distributors": ("Distributes medicines and medical supplies to chemists and hospitals.",
+        [("consumer", 1, "healthcare spending"), ("reg", -1, "drug price controls")]),
+    "Wholesale Distributors": ("Trades goods in bulk (metals, chemicals, fuel, consumer goods) between makers and buyers.",
+        [("capex", 1, "industrial activity"), ("metals", 0, "commodity price swings")]),
+    # ---- Electronic technology
+    "Aerospace & Defense": ("Builds aircraft, missiles, radars, ships and electronics for the armed forces, mostly paid by the government.",
+        [("capex", 1, "defence budget and orders"), ("reg", 0, "government ordering decisions")]),
+    "Computer Communications": ("Makes networking and communication equipment for computers and data centres.",
+        [("capex", 1, "IT and telecom spending"), ("china", -1, "imported competition")]),
+    "Computer Peripherals": ("Makes computer parts and accessories: printers, storage, smart cards, terminals.",
+        [("capex", 1, "IT spending"), ("inr", -1, "imported components")]),
+    "Electronic Components": ("Makes electronic parts (circuit boards, sensors, capacitors) for other manufacturers.",
+        [("capex", 1, "electronics manufacturing in India"), ("china", -1, "Chinese competition")]),
+    "Electronic Equipment/Instruments": ("Makes electronic equipment: meters, test instruments, control systems, defence electronics.",
+        [("capex", 1, "power, railway and defence projects")]),
+    "Electronic Production Equipment": ("Makes equipment used to produce electronics, solar panels or batteries.",
+        [("capex", 1, "factory expansion"), ("china", -1, "competing imports")]),
+    "Semiconductors": ("Designs or assembles chips and solar cells, or makes related electronic parts.",
+        [("capex", 1, "government chip and solar incentives"), ("china", -1, "Chinese solar and chip prices"), ("us", 0, "global chip cycle")]),
+    "Telecommunications Equipment": ("Makes telecom gear: optical fibre, cables, network equipment, phones.",
+        [("capex", 1, "telecom and broadband rollouts"), ("us", 0, "export orders")]),
+    # ---- Energy minerals
+    "Coal": ("Mines coal and sells it to power plants and factories.",
+        [("capex", 1, "power demand"), ("reg", 0, "government-set prices")]),
+    "Integrated Oil": ("Finds and produces oil and gas, refines it and sells fuels and petrochemicals.",
+        [("oil", 0, "crude swings change earnings both ways"), ("reg", -1, "fuel prices and windfall taxes")]),
+    "Oil & Gas Production": ("Drills for and produces crude oil and natural gas.",
+        [("oil", 1, "higher crude means higher realisations"), ("reg", -1, "windfall taxes and gas price caps")]),
+    "Oil Refining/Marketing": ("Buys crude oil, refines it into petrol, diesel, jet fuel and LPG, and sells it.",
+        [("oil", -1, "cheaper crude widens margins"), ("reg", -1, "fuel prices are partly controlled")]),
+    # ---- Finance
+    "Finance/Rental/Leasing": ("Lends money (vehicle, gold, personal, business or housing loans) like a bank, but without normal deposits.",
+        [("credit", 1, "more loans, more interest income"), ("rates", 1, "its own borrowing gets cheaper"), ("reg", -1, "RBI lending rules")]),
+    "Financial Conglomerates": ("Owns several financial businesses (lending, insurance, broking, asset management) under one group.",
+        [("credit", 1, "loan growth"), ("rates", 1, "cheaper funding"), ("reg", -1, "RBI / SEBI rules")]),
+    "Insurance Brokers/Services": ("Sells insurance policies for insurers and earns commission.",
+        [("consumer", 1, "more people buying cover"), ("reg", -1, "commission caps")]),
+    "Investment Banks/Brokers": ("Lets people trade shares and F&O, raises money for companies and earns fees on each trade or deal.",
+        [("consumer", 1, "retail trading activity"), ("reg", -1, "SEBI rules on F&O"), ("rates", 1, "lower rates push money into markets")]),
+    "Investment Managers": ("Runs mutual funds, wealth or portfolio management and earns a yearly fee on the money it manages.",
+        [("consumer", 1, "SIP inflows"), ("reg", -1, "fee caps"), ("rates", 1, "markets rise when rates fall")]),
+    "Life/Health Insurance": ("Sells life, savings or health insurance and invests the premiums it collects.",
+        [("consumer", 1, "household savings"), ("reg", -1, "IRDAI rules"), ("rates", 0, "rate moves change investment income")]),
+    "Major Banks": ("Takes deposits from people and lends them out (home, car, business, credit-card loans); earns the gap between the two rates.",
+        [("credit", 1, "loan growth drives profit"), ("rates", 0, "rate cuts squeeze margins short-term but lift loans"), ("reg", -1, "RBI rules")]),
+    "Multi-Line Insurance": ("Sells several kinds of insurance (motor, health, property, crop).",
+        [("consumer", 1, "more cars and health cover"), ("reg", -1, "IRDAI rules")]),
+    "Real Estate Development": ("Builds and sells flats, offices, malls or plots (real estate developer).",
+        [("rates", 1, "cheaper home loans bring buyers"), ("consumer", 1, "city incomes"), ("metals", -1, "steel and cement costs")]),
+    "Real Estate Investment Trusts": ("Owns rent-earning offices, malls or warehouses and pays most of the rent out to unit holders.",
+        [("rates", 1, "falling rates make its payouts more attractive"), ("consumer", 1, "office and mall demand")]),
+    "Regional Banks": ("Takes deposits and lends them out, often a smaller, regional or government-owned bank.",
+        [("credit", 1, "loan growth"), ("rates", 0, "rate moves change margins"), ("reg", -1, "government and RBI decisions")]),
+    "Specialty Insurance": ("Sells specialised insurance such as health-only, credit or crop cover.",
+        [("consumer", 1, "more people buying cover"), ("reg", -1, "IRDAI rules")]),
+    # ---- Health
+    "Hospital/Nursing Management": ("Runs hospitals and charges patients and insurers for treatment, rooms and tests.",
+        [("consumer", 1, "more people paying for private care"), ("reg", -1, "price caps on treatments")]),
+    "Medical/Nursing Services": ("Runs diagnostic labs, clinics or healthcare services.",
+        [("consumer", 1, "healthcare spending"), ("reg", -1, "price rules")]),
+    "Biotechnology": ("Develops biological medicines, vaccines or does research for drug companies.",
+        [("us", 1, "global pharma research budgets"), ("inr", 1, "paid in dollars"), ("reg", -1, "drug approvals")]),
+    "Medical Specialties": ("Makes medical devices, equipment and consumables (syringes, implants, diagnostics).",
+        [("consumer", 1, "healthcare spending"), ("reg", -1, "price caps on devices"), ("china", -1, "imports")]),
+    "Pharmaceuticals: Generic": ("Makes cheaper copies of off-patent medicines and sells them in India and abroad.",
+        [("inr", 1, "exports paid in dollars"), ("reg", -1, "US FDA inspections"), ("us", 0, "US generic drug prices")]),
+    "Pharmaceuticals: Major": ("Makes medicines (tablets, injections, raw drug ingredients) and sells them in India and abroad, mostly the US and Europe.",
+        [("inr", 1, "exports are paid in dollars"), ("reg", -1, "US FDA inspections can stop a plant"), ("china", -1, "raw-material dependence on China")]),
+    "Pharmaceuticals: Other": ("Makes drug ingredients, contract-manufactures for other pharma companies or sells specialty medicines.",
+        [("inr", 1, "exports"), ("china", -1, "Chinese ingredient prices"), ("reg", -1, "drug regulators")]),
+    # ---- Industrial services
+    "Contract Drilling": ("Drills oil and gas wells for producers under contract.",
+        [("oil", 1, "higher crude means more drilling"), ("capex", 1, "producer spending")]),
+    "Engineering & Construction": ("Builds roads, bridges, metros, buildings, power lines and other projects, mostly for the government, paid per project.",
+        [("capex", 1, "government project orders"), ("metals", -1, "steel and cement costs"), ("rates", 1, "projects run on borrowed money")]),
+    "Environmental Services": ("Treats water and waste, recycles or runs pollution-control projects.",
+        [("capex", 1, "municipal and industrial projects"), ("reg", 1, "stricter pollution rules")]),
+    "Oil & Gas Pipelines": ("Carries oil and gas through pipelines and earns a fee on each unit moved.",
+        [("reg", 0, "regulated tariffs"), ("capex", 1, "new pipeline networks")]),
+    "Oilfield Services/Equipment": ("Provides equipment and services to oil and gas producers.",
+        [("oil", 1, "producers spend more when crude is high")]),
+    # ---- Miscellaneous
+    "Investment Trusts/Mutual Funds": ("A listed fund or trust that holds a basket of assets; its value follows those assets.",
+        [("rates", 0, "follows the market")]),
+    "Miscellaneous": ("A business that doesn't fit a standard industry group.", [("capex", 0, "follows the general economy")]),
+    # ---- Non-energy minerals
+    "Aluminum": ("Produces aluminium (and often its raw material, alumina) and sells it to industry.",
+        [("metals", 1, "global aluminium prices"), ("oil", -1, "power and fuel costs"), ("china", -1, "Chinese supply")]),
+    "Construction Materials": ("Makes cement, tiles, glass or other building materials.",
+        [("capex", 1, "roads and housing demand"), ("oil", -1, "fuel and freight costs"), ("rural", 1, "rural housing")]),
+    "Forest Products": ("Makes plywood, laminates, wood panels or paper-based products.",
+        [("consumer", 1, "housing and furniture demand"), ("rates", 1, "home loans")]),
+    "Other Metals/Minerals": ("Mines or processes metals and minerals (zinc, copper, iron ore, graphite, rare earths).",
+        [("metals", 1, "global metal prices"), ("china", -1, "Chinese demand and supply")]),
+    "Precious Metals": ("Refines or trades gold and silver.", [("gold", 1, "gold price")]),
+    "Steel": ("Makes steel or steel products (pipes, wires, sheets) from iron ore and scrap.",
+        [("metals", 1, "steel prices"), ("capex", 1, "infrastructure demand"), ("china", -1, "cheap Chinese steel")]),
+    # ---- Process industries
+    "Agricultural Commodities/Milling": ("Processes farm produce: sugar, rice, edible oil, cotton, tea or animal feed.",
+        [("rural", 1, "monsoon and crop size"), ("reg", 0, "government price and export rules")]),
+    "Chemicals: Agricultural": ("Makes fertilizers, pesticides and seeds for farmers.",
+        [("rural", 1, "monsoon and crop area"), ("reg", -1, "subsidy rules"), ("china", -1, "Chinese pesticide prices")]),
+    "Chemicals: Major Diversified": ("Makes basic and bulk chemicals (soda ash, caustic soda, petrochemicals) used by many industries.",
+        [("oil", -1, "crude-based raw materials"), ("china", -1, "cheap Chinese chemicals"), ("capex", 1, "industrial demand")]),
+    "Chemicals: Specialty": ("Makes special chemicals used in medicines, farming, paints, plastics and electronics, sold in India and abroad.",
+        [("china", -1, "cheap Chinese chemicals cut prices"), ("oil", -1, "many raw materials come from crude"), ("inr", 1, "exports")]),
+    "Containers/Packaging": ("Makes packaging: plastic films, bottles, boxes, cans and labels.",
+        [("consumer", 1, "packaged-goods demand"), ("oil", -1, "plastic resin costs follow crude")]),
+    "Industrial Specialties": ("Makes industrial materials: paints, adhesives, carbon black, graphite, industrial gases.",
+        [("capex", 1, "construction and factory demand"), ("oil", -1, "crude-based inputs")]),
+    "Pulp & Paper": ("Makes paper and paperboard for printing, writing and packaging.",
+        [("consumer", 1, "packaging demand"), ("china", -1, "imported paper"), ("oil", -1, "energy costs")]),
+    "Textiles": ("Spins yarn and weaves or knits fabric, often for export.",
+        [("us", 1, "export orders"), ("inr", 1, "exports paid in dollars"), ("rural", 0, "cotton prices")]),
+    # ---- Producer manufacturing
+    "Auto Parts: OEM": ("Makes parts that go into new cars, bikes and trucks (engine parts, brakes, wiring, seats) and sells them to vehicle makers.",
+        [("consumer", 1, "more vehicle sales, more parts"), ("metals", -1, "steel and aluminium are its raw material"), ("us", 0, "export orders")]),
+    "Building Products": ("Makes pipes, fittings, sanitaryware, roofing and other building products.",
+        [("capex", 1, "construction activity"), ("rates", 1, "housing demand"), ("oil", -1, "PVC resin costs")]),
+    "Electrical Products": ("Makes wires, cables, switchgear, transformers, motors, lights and other electrical equipment.",
+        [("capex", 1, "power grid and construction spending"), ("metals", -1, "copper and aluminium costs")]),
+    "Industrial Conglomerates": ("A group with several industrial businesses under one company.",
+        [("capex", 1, "industrial spending")]),
+    "Industrial Machinery": ("Makes machines and equipment used by factories, power plants and project builders.",
+        [("capex", 1, "factory and project expansion"), ("metals", -1, "steel costs")]),
+    "Metal Fabrication": ("Shapes metal into castings, forgings, bearings and fabricated parts for other industries.",
+        [("capex", 1, "industrial and auto demand"), ("metals", -1, "steel costs"), ("us", 0, "export orders")]),
+    "Miscellaneous Manufacturing": ("Makes a range of manufactured goods for industry and consumers.",
+        [("capex", 1, "industrial demand")]),
+    "Office Equipment/Supplies": ("Makes office products: stationery, furniture, writing instruments, printing supplies.",
+        [("consumer", 1, "office and school demand")]),
+    "Trucks/Construction/Farm Machinery": ("Makes trucks, tractors, construction and mining equipment.",
+        [("capex", 1, "infrastructure projects"), ("rural", 1, "tractor demand follows the monsoon"), ("rates", 1, "most are bought on loans")]),
+    # ---- Retail trade
+    "Apparel/Footwear Retail": ("Runs stores that sell clothes and shoes.", [("consumer", 1, "city spending")]),
+    "Catalog/Specialty Distribution": ("Sells products through catalogues, TV shopping or specialty channels.", [("consumer", 1, "spending")]),
+    "Department Stores": ("Runs large stores selling clothes, home goods and more.", [("consumer", 1, "city spending")]),
+    "Drugstore Chains": ("Runs pharmacy chains.", [("consumer", 1, "healthcare spending"), ("reg", -1, "drug price controls")]),
+    "Electronics/Appliance Stores": ("Runs stores selling phones, TVs, laptops and appliances.", [("consumer", 1, "gadget spending")]),
+    "Food Retail": ("Runs supermarkets and grocery chains.", [("consumer", 1, "household spending")]),
+    "Home Improvement Chains": ("Runs stores selling home-improvement and building materials.", [("consumer", 1, "housing activity")]),
+    "Internet Retail": ("Sells things or food online through an app or website and earns a cut or margin on each order.",
+        [("consumer", 1, "city spending"), ("rates", 1, "loss-making growth is valued on future profit")]),
+    "Specialty Stores": ("Runs specialty stores: jewellery, eyewear, beauty, books or similar.",
+        [("consumer", 1, "discretionary spending"), ("gold", 0, "gold prices move jewellery demand")]),
+    # ---- Technology services
+    "Data Processing Services": ("Processes data and transactions for other companies (payments, records, back-office).",
+        [("us", 1, "foreign clients' budgets"), ("inr", 1, "paid in dollars")]),
+    "Information Technology Services": ("Writes and runs software for big companies, mostly in the US and Europe, and charges for the people and time.",
+        [("us", 1, "clients' tech budgets"), ("inr", 1, "paid in dollars, costs in rupees")]),
+    "Internet Software/Services": ("Runs websites and apps (classifieds, travel, payments, food, jobs) and earns from ads, fees or subscriptions.",
+        [("consumer", 1, "online spending"), ("rates", 1, "valued on future growth")]),
+    "Packaged Software": ("Sells software products or platforms (banking, ERP, gaming, design) under licences or subscriptions.",
+        [("us", 1, "global software budgets"), ("inr", 1, "exports")]),
+    # ---- Transportation
+    "Air Freight/Couriers": ("Moves goods: courier, logistics, warehousing, freight forwarding or ports.",
+        [("capex", 1, "trade and industrial activity"), ("oil", -1, "fuel costs"), ("consumer", 1, "e-commerce parcels")]),
+    "Airlines": ("Flies passengers and cargo.", [("oil", -1, "jet fuel is its biggest cost"), ("inr", -1, "plane leases are in dollars"), ("consumer", 1, "travel demand")]),
+    "Marine Shipping": ("Owns or operates ships carrying oil, gas or goods; or runs shipyards.",
+        [("oil", 0, "freight rates and fuel costs"), ("us", 0, "global trade")]),
+    "Other Transportation": ("Runs transport infrastructure or services: ports, airports, toll roads, logistics parks.",
+        [("capex", 1, "trade and infrastructure growth"), ("reg", 0, "regulated tariffs")]),
+    "Railroads": ("Runs rail freight, rail services or makes railway equipment.", [("capex", 1, "railway spending")]),
+    "Trucking": ("Moves goods by road (trucking and logistics).", [("oil", -1, "diesel costs"), ("capex", 1, "industrial activity")]),
+    # ---- Utilities
+    "Alternative Power Generation": ("Produces electricity from solar, wind or hydro plants and sells it under long contracts.",
+        [("capex", 1, "new capacity grows earnings"), ("rates", 1, "plants are built with loans"), ("reg", 0, "tariff rules")]),
+    "Electric Utilities": ("Produces or distributes electricity and sells it to state boards, companies and homes.",
+        [("capex", 1, "power demand and new capacity"), ("reg", 0, "tariffs set by regulators"), ("rates", 1, "capital-heavy")]),
+    "Gas Distributors": ("Supplies gas to homes, cars and factories through pipes and CNG stations.",
+        [("oil", -1, "gas buying cost"), ("reg", 0, "gas allocation and price rules")]),
+    "Water Utilities": ("Supplies or treats water for cities and industry.", [("capex", 1, "municipal projects"), ("reg", 0, "regulated tariffs")]),
+}
+
+SECTOR_FALLBACK = {
+    "Finance": ("Provides financial services: lending, insurance, broking or investment.", [("credit", 1, "loan growth"), ("rates", 1, "cheaper funding")]),
+    "Technology Services": ("Provides IT and software services.", [("us", 1, "clients' tech budgets"), ("inr", 1, "exports")]),
+    "Health Technology": ("Makes medicines or medical products.", [("inr", 1, "exports"), ("reg", -1, "drug regulators")]),
+}
+
+
+def lookup(industry: str | None, sector: str | None):
+    if industry and industry in IND:
+        return IND[industry]
+    if sector and sector in SECTOR_FALLBACK:
+        return SECTOR_FALLBACK[sector]
+    return ("A listed Indian company" + (f" in {industry.lower()}" if industry else "") + ".", [])
