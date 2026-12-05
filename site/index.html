@@ -139,7 +139,6 @@ code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12.5px}
   <div class="spacer"></div>
   <a class="btn" href="rotation.html" title="Sector rotation, RRG, relative strength and market breadth">Sector rotation ↗</a>
   <a class="btn" href="smartmoney.html" title="Smart-money footprints, institutional accumulation, setups and post-move analysis">Smart money ↗</a>
-  <a class="btn" href="swinglab.html" title="Swing Lab: 25 swing rules backtested on 5 years of NSE data, your systems, a daily radar, charts with smart-money layers and research notes">Swing Lab ↗</a>
   <button class="btn" id="btnReload" title="Fetch the latest published data">↻ Reload data</button>
   <button class="btn" id="btnCols">Columns</button>
   <button class="btn" id="btnCsv">Export CSV</button>
@@ -894,7 +893,7 @@ function openDetail(o){
   const zoneRow = tfs.map(t => `<td><span class="zone ${zoneOf(o.close, LV[t], S.type).cls}">${esc(zoneOf(o.close, LV[t], S.type).z)}</span></td>`).join("");
   const lvRows = names.map(n => `<tr><td class="l"><b>${n}</b></td>${tfs.map(t => `<td class="${nearest[t]===n?"hit":""}">${fmt(LV[t]?LV[t][n]:null,"p")}</td>`).join("")}</tr>`).join("");
   const per = tfs.map(t => `<th>${TF_NAMES[t]}<div class="sub" style="font-weight:400">${esc(S.basis==="cur"?(PER[t].cur):"next")}</div></th>`).join("");
-  const tvSym = o.sym.replace(/[^A-Za-z0-9&]/g, "_");   // TradingView keeps "&" (M&M)
+  const tvSym = o.sym.replace(/[^A-Za-z0-9]/g, "_");
   $("drawer").innerHTML = `
     <div class="dhead">
       <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
