@@ -128,7 +128,7 @@ AILIMITED,Abhishek Integrations Ltd.,stock,Transportation,Other Transportation,
 AIMTRON,Aimtron Electronics Limited,stock,Electronic Technology,Electronic Components,28.865399999999998
 AIRAN,Airan Ltd.,stock,Technology Services,Information Technology Services,26.411800000000003
 AIROLAM,Airo Lam Ltd.,stock,Non-Energy Minerals,Forest Products,52.52440000000001
-AIRPRO,AIRPRO TECHNOLOGY INDIA L,stock,Electronic Technology,Telecommunications Equipment,
+AIRPRO,Airpro Technology India Limited,stock,Electronic Technology,Telecommunications Equipment,
 AISL,ANI Integrated Services Ltd.,stock,Commercial Services,Personnel Services,17.4199
 AJANTPHARM,Ajanta Pharma Limited,stock,Health Technology,Pharmaceuticals: Major,36.5131
 AJAXENGG,Ajax Engineering Ltd.,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,17.0714
@@ -256,6 +256,7 @@ ARIHANTACA,Arihant Academy Ltd.,stock,Commercial Services,Miscellaneous Commerci
 ARIHANTCAP,Arihant Capital Markets Limited,stock,Finance,Investment Banks/Brokers,27.212099999999996
 ARIHANTSUP,Arihant Superstructures Limited,stock,Finance,Real Estate Development,19.8826
 ARIS,ArisInfra Solutions Limited,stock,Technology Services,Packaged Software,36.569
+ARISTO,Aristo Bio Tech and Lifescience Limited,stock,Process Industries,Chemicals: Agricultural,
 ARKADE,Arkade Developers Limited,stock,Consumer Durables,Homebuilding,17.740000000000002
 ARMANFIN,Arman Financial Services Limited,stock,Finance,Finance/Rental/Leasing,60.9324
 ARMEE,ArMee Infotech Limited,stock,Technology Services,Information Technology Services,
@@ -877,7 +878,7 @@ ECOSMOBLTY,ECOS (India) Mobility & Hospitality Limited,stock,Finance,Finance/Ren
 EDELALTS,EAAA India Alternatives Limited,stock,Finance,Investment Managers,
 EDELWEISS,Edelweiss Financial Services Limited,stock,Finance,Investment Banks/Brokers,63.729
 EDUCOMP,Educomp Solutions Limited,stock,Commercial Services,Miscellaneous Commercial Services,49.244200000000006
-EENERGY,Edelweiss Nifty Energy ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
+EENERGY,Edelweiss Nifty Energy ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 EEPL,Eppeltone Engineers Limited,stock,Producer Manufacturing,Electrical Products,34.9509
 EFACTOR,E Factor Experiences Ltd.,stock,Commercial Services,Miscellaneous Commercial Services,100.0
 EFCIL,EFC (I) Ltd.,stock,Distribution Services,Wholesale Distributors,40.4089
@@ -1683,6 +1684,7 @@ KHAITANLTD,Khaitan India Ltd.,stock,Consumer Durables,Electronics/Appliances,
 KHANDSE,Khandwala Securities Limited,stock,Finance,Investment Banks/Brokers,98.0419
 KHAZANCHI,Khazanchi Jewellers Ltd.,stock,Distribution Services,Wholesale Distributors,20.1157
 KHERIAAUTO,Kheria Autocomp Limited,stock,Producer Manufacturing,Industrial Machinery,
+KHFM,KHFM Hospitality & Facility Management Services Ltd.,stock,Commercial Services,Miscellaneous Commercial Services,30.407400000000003
 KICL,Kalyani Investment Co. Ltd.,stock,Finance,Financial Conglomerates,24.045799999999996
 KILITCH,Kilitch Drugs (India) Limited,stock,Health Technology,Pharmaceuticals: Major,28.779300000000003
 KIMS,Krishna Institute of Medical Sciences Limited,stock,Health Services,Hospital/Nursing Management,58.709500000000006
@@ -1872,6 +1874,7 @@ MAFANG,Mirae Asset NYSE FANG+ ETF Exchange Traded Fund Units,fund,Miscellaneous,
 MAFATIND,Mafatlal Industries Limited,stock,Process Industries,Textiles,24.925900000000002
 MAGADSUGAR,Magadh Sugar & Energy Ltd.,stock,Process Industries,Agricultural Commodities/Milling,17.1368
 MAGNUM,Magnum Ventures Limited.,stock,Process Industries,Pulp & Paper,
+MAGSON,Magson Retail and Distribution Limited,stock,Retail Trade,Food Retail,26.9299
 MAHABANK,Bank of Maharashtra,stock,Finance,Major Banks,26.3982
 MAHACOAL,Mahanadi Coalfields Limited,stock,Energy Minerals,Coal,
 MAHAPEXLTD,Maha Rashtra Apex Corporation Limited,stock,Finance,Finance/Rental/Leasing,
@@ -2573,6 +2576,7 @@ RADIOWALLA,Radiowalla Network Limited,stock,Technology Services,Packaged Softwar
 RAILTEL,RailTel Corp. of India Ltd.,stock,Communications,Major Telecommunications,27.155800000000003
 RAIN,Rain Industries Limited,stock,Process Industries,Industrial Specialties,52.1418
 RAINBOW,Rainbow Childrens Medicare Limited,stock,Health Services,Hospital/Nursing Management,47.9104
+RAJCC,Raj Consumer Care Ltd,stock,Process Industries,Agricultural Commodities/Milling,
 RAJESHEXPO,Rajesh Exports Limited,stock,Consumer Durables,Other Consumer Specialties,40.6407
 RAJINDLTD,Rajputana Industries Limited,stock,Non-Energy Minerals,Other Metals/Minerals,
 RAJMET,Rajnandini Metal Ltd.,stock,Non-Energy Minerals,Other Metals/Minerals,
@@ -2670,7 +2674,6 @@ ROCKPP.E1,RockingDeals Circular Economy Limited TEMP,stock,Distribution Services
 ROHLTD,Royal Orchid Hotels Limited,stock,Consumer Services,Hotels/Resorts/Cruise lines,29.660800000000005
 ROLEXRINGS,Rolex Rings Limited,stock,Producer Manufacturing,Metal Fabrication,44.63290000000001
 ROLLT,Rollatainers Limited,stock,Process Industries,Containers/Packaging,17.4089
-ROML,Raj Oil Mills Limited,stock,Process Industries,Agricultural Commodities/Milling,
 ROSSARI,Rossari Biotech Ltd,stock,Process Industries,Chemicals: Specialty,27.854
 ROSSELLIND,Rossell India Limited,stock,Electronic Technology,Aerospace & Defense,89.3077
 ROSSTECH,Rossell Techsys Limited,stock,Electronic Technology,Telecommunications Equipment,25.8782
@@ -2915,7 +2918,6 @@ SHREEOSFM,Shree OSFM E-Mobility Limited,stock,Transportation,Other Transportatio
 SHREEPUSHK,Shree Pushkar Chemicals & Fertilisers Ltd.,stock,Process Industries,Chemicals: Specialty,29.490600000000004
 SHREERAMA,Shree Rama Multi-Tech Limited,stock,Process Industries,Containers/Packaging,32.323800000000006
 SHREESIDHI,Shree Siddhivinayak Greentech Industries Limited,stock,Process Industries,Agricultural Commodities/Milling,
-SHREMINVIT,Shrem Infra Invest Private Limited,stock,Miscellaneous,Investment Trusts/Mutual Funds,53.242900000000006
 SHRENIK,Shrenik Limited,stock,Distribution Services,Wholesale Distributors,99.5609
 SHREYANIND,Shreyans Industries Limited,stock,Process Industries,Pulp & Paper,
 SHRIAHIMSA,Shri Ahimsa Naturals Limited,stock,Health Technology,Pharmaceuticals: Other,21.0353
@@ -3394,7 +3396,6 @@ UTKARSHBNK,Utkarsh Small Finance Bank Limited,stock,Finance,Regional Banks,45.95
 UTLSOLAR,Fujiyama Power Systems Limited,stock,Electronic Technology,Semiconductors,12.537500000000001
 UTSSAV,Utssav CZ Gold Jewels Limited,stock,Consumer Durables,Other Consumer Specialties,
 UTTAMSUGAR,Uttam Sugar Mills Limited,stock,Process Industries,Agricultural Commodities/Milling,19.82
-UWCSL,Ultra Wiring Connectivity System Ltd.,stock,Producer Manufacturing,Miscellaneous Manufacturing,
 UYFINCORP,U. Y. Fincorp Limited,stock,Finance,Finance/Rental/Leasing,48.098
 V2RETAIL,V2 Retail Limited,stock,Retail Trade,Apparel/Footwear Retail,45.9016
 VADILALIND,Vadilal Industries Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,29.495299999999997
