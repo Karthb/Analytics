@@ -134,7 +134,7 @@ AJANTPHARM,Ajanta Pharma Limited,stock,Health Technology,Pharmaceuticals: Major,
 AJAXENGG,Ajax Engineering Ltd.,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,17.0714
 AJMERA,Ajmera Realty & Infra India Ltd,stock,Finance,Real Estate Development,26.709900000000005
 AJOONI,Ajooni Biotech Limited,stock,Miscellaneous,Miscellaneous,37.5072
-AJPACK,A J PACKAGING LTD,stock,,,
+AJPACK,A J PACKAGING LTD,stock,Process Industries,Containers/Packaging,
 AKANKSHA,Akanksha Power And Infrastructure Limited,stock,Producer Manufacturing,Electrical Products,
 AKASH,Akash Infra-Projects Ltd.,stock,Industrial Services,Engineering & Construction,13.2127
 AKCAPIT,A. K. Capital Services Ltd.,stock,Finance,Investment Banks/Brokers,14.175499999999985
@@ -353,7 +353,7 @@ AWFIS,Awfis Space Solutions Limited,stock,Finance,Real Estate Development,69.043
 AWHCL,Antony Waste Handling Cell Ltd.,stock,Transportation,Trucking,43.661100000000005
 AWL,AWL Agri Business Ltd,stock,Process Industries,Agricultural Commodities/Milling,31.727100000000004
 AXIOMGAS,Axiom Gas Engineering Limited,stock,Industrial Services,Engineering & Construction,
-AXISBANK,Axis Bank Limited,stock,Finance,Major Banks,98.70119999999999
+AXISBANK,Axis Bank Limited,stock,Finance,Major Banks,98.70120000000001
 AXISCADES,AXISCADES Technologies Ltd.,stock,Commercial Services,Miscellaneous Commercial Services,45.9525
 AXITA,Axita Cotton Ltd.,stock,Process Industries,Agricultural Commodities/Milling,56.9219
 AXTEL,Axtel Industries Limited,stock,Producer Manufacturing,Industrial Machinery,26.645599999999998
@@ -376,7 +376,7 @@ BAJAJHFL,Bajaj Housing Finance Ltd.,stock,Finance,Finance/Rental/Leasing,13.2967
 BAJAJHIND,Bajaj Hindusthan Sugar Limited,stock,Process Industries,Agricultural Commodities/Milling,84.34759999999999
 BAJAJHLDNG,Bajaj Holdings & Investment Limited.,stock,Finance,Financial Conglomerates,38.42660000000001
 BAJAJINDEF,Indef Manufacturing Limited,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,27.0392
-BAJAJNIV,Bajaj Nivesh Limited,stock,,,
+BAJAJNIV,Bajaj Nivesh Limited,stock,Finance,Financial Conglomerates,37.82050000000001
 BAJAJST,Bajaj Steel Industries Limited,stock,Process Industries,Agricultural Commodities/Milling,36.176100000000005
 BAJAJ_AUTO,Bajaj Auto Limited,stock,Consumer Durables,Motor Vehicles,39.1176
 BAJEL,Bajel Projects Limited,stock,Industrial Services,Engineering & Construction,40.474199999999996
@@ -632,7 +632,7 @@ CHENNPETRO,Chennai Petroleum Corporation Limited,stock,Energy Minerals,Oil Refin
 CHETANA,Chetana Education Limited,stock,Consumer Services,Publishing: Books/Magazines,
 CHEVIOT,Cheviot Co. Ltd.,stock,Process Industries,Textiles,22.938699999999997
 CHOICEGOLD,Choice Gold ETF Units,fund,,,
-CHOICEIN,Choice International Limited,stock,Commercial Services,Miscellaneous Commercial Services,16.651899999999998
+CHOICEIN,Choice International Limited,stock,Commercial Services,Miscellaneous Commercial Services,16.6519
 CHOLAFIN,Cholamandalam Investment and Finance Co. Ltd.,stock,Finance,Finance/Rental/Leasing,51.510099999999994
 CHOLAHLDNG,Cholamandalam Financial Holdings Ltd,stock,Finance,Finance/Rental/Leasing,54.0813
 CIEINDIA,CIE Automotive India Ltd,stock,Producer Manufacturing,Auto Parts: OEM,34.30049999999999
@@ -1418,7 +1418,7 @@ IGL,Indraprastha Gas Limited,stock,Utilities,Gas Distributors,49.9642
 IGLSPIRITS,IGL Spirits Limited,stock,,,
 IGPL,IG Petrochemicals Ltd.,stock,Process Industries,Chemicals: Specialty,27.715900000000005
 IIFL,IIFL Finance Limited,stock,Finance,Finance/Rental/Leasing,54.4222
-IIFLCAPS,IIFL Capital Services Ltd,stock,Finance,Investment Banks/Brokers,41.522000000000006
+IIFLCAPS,IIFL Capital Services Ltd,stock,Finance,Investment Banks/Brokers,41.522
 IIRM,IIRM Holdings India Limited,stock,Producer Manufacturing,Miscellaneous Manufacturing,24.4781
 IITL,Industrial Investment Trust Limited,stock,Finance,Financial Conglomerates,34.9
 IKIO,IKIO Technologies Ltd,stock,Producer Manufacturing,Electrical Products,21.191
@@ -1541,7 +1541,7 @@ IVALUE,Ivalue Infosolutions Limited,stock,Technology Services,Information Techno
 IVC,IL&FS Investment Managers Ltd.,stock,Finance,Investment Banks/Brokers,45.899100000000004
 IVP,IVP Ltd,stock,Process Industries,Chemicals: Specialty,
 IVZBANKNF,Invesco India Nifty Bank ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-IVZBSEBK10,INVESCOAMC - IVZBSEBK10,fund,,,
+IVZBSEBK10,INVESCOAMC - IVZBSEBK10,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 IVZINGOLD,Invesco India Gold Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 IVZINNIFTY,Invesco India Nifty 50 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 IVZSENSEX,Invesco India BSE Sensex ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -1848,7 +1848,7 @@ LOYALTEX,Loyal Textile Mills Limited,stock,Process Industries,Textiles,19.6044
 LPDC,Landmark Property Development Co. Ltd.,stock,Finance,Real Estate Development,94.3414
 LRRPL,Lead Reclaim & Rubber Products Ltd.,stock,Process Industries,Chemicals: Specialty,
 LT,Larsen & Toubro Limited,stock,Industrial Services,Engineering & Construction,84.8473
-LTF,L&T Finance Ltd,stock,Finance,Finance/Rental/Leasing,32.4664
+LTF,L&T Finance Ltd,stock,Finance,Finance/Rental/Leasing,32.46639999999999
 LTFOODS,LT Foods Limited,stock,Process Industries,Agricultural Commodities/Milling,38.5064
 LTGILTBEES,Nippon India ETF Nifty 8-13 Yr G-Sec Long Term Gilt,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 LTGILTCASE,Zerodha Nifty 8-13 Yr G-Sec ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -1943,7 +1943,7 @@ MASPTOP50,Mirae Asset S&P 500 Top 50 ETF Units Exchange Traded Fund,fund,Miscell
 MASTEK,Mastek Limited,stock,Technology Services,Information Technology Services,50.80709999999999
 MASTER,Master Components Limited,stock,Producer Manufacturing,Miscellaneous Manufacturing,
 MASTERTR,Master Trust Limited,stock,Finance,Investment Banks/Brokers,14.2646
-MATANGI,MATANGI RUBBER LTD,stock,,,
+MATANGI,MATANGI RUBBER LTD,stock,Consumer Durables,Automotive Aftermarket,
 MATRIMONY,Matrimony.com Ltd.,stock,Technology Services,Internet Software/Services,26.3942
 MAWANASUG,Mawana Sugars Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,32.3104
 MAXENGS,Maxwell Engineering Solutions Limited,stock,Producer Manufacturing,Industrial Machinery,
@@ -2102,7 +2102,7 @@ MOREALTY,Motilal Oswal Nifty Realty ETF Units Exchange Traded Fund,fund,Miscella
 MOREIT,Motilal Oswal Nifty REITs & Realty ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOREPENLAB,Morepen Laboratories Limited,stock,Health Technology,Pharmaceuticals: Major,57.3519
 MOS,MOS Utility Ltd.,stock,Technology Services,Internet Software/Services,
-MOSCHIP,Moschip Technologies Ltd,stock,Electronic Technology,Semiconductors,56.0484
+MOSCHIP,Moschip Technologies Ltd,stock,Electronic Technology,Semiconductors,56.04840000000001
 MOSERVICE,Motilal Oswal Nifty Services Sector ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOSILVER,Motilal Oswal Silver ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOSMALL250,Motilal Oswal Nifty Smallcap 250 ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -2503,7 +2503,7 @@ PRESSTONIC,Presstonic Engineering Limited,stock,Producer Manufacturing,Trucks/Co
 PRESTIGE,Prestige Estates Projects Limited,stock,Finance,Real Estate Development,39.056999999999995
 PRICOLLTD,Pricol Ltd.,stock,Producer Manufacturing,Auto Parts: OEM,58.3588
 PRIMECAB,Prime Cable Industries Limited,stock,Producer Manufacturing,Electrical Products,27.787200000000002
-PRIMESECU,Prime Securities Limited,stock,Finance,Investment Banks/Brokers,48.17150000000001
+PRIMESECU,Prime Securities Limited,stock,Finance,Investment Banks/Brokers,48.1715
 PRIMO,Primo Chemicals Limited,stock,Process Industries,Chemicals: Specialty,51.0992
 PRINCEPIPE,Prince Pipes And Fittings Ltd,stock,Producer Manufacturing,Industrial Machinery,37.4066
 PRIORITY,Priority Jewels Limited,stock,Consumer Durables,Other Consumer Specialties,24.5016
@@ -3154,7 +3154,7 @@ SUTLEJTEX,Sutlej Textiles & Industries Ltd.,stock,Process Industries,Textiles,18
 SUVEN,Suven Life Sciences Limited,stock,Health Technology,Pharmaceuticals: Major,34.4189
 SUVIDHAA,Suvidhaa Infoserve Limited,stock,Commercial Services,Miscellaneous Commercial Services,
 SUYOG,Suyog Telematics Ltd.,stock,Industrial Services,Engineering & Construction,47.88
-SUZLON,Suzlon Energy Ltd,stock,Producer Manufacturing,Electrical Products,84.2144
+SUZLON,Suzlon Energy Ltd,stock,Producer Manufacturing,Electrical Products,84.21440000000001
 SVGLOBAL,S V Global Mill Ltd.,stock,Finance,Real Estate Development,29.698200000000003
 SVLL,Shree Vasu Logistics Ltd.,stock,Transportation,Air Freight/Couriers,27.001599999999996
 SVPGLOB,SVP Global Textiles Limited,stock,Distribution Services,Wholesale Distributors,47.2486
