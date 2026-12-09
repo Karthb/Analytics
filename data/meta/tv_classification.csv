@@ -65,7 +65,6 @@ ACI,Archean Chemical Industries Ltd.,stock,Process Industries,Chemicals: Major D
 ACL,Andhra Cements Limited,stock,Non-Energy Minerals,Construction Materials,25.0
 ACMESOLAR,ACME Solar Holdings Ltd.,stock,Industrial Services,Engineering & Construction,28.5964
 ACSTECH,ACS Technologies Ltd,stock,Process Industries,Textiles,
-ACTIVEINFR,Active Infrastructures Limited,stock,Industrial Services,Engineering & Construction,
 ACUTAAS,Acutaas Chemicals Ltd,stock,Health Technology,Pharmaceuticals: Major,62.855700000000006
 ADANIENSOL,Adani Energy Solutions Ltd,stock,Utilities,Electric Utilities,27.2773
 ADANIENT,Adani Enterprises Limited,stock,Distribution Services,Wholesale Distributors,25.0291
@@ -134,7 +133,7 @@ AJANTPHARM,Ajanta Pharma Limited,stock,Health Technology,Pharmaceuticals: Major,
 AJAXENGG,Ajax Engineering Ltd.,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,17.0714
 AJMERA,Ajmera Realty & Infra India Ltd,stock,Finance,Real Estate Development,26.709900000000005
 AJOONI,Ajooni Biotech Limited,stock,Miscellaneous,Miscellaneous,37.5072
-AJPACK,A J PACKAGING LTD,stock,Process Industries,Containers/Packaging,
+AJPACK,A J Packaging Limited,stock,Process Industries,Containers/Packaging,
 AKANKSHA,Akanksha Power And Infrastructure Limited,stock,Producer Manufacturing,Electrical Products,
 AKASH,Akash Infra-Projects Ltd.,stock,Industrial Services,Engineering & Construction,13.2127
 AKCAPIT,A. K. Capital Services Ltd.,stock,Finance,Investment Banks/Brokers,14.175499999999985
@@ -1541,7 +1540,7 @@ IVALUE,Ivalue Infosolutions Limited,stock,Technology Services,Information Techno
 IVC,IL&FS Investment Managers Ltd.,stock,Finance,Investment Banks/Brokers,45.899100000000004
 IVP,IVP Ltd,stock,Process Industries,Chemicals: Specialty,
 IVZBANKNF,Invesco India Nifty Bank ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-IVZBSEBK10,INVESCOAMC - IVZBSEBK10,fund,Miscellaneous,Investment Trusts/Mutual Funds,
+IVZBSEBK10,Invesco India BSE Top 10 Banks ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 IVZINGOLD,Invesco India Gold Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 IVZINNIFTY,Invesco India Nifty 50 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 IVZSENSEX,Invesco India BSE Sensex ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -1705,6 +1704,7 @@ KITEX,Kitex Garments Limited,stock,Process Industries,Textiles,34.0385
 KJMCFIN,KJMC Financial Services Limited,stock,Finance,Investment Banks/Brokers,
 KKCL,Kewal Kiran Clothing Limited,stock,Consumer Non-Durables,Apparel/Footwear,25.727800000000002
 KKJEWELS,Kabra Jewels Limited,stock,Retail Trade,Specialty Stores,
+KKVAPOW,KKV Agro Powers Ltd.,stock,Utilities,Electric Utilities,
 KLBRENG_B,Kilburn Engineering Ltd,stock,Producer Manufacturing,Industrial Machinery,39.2357
 KLL,Kaushalya Logistics Ltd.,stock,Transportation,Air Freight/Couriers,
 KMCSHIL,KMC Speciality Hospitals (India) Limited,stock,Health Services,Hospital/Nursing Management,22.5125
@@ -1943,7 +1943,7 @@ MASPTOP50,Mirae Asset S&P 500 Top 50 ETF Units Exchange Traded Fund,fund,Miscell
 MASTEK,Mastek Limited,stock,Technology Services,Information Technology Services,50.80709999999999
 MASTER,Master Components Limited,stock,Producer Manufacturing,Miscellaneous Manufacturing,
 MASTERTR,Master Trust Limited,stock,Finance,Investment Banks/Brokers,14.2646
-MATANGI,MATANGI RUBBER LTD,stock,Consumer Durables,Automotive Aftermarket,
+MATANGI,Matangi Rubber Limited,stock,Consumer Durables,Automotive Aftermarket,
 MATRIMONY,Matrimony.com Ltd.,stock,Technology Services,Internet Software/Services,26.3942
 MAWANASUG,Mawana Sugars Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,32.3104
 MAXENGS,Maxwell Engineering Solutions Limited,stock,Producer Manufacturing,Industrial Machinery,
@@ -2088,6 +2088,7 @@ MONEYVIEW,Moneyview Limited,stock,Finance,Finance/Rental/Leasing,69.506999999999
 MONIFTY100,Motilal Oswal Mutual Fund - Motilal Oswal Nifty 100 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MONIFTY500,Motilal Oswal Nifty 500 ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MONOLITH,Monolithisch India Limited,stock,Non-Energy Minerals,Construction Materials,26.3896
+MONOMARK,MONOMARK ENGINEERING (I)L,stock,Consumer Services,Other Consumer Services,
 MONOPHARMA,Mono Pharmacare Limited,stock,Distribution Services,Medical Distributors,
 MONQ50,Motilal Oswal Nasdaq Q 50 ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MONTECARLO,Monte Carlo Fashions Ltd.,stock,Consumer Non-Durables,Apparel/Footwear,25.529199999999996
@@ -2376,6 +2377,7 @@ PARAGMILK,Parag Milk Foods Ltd.,stock,Consumer Non-Durables,Food: Meat/Fish/Dair
 PARAGON,Paragon Fine And Speciality Chemical Limited,stock,Process Industries,Chemicals: Major Diversified,
 PARAMATRIX,Paramatrix Technologies Ltd.,stock,Technology Services,Packaged Software,
 PARAMOUNT,Paramount Dye Tec Limited,stock,Process Industries,Textiles,
+PARAMPARA,Parampara Dairy Delights Limited,stock,Consumer Durables,Home Furnishings,
 PARAS,Paras Defence & Space Technologies Ltd.,stock,Electronic Technology,Aerospace & Defense,43.9458
 PARASHLTH,Paras Healthcare Limited,stock,Health Services,Hospital/Nursing Management,
 PARASPETRO,Paras Petrofils Limited,stock,Process Industries,Textiles,
@@ -3160,6 +3162,7 @@ SVLL,Shree Vasu Logistics Ltd.,stock,Transportation,Air Freight/Couriers,27.0015
 SVPGLOB,SVP Global Textiles Limited,stock,Distribution Services,Wholesale Distributors,47.2486
 SWANCORP,Swan Corp Limited,stock,Utilities,Electric Utilities,42.7371
 SWANDEF,Swan Defence and Heavy Industries Ltd,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,10.100000000000001
+SWARA,SWARA BABY PRODUCTS LTD,stock,Consumer Non-Durables,Household/Personal Care,
 SWARAJ,Swaraj Suiting Limited,stock,Process Industries,Textiles,
 SWARAJENG,Swaraj Engines Ltd,stock,Producer Manufacturing,Auto Parts: OEM,42.5904
 SWARNSAR,Swarnsarita Jewels India Limited,stock,Consumer Durables,Other Consumer Specialties,
@@ -3399,6 +3402,7 @@ UTKARSHBNK,Utkarsh Small Finance Bank Limited,stock,Finance,Regional Banks,45.95
 UTLSOLAR,Fujiyama Power Systems Limited,stock,Electronic Technology,Semiconductors,12.537500000000001
 UTSSAV,Utssav CZ Gold Jewels Limited,stock,Consumer Durables,Other Consumer Specialties,
 UTTAMSUGAR,Uttam Sugar Mills Limited,stock,Process Industries,Agricultural Commodities/Milling,19.82
+UWCSL,Ultra Wiring Connectivity System Ltd.,stock,Producer Manufacturing,Miscellaneous Manufacturing,
 UYFINCORP,U. Y. Fincorp Limited,stock,Finance,Finance/Rental/Leasing,48.098
 V2RETAIL,V2 Retail Limited,stock,Retail Trade,Apparel/Footwear Retail,45.9016
 VADILALIND,Vadilal Industries Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,29.495299999999997
@@ -3432,6 +3436,7 @@ VEEFIN,Veefin Solutions Ltd.,stock,Technology Services,Packaged Software,47.4303
 VEEGALAND,Veegaland Developers Limited,stock,Finance,Real Estate Development,
 VEEKAYEM,Veekayem Fashion And Apparels Limited,stock,Process Industries,Textiles,60.328399999999995
 VELJAN,Veljan Denison Limited,stock,Producer Manufacturing,Industrial Machinery,13.0533
+VELS,Vels Film International Ltd.,stock,Consumer Services,Movies/Entertainment,
 VENKEYS,Venky's (India) Limited,stock,Process Industries,Agricultural Commodities/Milling,40.5145
 VENTIVE,Ventive Hospitality Limited,stock,Consumer Services,Hotels/Resorts/Cruise lines,11.066699999999999
 VENUSPIPES,Venus Pipes & Tubes Ltd.,stock,Non-Energy Minerals,Steel,47.6511
