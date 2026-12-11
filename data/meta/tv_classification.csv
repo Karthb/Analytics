@@ -842,6 +842,7 @@ DREAMFOLKS,Dreamfolks Services Limited,stock,Transportation,Other Transportation
 DREDGECORP,Dredging Corporation of India Limited,stock,Transportation,Marine Shipping,26.5285
 DRONE,Drone Destination Ltd.,stock,Electronic Technology,Aerospace & Defense,
 DRREDDY,Dr. Reddy's Laboratories Ltd.,stock,Health Technology,Pharmaceuticals: Major,73.3135
+DRSCARGO,DRS Cargo Movers Pvt Ltd.,stock,Transportation,Trucking,
 DSFCL,DCM Shriram Fine Chemicals Limited,stock,Process Industries,Chemicals: Major Diversified,
 DSKULKARNI,DS Kulkarni Developers Ltd,stock,Finance,Real Estate Development,62.393699999999995
 DSSL,Dynacons Systems & Solutions Ltd.,stock,Technology Services,Information Technology Services,40.873200000000004
@@ -1487,7 +1488,7 @@ INSPIRE,Inspire Films Ltd.,stock,Consumer Services,Movies/Entertainment,
 INSPIRISYS,lnspirisys Solutions Limited,stock,Technology Services,Information Technology Services,99.9243
 INSURADD,DSP BSE Insurance ETF Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 INSUREIETF,ICICI Prudential BSE Insurance ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-INTEGRIS,INTEGRIS MEDTECH LTD,stock,,,
+INTEGRIS,INTEGRIS MEDTECH LTD,stock,Health Technology,Medical Specialties,
 INTELLECT,Intellect Design Arena Ltd,stock,Technology Services,Packaged Software,54.50279999999999
 INTENTECH,Intense Technologies Limited,stock,Technology Services,Information Technology Services,92.0442
 INTERARCH,Interarch Building Solutions Limited,stock,Producer Manufacturing,Building Products,
@@ -2816,7 +2817,7 @@ SBIQUALITY,SBI Nifty 200 Quality 30 ETF,fund,Miscellaneous,Investment Trusts/Mut
 SBISILVER,SBI Silver ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 SBISMLETF,SBI Nifty Smallcap 250 ETF Exchange Traded Fund Units,fund,,,
 SBIVALETF,SBI Nifty200 Value 30 ETF Exchange Traded Fund Units,fund,,,
-SBTAPES,SHREE BALAJEE TAPES N P L,stock,,,
+SBTAPES,SHREE BALAJEE TAPES N P L,stock,Process Industries,Containers/Packaging,
 SCANSTL,Scan Steels Ltd,stock,Non-Energy Minerals,Steel,47.520599999999995
 SCHAEFFLER,Schaeffler India Ltd,stock,Producer Manufacturing,Metal Fabrication,25.705900000000003
 SCHAND,S Chand And Company Limited,stock,Consumer Services,Publishing: Books/Magazines,34.1704
@@ -2981,7 +2982,7 @@ SIMPLXREA,Simplex Realty Limited,stock,Consumer Durables,Homebuilding,
 SINCLAIR,Sinclairs Hotels Limited,stock,Consumer Services,Hotels/Resorts/Cruise lines,30.493100000000002
 SINDHUTRAD,Sindhu Trade Links Ltd.,stock,Transportation,Air Freight/Couriers,15.451300000000002
 SINGERIND,Singer India Limited,stock,Consumer Durables,Electronics/Appliances,44.724900000000005
-SINGLON,Singlon Ltd,stock,,,
+SINGLON,Singlon Ltd,stock,Non-Energy Minerals,Steel,
 SINTERCOM,Sintercom India Ltd.,stock,Producer Manufacturing,Auto Parts: OEM,
 SIRCA,Sirca Paints India Ltd.,stock,Process Industries,Industrial Specialties,24.0144
 SIS,SIS Limited,stock,Commercial Services,Miscellaneous Commercial Services,27.0495
@@ -2990,7 +2991,7 @@ SIYSIL,Siyaram Silk Mills Limited,stock,Process Industries,Textiles,33.434999999
 SJLOGISTIC,S J Logistics (India) Limited,stock,Transportation,Airlines,
 SJS,S.J.S. Enterprises Limited,stock,Producer Manufacturing,Auto Parts: OEM,76.58950000000002
 SJVN,SJVN Limited,stock,Utilities,Electric Utilities,18.1546
-SKCIL,Shri Keshav Cements & Infra Ltd,stock,,,
+SKCIL,Shri Keshav Cements & Infra Ltd,stock,Non-Energy Minerals,Construction Materials,95.07119999999999
 SKFINDIA,SKF India Limited,stock,Producer Manufacturing,Metal Fabrication,46.841300000000004
 SKFINDUS,SKF India (Industrial) Ltd.,stock,Producer Manufacturing,Auto Parts: OEM,46.84100000000001
 SKIL,SKIL Infrastructure Limited,stock,Industrial Services,Engineering & Construction,91.7223
@@ -3286,7 +3287,7 @@ TIRUPATIFL,Tirupati Forge Ltd.,stock,Producer Manufacturing,Industrial Conglomer
 TITAGARH,Titagarh Rail Systems Ltd,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,59.471
 TITAN,Titan Company Limited,stock,Consumer Durables,Other Consumer Specialties,41.3518
 TMB,Tamilnad Mercantile Bank Limited,stock,Finance,Regional Banks,71.41629999999999
-TMCINDIA,TMC TRANSFORMERS INDIA L,stock,,,
+TMCINDIA,TMC TRANSFORMERS INDIA L,stock,Producer Manufacturing,Electrical Products,
 TMCV,Tata Motors Limited,stock,Consumer Durables,Motor Vehicles,55.98459999999999
 TMPV,Tata Motors Passenger Vehicles Ltd,stock,Consumer Durables,Motor Vehicles,55.85279999999999
 TNIDETF,Tata Nifty India Digital ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -3315,7 +3316,7 @@ TRANSTEEL,Transteel Seating Technologies Limited,stock,Producer Manufacturing,Of
 TRANSWIND,Transwind Infrastructures Ltd.,stock,Industrial Services,Engineering & Construction,48.1612
 TRANSWORLD,Transworld Shipping Lines Ltd,stock,Transportation,Marine Shipping,29.271900000000002
 TRAVELFOOD,Travel Food Services Limited,stock,Consumer Services,Restaurants,13.808399999999999
-TRAVELPLUS,Travelstack Tech Limited,stock,,,
+TRAVELPLUS,Travelstack Tech Limited,stock,Consumer Services,Hotels/Resorts/Cruise lines,
 TREEHOUSE,Tree House Education & Accessories Limited,stock,Consumer Services,Other Consumer Services,79.4613
 TREJHARA,Trejhara Solutions Ltd.,stock,Technology Services,Information Technology Services,
 TREL,TransIndia Real Estate Limited,stock,Finance,Real Estate Development,25.582900000000002
