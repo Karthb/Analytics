@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSE Momentum</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b7a5a'/%3E%3Cpath d='M7 23l5-5 4 3 8-10' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M19 11h5v5' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+// theme is shared with the other pages (key rot.theme)
+(function(){try{var t=localStorage.getItem("rot.theme");t=t?JSON.parse(t):null;
+if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#f6f7fb; --panel:#fff; --ink:#1d2433; --muted:#667085; --line:#e6e8ef; --soft:#f2f3f8; --th:#fafbfc; --row2:#fbfbfd;
+  --accent:#0b7a5a; --accent-soft:#e3f4ee; --warn:#b45309; --warn-soft:#fff7e6;
+  --r:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --c-surface:#fcfcfb; --c-text:#0b0b0b; --c-text2:#52514e; --c-muted:#898781; --c-grid:#e1e0d9; --c-axis:#c3c2b7;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948;
+  --pos:#0b7a2f; --neg:#c62828; --pos-bg:#e3f4e8; --neg-bg:#fde8e8; --blue-bg:rgba(42,120,214,.12);
+  --hm-pos:12,140,60; --hm-neg:208,59,59;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --panel:#1a1a19; --ink:#f0efec; --muted:#a3a29b; --line:#2c2c2a; --soft:#242423; --th:#20201f; --row2:#1d1d1c;
+  --accent:#3fcf9a; --accent-soft:#123326; --warn:#f2b54b; --warn-soft:#2d2414;
+  --shadow:none;
+  --c-surface:#1a1a19; --c-text:#f0efec; --c-text2:#c3c2b7; --c-muted:#898781; --c-grid:#2c2c2a; --c-axis:#383835;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
+  --pos:#3fcf6b; --neg:#ff7b7b; --pos-bg:#123321; --neg-bg:#3a1717; --blue-bg:rgba(57,135,229,.16);
+  --hm-pos:34,185,90; --hm-neg:230,103,103;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:#0b7a5a;display:grid;place-items:center}
+.status{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill b{color:var(--ink);font-weight:600}
+.pill.live{background:var(--pos-bg);color:var(--pos)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--neg-bg);color:var(--neg)}
+button.pill{border:0;cursor:pointer;font:inherit;font-size:12px} button.pill:hover{filter:brightness(.96)}
+.pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+.pill.live .dot.on{animation:lvpulse 2s ease-in-out infinite}
+@keyframes lvpulse{0%,100%{opacity:1}50%{opacity:.25}}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:8px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:4px 9px;font-size:12.5px}.btn.ghost{border-color:transparent;background:transparent}
+nav.tabs{display:flex;gap:2px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center;position:sticky;top:53px;z-index:25}
+nav.tabs button{border:0;background:transparent;padding:11px 13px;cursor:pointer;color:var(--muted);font-weight:600;font-size:13.5px;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+main{padding:14px 18px 40px;max-width:1760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;min-width:0}
+.card>h2,.card .ch{margin:0;padding:12px 16px;font-size:14px;font-weight:700;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card .ch .sub{font-weight:400}
+.cb{padding:12px 16px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;box-shadow:var(--shadow)}
+.controls label.f{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+select,input[type=text],input[type=number],input[type=search],textarea{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel);min-width:0}
+input[type=number]{width:74px}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:5px 10px;cursor:pointer;font-size:12.5px}
+.seg button.on{background:var(--accent);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:var(--c-text2)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.chip i{font-style:normal;opacity:.7;margin-left:4px;font-size:11.5px}
+.check{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.grid2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.tile .k{font-size:12px;color:var(--muted)} .tile .v{font-size:21px;font-weight:700;margin-top:3px;letter-spacing:-.01em}
+.tile .s{font-size:12px;color:var(--muted);margin-top:2px}
+.chart{width:100%;height:420px}.chart.mid{height:320px}.chart.small{height:250px}
+.tablewrap{overflow:auto;max-height:720px}.tablewrap.free{max-height:none}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+th{position:sticky;top:0;background:var(--th);z-index:2;font-weight:600;color:var(--muted);font-size:12px;user-select:none}
+th.s{cursor:pointer} th.s:hover,th.sorted{color:var(--accent)}
+th.l,td.l{text-align:left} th.c,td.c{text-align:center}
+th.dim,td.dim{opacity:.42}
+tbody tr{background:var(--panel)} tbody tr:nth-child(even){background:var(--row2)}
+tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--accent-soft)}
+tbody tr.sum td{font-weight:700;background:var(--soft)}
+.symb{font-weight:700} .nm{color:var(--muted);font-size:11.5px;max-width:210px;overflow:hidden;text-overflow:ellipsis;display:block}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .na{color:var(--muted);opacity:.7}
+.sub{font-size:12px;color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.5}
+.banner{padding:9px 14px;border-radius:9px;background:var(--warn-soft);color:var(--warn);font-size:13px;margin-bottom:12px}
+.banner:empty{display:none}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.more{padding:10px;text-align:center}
+.loading{padding:30px;text-align:center;color:var(--muted)}
+.disc{font-size:11.5px;color:var(--muted);text-align:center;padding:10px 0 0}
+.bar{height:8px;border-radius:4px;background:var(--soft);position:relative;min-width:80px}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}
+.star{cursor:pointer;color:var(--muted);font-size:15px;line-height:1;user-select:none;margin-left:3px} .star.on{color:#e0a100}
+.searchbox{position:relative} .searchbox input{width:170px}
+.sugg{position:absolute;top:100%;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;z-index:35;max-height:300px;overflow:auto;box-shadow:var(--shadow);display:none;min-width:260px}
+.sugg div{padding:6px 10px;cursor:pointer;font-size:12.5px} .sugg div:hover,.sugg div.on{background:var(--accent-soft)}
+/* ---- momentum page */
+.wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wbox{border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:var(--soft)}
+.wbox.off{opacity:.55}
+.wbox h6{margin:0 0 6px;font-size:11px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between}
+.wbox .row{display:flex;gap:8px;align-items:center}
+.wbox input[type=range]{flex:1;accent-color:var(--accent);min-width:60px}
+.wbox input[type=number]{width:62px;text-align:right}
+.wbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
+.tot{font-weight:700;font-size:13px} .tot.ok{color:var(--pos)} .tot.sc{color:var(--warn)}
+.formula{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+.insight{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:-4px 0 12px;font-size:12.5px;color:var(--muted)}
+.insight b{color:var(--ink)}
+.rk{font-weight:700;display:inline-block;min-width:22px}
+.dl{font-size:10.5px;font-weight:700;margin-left:3px} .dl.up{color:var(--pos)} .dl.dn{color:var(--neg)}
+.bdg{display:inline-block;min-width:30px;text-align:center;font-weight:700;border-radius:6px;padding:1px 6px;font-size:12px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.tag.r{background:var(--blue-bg);color:var(--s1)} .tag.n{background:var(--warn-soft);color:var(--warn)} .tag.nb{background:var(--accent-soft);color:var(--accent)}
+.tag.bo{background:var(--pos);color:#fff} .tag.rsl{background:rgba(98,80,214,.13);color:var(--s7)} .tag.bd{background:var(--s1);color:#fff}
+.dots{display:inline-flex;gap:2px;vertical-align:middle}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line);display:block} .dots i.y{background:var(--pos)}
+.mk{display:flex;gap:10px;align-items:center;padding:9px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);margin-bottom:14px;box-shadow:var(--shadow);flex-wrap:wrap;font-size:13px}
+.mk .d{width:10px;height:10px;border-radius:50%;background:var(--muted)} .mk.up .d{background:var(--pos)} .mk.down .d{background:var(--neg)} .mk.mid .d{background:var(--warn)}
+.mk .sep{color:var(--line)}
+.btgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.panel h5{margin:0 0 8px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.frm{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;align-items:center;font-size:12.5px}
+.frm>span{color:var(--muted)}
+.frm .in{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.usebar{padding:9px 12px;border-radius:9px;background:var(--soft);font-size:12.5px;margin-bottom:10px;line-height:1.5}
+.savebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:12.5px}
+.heat td{text-align:center;font-size:12px;padding:5px 6px}
+.swap h4{margin:12px 0 6px;font-size:13px} .swap h4.s{color:var(--neg)} .swap h4.b{color:var(--pos)}
+.pv{font-size:12.5px;line-height:1.55;border-radius:9px;padding:10px 12px;background:var(--soft);margin-bottom:10px}
+.why{font-size:11.5px;color:var(--muted)}
+/* drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40;display:none}.overlay.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(1120px,100%);background:var(--bg);z-index:50;transform:translateX(100%);transition:transform .2s ease;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.2)}
+.drawer.open{transform:none}
+.dhead{background:var(--panel);padding:14px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.dhead h2{margin:0;font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dhead .px{font-size:16px;font-weight:700}
+.dline{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin-top:6px;color:var(--muted)}
+.dline b{color:var(--ink)}
+.stage{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--muted)}
+.stage.s2{background:var(--pos);color:#fff} .stage.s4{background:var(--neg);color:#fff} .stage.s3{background:var(--warn-soft);color:var(--warn)}
+.dbody{padding:14px 22px 40px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.tg{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:4px 9px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.tg.on{border-color:var(--s1);color:var(--s1);background:rgba(42,120,214,.08);font-weight:600}
+.dcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.kvl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:13px}
+.kvl span:nth-child(odd){color:var(--muted)} .kvl span:nth-child(even){font-weight:600;text-align:right}
+.chk{list-style:none;margin:0;padding:0;font-size:13px}
+.chk li{padding:3px 0;display:flex;gap:7px;align-items:baseline}
+.chk li::before{content:"✗";color:var(--muted);font-weight:700;width:12px}
+.chk li.y::before{content:"✓";color:var(--pos)}
+.calc{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.55;margin-top:8px}
+.pager{position:sticky;bottom:10px;display:flex;justify-content:center;margin-top:10px;pointer-events:none}
+.pager div{pointer-events:auto;display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 8px;box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:12.5px}
+.x{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:22px;line-height:1}
+.al{display:flex;gap:6px;align-items:center;margin:5px 0;font-size:12.5px}
+.al input{width:110px}
+.alist{font-size:12.5px;margin-top:8px}
+.alist div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px dashed var(--line)}
+.method h3{margin:18px 0 6px;font-size:15px} .method p,.method li{line-height:1.6;font-size:13.5px} .method code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.method table{width:auto;margin:6px 0 10px} .method td,.method th{text-align:left;white-space:normal}
+@media (max-width:1100px){.grid2,.grid2e,.btgrid,.dcards{grid-template-columns:1fr}.wgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){
+  header{padding:8px 10px;gap:6px;position:relative} .brand{font-size:15px} .status .pill.opt{display:none}
+  header .btn{padding:5px 9px;font-size:12.5px}
+  nav.tabs{top:0 !important;padding:0 6px;overflow-x:auto} main{padding:10px}
+  .chart{height:340px} .searchbox input{width:120px} .wgrid{grid-template-columns:1fr}
+  .dhead{padding:10px 12px} .dbody{padding:10px 12px 40px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M1.5 12.5l4-4 3 2.5 5.5-7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 4h3.5v3.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>NSE Momentum</div>
+  <div class="status" id="status"><span class="pill">Loading…</span></div>
+  <div class="spacer"></div>
+  <a class="btn" href="index.html" title="Open the Camarilla screener">Screener ↗</a>
+  <a class="btn" href="rotation.html" title="Sector rotation, RRG, relative strength and market breadth">Rotation ↗</a>
+  <a class="btn" href="smartmoney.html" title="Smart-money footprints, institutional accumulation, setups and post-move analysis">Smart money ↗</a>
+  <a class="btn" href="intraday.html" title="Intraday Pulse: every F&amp;O stock since the open, sectors vs Nifty, Camarilla levels and a live event tape">Intraday ↗</a>
+  <a class="btn" href="swinglab.html" title="Swing Lab: 25 swing rules backtested on 5 years of NSE data, your systems, a daily radar, charts with smart-money layers and research notes">Swing Lab ↗</a>
+  <button class="btn" id="btnReload" title="Reload the page">↻</button>
+  <button class="btn ghost" id="btnTheme" title="Switch light / dark theme">Dark</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-t="rank">Momentum ranking</button>
+  <button data-t="nb">Near breakout</button>
+  <button data-t="sec">Sectors</button>
+  <button data-t="bt">Backtest</button>
+  <button data-t="watch">Watchlist &amp; alerts</button>
+  <button data-t="method">Methodology</button>
+  <span class="spacer"></span>
+  <div class="searchbox" style="align-self:center"><input type="search" id="q" placeholder="Open a stock…" autocomplete="off"><div class="sugg" id="sugg"></div></div>
+</nav>
+<main>
+<div class="banner" id="banner"></div>
+<div class="mk" id="mkt"></div>
+
+<!-- ============ MOMENTUM RANKING ============ -->
+<section class="view" id="v-rank">
+  <div class="card">
+    <div class="ch">Momentum ranking <span class="sub">Rank stocks by a weighted mix of their 1-year, 6-month, 3-month and 1-month returns. You choose how much each period counts.</span>
+      <span class="spacer"></span><button class="btn sm" id="rShare" title="Copy a link that opens this page with these weights and filters">🔗 Share</button></div>
+    <div class="cb">
+      <div class="wgrid" id="wGrid"></div>
+      <div class="wbar"><span class="sub">Presets:</span><div class="chips" id="wPre"></div><span class="spacer"></span><span class="tot" id="wTot"></span>
+        <select id="wMeth" title="How the four returns are combined">
+          <option value="ret">Score = weighted returns</option>
+          <option value="pct">Score = weighted percentile ranks</option>
+          <option value="vol">Score = risk-adjusted z-scores (NSE style)</option>
+        </select></div>
+      <div class="wbar"><span class="sub">Research presets:</span><div class="chips" id="wPre2"></div><span class="spacer"></span>
+        <label class="check" title="Measure every period up to one month ago (12-1, 6-1, 3-1 momentum). Avoids buying last month's spike, which tends to reverse."><input type="checkbox" id="wSkip"> Skip the latest month</label>
+        <label class="check" title="Stocks listed for less than a year get a score from the periods they have (weights re-scaled)"><input type="checkbox" id="wYoung"> Include young stocks</label></div>
+      <div class="formula" id="wNote"></div>
+    </div>
+  </div>
+  <div class="controls">
+    <label class="f">As of <select id="rAsof" style="max-width:210px"></select></label>
+    <div class="seg" id="rKind"><button data-v="S">Stocks</button><button data-v="E">ETFs</button></div>
+    <label class="f" id="rUniW">Universe <select id="rUni"></select></label>
+    <label class="check" id="rPitW" title="For a past month-end: use the backtest's stock filters as they were on that date (market cap, traded value, price, no BE). Off: today's index members (look-ahead)."><input type="checkbox" id="rPit"> Point-in-time filters</label>
+    <input type="search" id="rQ" placeholder="Search symbol or company" style="width:190px">
+    <select id="rSec" style="max-width:220px"></select>
+    <label class="f">Show <select id="rTop"><option value="10">Top 10</option><option value="25">Top 25</option><option value="50">Top 50</option><option value="100">Top 100</option><option value="0">All</option></select></label>
+    <label class="check"><input type="checkbox" id="rLiq"> Liquid only (≥ ₹<input type="number" id="rLiqMin" min="0" step="1" style="width:54px;padding:3px 5px"> cr/day)</label>
+    <label class="check"><input type="checkbox" id="rA200"> Above 200 DMA only</label>
+    <label class="f">Trend checks ≥ <select id="rTT"><option value="0">any</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+    <label class="f">Max per sector <select id="rMax"><option value="0">no limit</option><option>1</option><option>2</option><option>3</option><option>5</option></select></label>
+    <label class="check" id="rDedW" title="Several ETFs track the same index; keep only the most liquid one"><input type="checkbox" id="rDed"> One ETF per underlying</label>
+    <label class="check" id="rDebtW"><input type="checkbox" id="rDebt"> Hide debt &amp; liquid ETFs</label>
+    <span class="spacer"></span><button class="btn sm" id="rCsv">Download CSV</button>
+  </div>
+  <div class="insight" id="rIns"></div>
+  <div class="card"><div class="ch" id="rHead">Ranking</div><div class="tablewrap" id="rTable" style="max-height:none"></div><div class="more" id="rMore"></div></div>
+</section>
+
+<!-- ============ NEAR BREAKOUT ============ -->
+<section class="view" id="v-nb">
+  <div class="card"><div class="cb note"><b style="color:var(--ink)">Momentum first, then the chart.</b> Strong stocks closing just below their pivot: the resistance from the chart's pivot line (a high within 10% of the 52-week high, the highest of the 20 sessions before it, followed by 5 lower highs and not yet cleared by a close), with a tight 10-week range, above the 50-day average and passing most trend-template checks. Tick <i>Only momentum leaders</i> to keep the stocks your ranking also likes: that is the video's idea in one list.</div></div>
+  <div class="controls">
+    <label class="f">Universe <select id="nUni"></select></label>
+    <label class="f">% below pivot ≤ <input type="number" id="nBelow" min="0" step="0.5"></label>
+    <label class="f">10-wk range ≤ <input type="number" id="nRange" min="0" step="1">%</label>
+    <label class="f">RS ≥ <input type="number" id="nRs" min="0" max="99" step="1"></label>
+    <label class="f">Trend checks ≥ <select id="nTT"><option value="0">any</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+    <select id="nSec" style="max-width:220px"></select>
+    <input type="search" id="nQ" placeholder="Search symbol or company" style="width:180px">
+    <label class="check"><input type="checkbox" id="nLiq"> Liquid only</label>
+    <label class="f" title="Keep only stocks in the top N of your Momentum ranking (same weights and filters)">Only momentum leaders <select id="nMom"><option value="0">off</option><option value="25">top 25</option><option value="50">top 50</option><option value="100">top 100</option><option value="200">top 200</option></select></label>
+    <span class="spacer"></span><button class="btn sm" id="nCsv">Download CSV</button>
+  </div>
+  <div class="insight" id="nIns"></div>
+  <div class="card"><div class="tablewrap" id="nTable" style="max-height:none"></div></div>
+</section>
+
+<!-- ============ SECTORS ============ -->
+<section class="view" id="v-sec">
+  <div class="controls"><span class="sub" id="sSub"></span><span class="spacer"></span><label class="f">Leaders = top <select id="sTop"><option>25</option><option selected>50</option><option>100</option></select> of the ranking</label></div>
+  <div class="grid2e">
+    <div class="card"><div class="ch">Where the momentum leaders are <span class="sub">share of the top stocks vs share of the universe</span></div><div class="chart" id="sChart1"></div></div>
+    <div class="card"><div class="ch">How each sector is moving <span class="sub">median 1M / 3M / 6M / 1Y return of its stocks</span></div><div class="chart" id="sChart2"></div></div>
+  </div>
+  <div class="card"><div class="ch">Sector table <span class="sub">click a row to rank only that sector</span></div><div class="tablewrap free" id="sTable"></div></div>
+</section>
+
+<!-- ============ BACKTEST ============ -->
+<section class="view" id="v-bt">
+  <div class="card"><div class="ch">Stock momentum backtest <span class="sub">At each month-end, sell what fell out of the leaders and buy the new top-ranked stocks. Point in time, survivorship-free, filled at the next session's close, after costs and Indian capital-gains tax.</span></div>
+    <div class="cb">
+      <div class="usebar" id="btUse"></div>
+      <div class="savebar"><span class="sub">Saved setups</span><select id="btSaved" style="min-width:200px"></select><button class="btn sm" id="btSave">Save as new</button><span id="btSaveBox" style="display:none;gap:6px;align-items:center"><input type="text" id="btName" maxlength="80" style="width:260px" aria-label="Name for this setup"><button class="btn sm primary" id="btSaveOk">Save</button><button class="btn sm" id="btSaveNo">Cancel</button></span><button class="btn sm" id="btDel">Delete</button><button class="btn sm" id="btShare">🔗 Share</button><span class="spacer"></span><button class="btn sm primary" id="btRun">Run backtest</button></div>
+      <div class="btgrid">
+        <div class="panel"><h5>Money &amp; costs</h5><div class="frm">
+          <span>Capital</span><div class="in">₹ <input type="number" id="bCap" min="10000" step="10000" style="width:110px"></div>
+          <span>Cost</span><div class="in"><input type="number" id="bCost" min="0" step="0.05" style="width:64px"> % per round trip (sell + buy)</div>
+          <span>Idle cash</span><div class="in"><select id="bIdle"><option value="0">earns nothing</option><option value="6.5">liquid fund, 6.5% a year</option></select></div>
+          <span>Tax</span><div class="in"><label class="check"><input type="checkbox" id="bTax"> Indian STCG / LTCG on realised gains</label></div>
+          <span>Period</span><div class="in"><select id="bPer"><option value="all">all available</option><option value="3">last 3 years</option><option value="2">last 2 years</option><option value="1">last 12 months</option></select></div>
+        </div></div>
+        <div class="panel"><h5>Stocks allowed <span style="text-transform:none;letter-spacing:0">(checked at each month-end, no hindsight)</span></h5><div class="frm">
+          <span>Market cap ≥</span><div class="in">₹ <input type="number" id="bMcap" min="0" step="500"> cr</div>
+          <span>Traded value ≥</span><div class="in">₹ <input type="number" id="bLiq" min="1" step="1"> cr/day</div>
+          <span>Price ≥</span><div class="in">₹ <input type="number" id="bPx" min="0" step="10"></div>
+          <span>Series</span><div class="in"><label class="check"><input type="checkbox" id="bBE"> Skip trade-for-trade (BE) stocks</label></div>
+          <span>Trend</span><div class="in"><label class="check"><input type="checkbox" id="bA200"> Above 200 DMA</label> <select id="bTT"><option value="0">any trend checks</option><option value="6">≥ 6 trend checks</option><option value="8">all 8 checks</option></select></div>
+          <span>52-week high</span><div class="in">within <select id="bNear"><option value="0">any distance</option><option value="10">10%</option><option value="25">25%</option></select></div>
+        </div></div>
+        <div class="panel"><h5>Portfolio rules</h5><div class="frm">
+          <span>Hold</span><div class="in"><input type="number" id="bN" min="1" max="60" step="1" style="width:60px"> stocks, equal slots</div>
+          <span>Rebalance</span><div class="in"><select id="bReb"><option value="1">monthly</option><option value="2">every 2 months</option><option value="3">quarterly</option></select></div>
+          <span>Holding buffer</span><div class="in"><select id="bBuf"><option value="1">off: sell below rank N</option><option value="1.5">sell only below rank 1.5 × N</option><option value="2">sell only below rank 2 × N</option><option value="3">sell only below rank 3 × N</option></select></div>
+          <span>Max per sector</span><div class="in"><select id="bSec"><option value="0">no limit</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+          <span>Invest only when</span><div class="in"><select id="bFil" style="max-width:250px"></select></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <div id="btOut"><div class="loading">Loading the month-end history…</div></div>
+</section>
+
+<!-- ============ WATCHLIST & ALERTS ============ -->
+<section class="view" id="v-watch">
+  <div class="controls"><span class="sub">★ The watchlist is shared with the Intraday Pulse page (same browser). Alerts are checked against the latest close, and every minute while this page is open in market hours.</span><span class="spacer"></span>
+    <div class="searchbox"><input type="search" id="wAdd" placeholder="Add a stock…" autocomplete="off"><div class="sugg" id="wSugg"></div></div>
+    <label class="check" title="Show a browser notification when an alert fires while this page is open"><input type="checkbox" id="wNotify"> Notify me</label></div>
+  <div class="card"><div class="ch">★ Watchlist <span class="sub" id="wSub"></span><span class="spacer"></span><button class="btn sm" id="wCsv">Download CSV</button></div><div class="tablewrap free" id="wTable"></div></div>
+  <div class="card"><div class="ch">Alerts <span class="sub">set them from a stock's chart (click any row)</span></div><div class="tablewrap free" id="aTable"></div></div>
+</section>
+
+<!-- ============ METHODOLOGY ============ -->
+<section class="view method" id="v-method"><div class="card"><div class="cb" id="mBody"></div></div></section>
+<p class="disc" id="disc">Educational research from public NSE data, not investment advice. Live prices from TradingView's free screener feed, about 15 minutes delayed.</p>
+</main>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer"><div class="dhead" id="dHead"></div><div class="dbody" id="dBody"></div></aside>
+<script src="echarts.min.js"></script>
+<script>window.echarts || document.write('<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"><\/script>');</script>
+<script>
+"use strict";
+/* ============================================================ utilities (same helpers as the other pages) */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const mkLS = p => ({
+  get(k, d) { try { const v = localStorage.getItem(p + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(p + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+});
+const LS = mkLS("mo."), LSR = mkLS("rot."), LSI = mkLS("ip.");   // rot.theme and ip.watch are shared with the other pages
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isNum = v => typeof v === "number" && isFinite(v);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function fmt(v, d = 2) { return isNum(v) ? v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }) : "–"; }
+function fmtPx(v) { return isNum(v) ? fmt(v, v >= 1000 ? 1 : 2) : '<span class="na">–</span>'; }
+function pct(v, d = 1, sign = true) {
+  if (!isNum(v)) return '<span class="na">–</span>';
+  return `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sign && v > 0 ? "+" : ""}${v.toFixed(d)}%</span>`;
+}
+const pctT = (v, d = 1) => isNum(v) ? `${v > 0 ? "+" : ""}${v.toFixed(d)}%` : "–";
+function num(v, d = 1) { return isNum(v) ? v.toFixed(d) : '<span class="na">–</span>'; }
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function debounce(fn, ms = 200) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDate = d => { if (!d) return "–"; const [y, m, dd] = d.split("-"); return `${dd} ${MON[+m - 1]} ${y.slice(2)}`; };
+const fmtMon = d => { if (!d) return "–"; const [y, m] = d.split("-"); return `${MON[+m - 1]} ${y}`; };
+const inr = v => isNum(v) ? "₹" + Math.round(v).toLocaleString("en-IN") : "–";
+const crs = v => isNum(v) ? "₹" + (v >= 100 ? Math.round(v).toLocaleString("en-IN") : v.toFixed(1)) + " cr" : "–";
+const clone = o => JSON.parse(JSON.stringify(o));
+let HM = { pos: "12,140,60", neg: "208,59,59" };
+function readTheme() { HM = { pos: css("--hm-pos"), neg: css("--hm-neg") }; }
+const CH = {};
+function chart(id) {
+  const el = $("#" + id); if (!el || !window.echarts) return null;
+  if (CH[id] && CH[id].getDom() !== el) { CH[id].dispose(); delete CH[id]; }
+  if (!CH[id]) CH[id] = echarts.init(el, null, { renderer: "canvas" });
+  return CH[id];
+}
+function disposeCharts() { Object.values(CH).forEach(c => c.dispose()); Object.keys(CH).forEach(k => delete CH[k]); }
+window.addEventListener("resize", debounce(() => Object.values(CH).forEach(c => c.resize()), 150));
+function T() {
+  return { text: css("--c-text"), text2: css("--c-text2"), muted: css("--c-muted"), grid: css("--c-grid"), axis: css("--c-axis"), surface: css("--c-surface"),
+    s: [1, 2, 3, 4, 5, 6, 7, 8].map(i => css("--s" + i)), pos: css("--pos"), neg: css("--neg"), accent: css("--accent"), warn: css("--warn"), line: css("--line") };
+}
+function axisStyle(t, extra = {}) {
+  return Object.assign({ axisLine: { lineStyle: { color: t.axis } }, axisTick: { show: false }, axisLabel: { color: t.muted, fontSize: 11 },
+    splitLine: { lineStyle: { color: t.grid } } }, extra);
+}
+function tip(t) { return { trigger: "axis", axisPointer: { type: "line", lineStyle: { color: t.axis } }, backgroundColor: t.surface, borderColor: t.grid, textStyle: { color: t.text, fontSize: 12 } }; }
+const TBL = {};
+function cmp(a, b) {
+  if (a == null && b == null) return 0; if (a == null) return 1; if (b == null) return -1;
+  if (typeof a === "string" || typeof b === "string") return String(a).localeCompare(String(b));
+  return a - b;
+}
+/* generic sortable table: cols [{k, l, cls, f(row), sv(row) sort value, asc, nosort, title}] */
+function table(id, rows, cols, opts = {}) {
+  const el = $("#" + id);
+  const st = TBL[id] || (TBL[id] = { sort: opts.sort || null, dir: opts.dir || -1, limit: opts.limit || 200, base: opts.limit || 200 });
+  if (opts.resetSort) { st.sort = opts.sort || null; st.dir = opts.dir || -1; }
+  st.args = [rows, cols, opts];
+  let data = rows.slice();
+  if (st.sort) {
+    const c = cols.find(c => c.k === st.sort);
+    if (c) { const key = c.sv || (r => r[c.k]); data.sort((a, b) => { const x = key(a), y = key(b); if (x == null || y == null) return cmp(x, y); return cmp(x, y) * st.dir; }); }
+  }
+  st.data = data;
+  if (!data.length) { el.innerHTML = `<div class="empty">${opts.empty || "Nothing matches the current filters."}</div>`; if (opts.more) $("#" + opts.more).innerHTML = ""; return data; }
+  const shown = data.slice(0, st.limit);
+  let h = "<table><thead><tr>" + cols.map(c => `<th class="${c.cls || ""}${c.nosort ? "" : " s"}${st.sort === c.k ? " sorted" : ""}" data-k="${c.k}"${c.title ? ` title="${esc(c.title)}"` : ""}>${c.l}${st.sort === c.k ? (st.dir < 0 ? " ↓" : " ↑") : ""}</th>`).join("") + "</tr></thead><tbody>";
+  for (const r of shown) h += `<tr class="${opts.click === false ? "" : "click"}${opts.rowCls ? " " + opts.rowCls(r) : ""}" data-sym="${esc(r.sym || "")}">` + cols.map(c => `<td class="${c.cls || ""}">${c.f ? c.f(r) : esc(r[c.k])}</td>`).join("") + "</tr>";
+  el.innerHTML = h + "</tbody></table>";
+  $$("th.s", el).forEach(th => th.onclick = () => { const k = th.dataset.k; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = (cols.find(c => c.k === k) || {}).asc ? 1 : -1; } table(id, ...st.args); });
+  if (opts.click !== false) $$("tbody tr", el).forEach(tr => tr.onclick = e => { if (e.target.closest("[data-star],a,button,input,select")) return; if (opts.onRow) opts.onRow(tr.dataset.sym, st.data); else if (tr.dataset.sym) openStock(tr.dataset.sym, st.data.map(x => x.sym)); });
+  if (opts.more) {
+    const m = $("#" + opts.more);
+    m.innerHTML = data.length > st.limit ? `<span class="sub">Showing ${st.limit.toLocaleString("en-IN")} of ${data.length.toLocaleString("en-IN")}</span> <button class="btn sm">Show ${Math.min(st.base, data.length - st.limit)} more</button>` : `<span class="sub">${data.length.toLocaleString("en-IN")} rows</span>`;
+    const b = $("button", m); if (b) b.onclick = () => { st.limit += st.base; table(id, ...st.args); };
+  }
+  return data;
+}
+function downloadCsv(name, rows, cols) {
+  const q = v => { if (v == null) return ""; const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [cols.map(c => q(c.csvh || String(c.l).replace(/<[^>]+>/g, ""))).join(",")].concat(rows.map(r => cols.map(c => q(c.csv ? c.csv(r) : r[c.k])).join(",")));
+  const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const r1 = v => isNum(v) ? Math.round(v * 10) / 10 : null;
+const r2 = v => isNum(v) ? Math.round(v * 100) / 100 : null;
+
+/* ============================================================ data */
+let D = null, H = null, ROWS = [], BY = {}, DATES = [];
+const UB = {};
+const UNI = [["NTM", "Nifty Total Market"], ["N500", "Nifty 500"], ["N200", "Nifty 200"], ["N100", "Nifty 100"], ["N50", "Nifty 50"], ["NN50", "Nifty Next 50"],
+  ["MID150", "Nifty Midcap 150"], ["SML250", "Nifty Smallcap 250"], ["MICRO250", "Nifty Microcap 250"], ["FO", "F&O stocks"], ["ALL", "All liquid NSE stocks"], ["WATCH", "★ My watchlist"]];
+const UNI_E = [["ALL", "All liquid ETFs"], ["WATCH", "★ My watchlist"]];
+const PER = [{ i: 0, l: "1Y", long: "1 year", n: 252 }, { i: 1, l: "6M", long: "6 months", n: 126 }, { i: 2, l: "3M", long: "3 months", n: 63 }, { i: 3, l: "1M", long: "1 month", n: 21 }];
+function initData() {
+  D = window.MO_DATA;
+  DATES = D.meta.dates;
+  D.meta.index_bits.forEach(([k], i) => { UB[k] = 1 << i; });
+  const ci = {}; D.cols.forEach((c, i) => { ci[c] = i; });
+  ROWS = D.rows.map(a => {
+    const r = {}; for (const c of D.cols) r[c] = a[ci[c]];
+    r.sym = r.s;
+    r.R = ["a12", "a6", "a3", "a1"].map(k => isNum(r[k]) && r[k] > 0 ? r.c / r[k] - 1 : null);
+    r.W = ["w12", "w6", "w3", "w1"].map(k => isNum(r[k]) ? r[k] / 1e4 : null);
+    r.M = ["m12", "m6", "m3", "m1"].map(k => isNum(r[k]) ? r[k] / 1e4 : null);
+    return r;
+  });
+  BY = {}; ROWS.forEach(r => { BY[r.s] = r; });
+  computeX();
+}
+const inUni = (r, u) => u === "ALL" ? true : u === "WATCH" ? WATCH.has(r.s) : !!(r.u & (UB[u] || 0));
+/* current values: the live quote when the page is live, else the last NSE close */
+function computeX() { for (const r of ROWS) { const q = LV.res && LV.res.q[r.s]; r.x = q ? liveX(r, q) : eodX(r); } }
+function eodX(r) {
+  return { live: false, c: r.c, ch: isNum(r.pc) && r.pc > 0 ? (r.c / r.pc - 1) * 100 : null, R: r.R, h52: r.h52, l52: r.l52,
+    fh: isNum(r.h52) ? (r.c / r.h52 - 1) * 100 : null, a50: isNum(r.s50) ? r.c > r.s50 : null, a200: isNum(r.s200) ? r.c > r.s200 : null, tt: r.tt, ttb: r.ttb };
+}
+function liveX(r, q) {
+  const c = q.c;
+  const R = ["b12", "b6", "b3", "b1"].map(k => isNum(r[k]) && r[k] > 0 ? c / r[k] - 1 : null);
+  const h52 = Math.max(isNum(r.h52n) ? r.h52n : -Infinity, q.h > 0 ? q.h : c, c), l52 = Math.min(isNum(r.l52n) ? r.l52n : Infinity, q.l > 0 ? q.l : c, c);
+  const s50 = isNum(r.q49) ? (r.q49 + c) / 50 : null, s150 = isNum(r.q149) ? (r.q149 + c) / 150 : null, s200 = isNum(r.q199) ? (r.q199 + c) / 200 : null;
+  let tt = null, ttb = null;
+  if (isNum(s200) && isNum(s150) && isNum(s50) && isFinite(h52) && isFinite(l52)) {
+    const ru = [c > s150 && c > s200, s150 > s200, isNum(r.s200p) && s200 > r.s200p, s50 > s150 && s50 > s200, c > s50, c >= 1.3 * l52, c >= 0.75 * h52, (r.rs || 0) >= 70];
+    tt = ru.filter(Boolean).length; ttb = ru.reduce((a, v, i) => a | (v ? 1 << i : 0), 0);
+  }
+  return { live: true, c, ch: (c / r.c - 1) * 100, R, h52, l52, fh: (c / h52 - 1) * 100, a50: isNum(s50) ? c > s50 : null, a200: isNum(s200) ? c > s200 : null, tt, ttb, q };
+}
+
+/* ============================================================ state */
+const DEF = { w: [50, 20, 30, 0], method: "ret", skip: false, young: false, asof: "today", kind: "S", uni: "NTM", uniE: "ALL", pit: true, sec: "", secE: "", q: "",
+  top: 50, liq: true, liqMin: 10, liqMinE: 5, a200: true, tt: 0, max: 0, ded: true, debt: true,
+  nb: { below: 5, range: 15, rs: 80, tt: 6, sec: "", q: "", liq: true, mom: 0 }, sTop: 50 };
+function merge(base, add) { for (const k of Object.keys(add || {})) { if (!(k in base)) continue; if (base[k] && typeof base[k] === "object" && !Array.isArray(base[k])) merge(base[k], add[k]); else base[k] = add[k]; } return base; }
+let ST = merge(clone(DEF), LS.get("st", {}));
+const saveST = debounce(() => LS.set("st", ST), 150);
+const App = { tab: "rank" };
+
+/* ============================================================ watchlist (shared with Intraday Pulse) */
+let WATCH = new Set(LSI.get("watch", []));
+function toggleWatch(sym) { WATCH.has(sym) ? WATCH.delete(sym) : WATCH.add(sym); LSI.set("watch", [...WATCH]); refreshStars(); }
+window.addEventListener("storage", e => { if (e.key === "ip.watch") { WATCH = new Set(LSI.get("watch", [])); refreshStars(); } });
+const starH = sym => `<span class="star${WATCH.has(sym) ? " on" : ""}" data-star="${esc(sym)}" title="Add to / remove from your watchlist (shared with Intraday Pulse)">${WATCH.has(sym) ? "★" : "☆"}</span>`;
+document.addEventListener("click", e => { const s = e.target.closest("[data-star]"); if (!s) return; e.stopPropagation(); e.preventDefault(); toggleWatch(s.dataset.star); }, true);
+function refreshStars() {
+  $$("[data-star]").forEach(el => { const on = WATCH.has(el.dataset.star); el.classList.toggle("on", on); el.textContent = on ? "★" : "☆"; });
+  if (App.tab === "watch") renderWatch();
+  else if ((ST.kind === "S" ? ST.uni : ST.uniE) === "WATCH" && App.tab === "rank") renderRank();
+}
+
+/* ============================================================ scoring
+   items: [{R: [1Y, 6M, 3M, 1M] decimal returns, vol: annualised % }]; cfg: {w: raw weights, method, skip, young}.
+   ret = sum of weight x return (the video's method). pct = sum of weight x percentile rank of each period's return.
+   vol = sum of weight x z-score of (return / 1-year volatility), NSE's momentum-index recipe. */
+function weightsOf(cfg) {
+  const w = cfg.w.map(x => Math.max(0, +x || 0));
+  if (cfg.skip) w[3] = 0;
+  const tot = w.reduce((a, b) => a + b, 0);
+  return tot > 0 ? w.map(x => x / tot) : [0.25, 0.25, 0.25, 0.25];
+}
+function perRet(R, skip) {
+  if (!skip) return R;
+  const m = R[3];
+  return [0, 1, 2].map(k => isNum(R[k]) && isNum(m) ? (1 + R[k]) / (1 + m) - 1 : null).concat([null]);
+}
+function bisectR(a, x) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] <= x) lo = m + 1; else hi = m; } return lo; }
+function scoreAll(items, cfg) {
+  const w = weightsOf(cfg), K = [0, 1, 2, 3].filter(k => w[k] > 0);
+  const ok = [];
+  for (const it of items) {
+    it.P = perRet(it.R, cfg.skip);
+    let have = 0; for (const k of K) if (isNum(it.P[k])) have++;
+    it.ok = cfg.young ? have > 0 : have === K.length;
+    it.sc = null; it.mr = null;
+    if (it.ok) ok.push(it);
+  }
+  if (cfg.method === "pct") {
+    const srt = {}; for (const k of K) srt[k] = ok.map(it => it.P[k]).filter(isNum).sort((a, b) => a - b);
+    for (const it of ok) { let s = 0, ws = 0; it.parts = [null, null, null, null]; for (const k of K) if (isNum(it.P[k]) && srt[k].length) { const v = bisectR(srt[k], it.P[k]) / srt[k].length * 100; it.parts[k] = v; s += w[k] * v; ws += w[k]; } it.sc = ws > 0 ? s / ws : null; }
+  } else if (cfg.method === "vol") {
+    const Z = {};
+    for (const k of K) {
+      const xs = ok.map(it => isNum(it.P[k]) && it.vol > 0 ? it.P[k] / (it.vol / 100) : null), v = xs.filter(isNum);
+      const m = v.reduce((a, b) => a + b, 0) / Math.max(1, v.length), sd = Math.sqrt(v.reduce((a, b) => a + (b - m) * (b - m), 0) / Math.max(1, v.length - 1)) || 1;
+      Z[k] = xs.map(x => isNum(x) ? clamp((x - m) / sd, -3, 3) : null);
+    }
+    ok.forEach((it, i) => { let s = 0, ws = 0; it.parts = [null, null, null, null]; for (const k of K) if (isNum(Z[k][i])) { it.parts[k] = Z[k][i]; s += w[k] * Z[k][i]; ws += w[k]; } it.sc = ws > 0 ? s / ws : null; });
+  } else {
+    for (const it of ok) { let s = 0, ws = 0; it.parts = [null, null, null, null]; for (const k of K) if (isNum(it.P[k])) { it.parts[k] = it.P[k] * 100; s += w[k] * it.P[k]; ws += w[k]; } it.sc = ws > 0 ? s / ws * 100 : null; }
+  }
+  const srt = ok.map(it => it.sc).filter(isNum).sort((a, b) => a - b);
+  for (const it of ok) if (isNum(it.sc)) it.mr = clamp(Math.floor(bisectR(srt, it.sc) / srt.length * 98.999) + 1, 1, 99); else it.ok = false;
+  return items;
+}
+const cfgNow = () => ({ w: ST.w.slice(), method: ST.method, skip: ST.skip, young: ST.young });
+const METHOD_LABEL = { ret: "weighted returns", pct: "weighted percentile ranks", vol: "risk-adjusted z-scores" };
+function fmtScore(v, method) {
+  if (!isNum(v)) return '<span class="na">–</span>';
+  if (method === "ret") return `<b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</b>`;
+  if (method === "pct") return `<b>${v.toFixed(1)}</b>`;
+  return `<b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(2)}</b>`;
+}
+const scoreTxt = (v, method) => !isNum(v) ? "" : method === "ret" ? pctT(v) : method === "pct" ? v.toFixed(1) : (v > 0 ? "+" : "") + v.toFixed(2);
+function weightLine(cfg) {
+  const w = weightsOf(cfg);
+  return PER.filter(p => w[p.i] > 0).map(p => `${p.l} ${Math.round(w[p.i] * 100)}%`).join(" · ") + ` · ${METHOD_LABEL[cfg.method]}${cfg.skip ? " · skip latest month" : ""}`;
+}
+
+/* ============================================================ badges and small cells */
+function rateBadge(v) {
+  if (!isNum(v)) return '<span class="na">–</span>';
+  const a = v >= 90 ? 1 : v >= 80 ? .75 : v >= 70 ? .5 : v >= 50 ? .25 : 0;
+  const bg = a ? `rgba(${HM.pos},${0.15 + a * 0.75})` : "var(--soft)", col = a >= .75 ? "#fff" : "var(--ink)";
+  return `<span class="bdg" style="background:${bg};color:${col}">${Math.round(v)}</span>`;
+}
+function dots(bits, n) {
+  if (!isNum(bits) && !isNum(n)) return '<span class="na">–</span>';
+  let h = '<span class="dots" title="Trend template: ' + (isNum(n) ? n : "?") + ' of 8 checks pass">';
+  for (let i = 0; i < 8; i++) h += `<i class="${isNum(bits) && bits & (1 << i) ? "y" : ""}"></i>`;
+  return h + "</span>";
+}
+const TT_LABELS = ["Price > 150 & 200 DMA", "150 DMA > 200 DMA", "200 DMA rising (vs a month ago)", "50 DMA > 150 & 200", "Price > 50 DMA", "≥ 30% above the 52-week low", "Within 25% of the 52-week high", "RS Rating ≥ 70"];
+function resultsTag(r) {
+  if (!r || !isNum(r.er)) return "";
+  const d = r.er;
+  if (d < 0 || d > 14) return "";
+  return `<span class="tag r" title="Quarterly results expected in ${d} day${d === 1 ? "" : "s"} (TradingView calendar)">R ${d}d</span>`;
+}
+function nbBelow(r) { return isNum(r.pv) && r.pv > 0 ? (r.pv - r.x.c) / r.pv * 100 : null; }
+function symCell(it, extra = "", noTags = false) {
+  const r = BY[it.sym], name = it.name || (r && r.n) || "";
+  let tags = "";
+  if (r && !noTags) {
+    tags += resultsTag(r);
+    const b = nbBelow(r);
+    if (r.x.live && isNum(r.pv) && r.x.c > r.pv) tags += `<span class="tag bo" title="Trading above its pivot ${fmt(r.pv)} (live, provisional)">BO</span>`;
+    else if (isNum(b) && b >= 0 && b <= 5 && r.k === "S") tags += `<span class="tag nb" title="${b.toFixed(1)}% below its pivot ${fmt(r.pv)} (${r.pva}d old): near breakout">NB</span>`;
+    if (r.bd === 1) tags += `<span class="tag bd" title="O'Neil blue dot: RS line at a new 52-week high while price is still 3%+ below its own high">●</span>`;
+    else if (r.rsl === 1) tags += `<span class="tag rsl" title="RS line (vs Nifty 500) made a new 52-week high in the last 5 sessions">RS↑</span>`;
+  }
+  return `<span class="symb">${esc(it.sym)}</span>${starH(it.sym)}${tags}${extra}<span class="nm">${esc(name)}</span>`;
+}
+const secCell = (sec, ind) => `<span>${esc(sec || "–")}</span>${ind ? `<span class="nm">${esc(ind)}</span>` : ""}`;
+
+/* ============================================================ live prices (TradingView screener feed, ~15 min delayed)
+   Same pattern as the other pages: Mon–Fri 09:15–16:15 IST, once a minute while the page is visible. Returns, the score,
+   ranks, 52-week high, 50 / 200 DMA and the trend template move with the live price; RS Rating stays at the last close. */
+const LV_URL = "https://scanner.tradingview.com/india/scan";
+const LV_EVERY = 60e3, LV_OPEN = 9 * 60 + 15, LV_STOP = 16 * 60 + 15;
+const LV = { on: true, state: "wait", busy: false, last: 0, fails: 0, offDone: false, date: null, hms: null, res: null, er: false };
+try { LV.on = localStorage.getItem("mo.live") !== "off"; } catch (e) { /* storage unavailable */ }
+if (!LV.on) LV.state = "off";
+function lvNow() { const t = new Date(Date.now() + 330 * 60e3); return { date: t.toISOString().slice(0, 10), mins: t.getUTCHours() * 60 + t.getUTCMinutes(), dow: t.getUTCDay(), hms: t.toISOString().slice(11, 19) }; }
+const lvInMarket = n => n.dow >= 1 && n.dow <= 5 && n.mins >= LV_OPEN && n.mins < LV_STOP;
+function lvSession(n) {
+  if (n.dow >= 1 && n.dow <= 5 && n.mins >= LV_OPEN) return n.date;
+  const t = new Date(n.date + "T00:00:00Z");
+  do t.setUTCDate(t.getUTCDate() - 1); while (t.getUTCDay() === 0 || t.getUTCDay() === 6);
+  return t.toISOString().slice(0, 10);
+}
+async function lvPost(body) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(LV_URL, { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "text/plain" }, signal: ctl.signal, cache: "no-store", credentials: "omit" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return (await r.json()).data || [];
+  } finally { clearTimeout(to); }
+}
+async function lvFetch() {
+  const stk = await lvPost({ filter: [{ left: "exchange", operation: "equal", right: "NSE" }], options: { lang: "en" }, markets: ["india"], symbols: { query: { types: [] }, tickers: [] },
+    columns: ["name", "open", "high", "low", "close", "volume", "earnings_release_next_date"], range: [0, 10000] });
+  const map = new Map();
+  for (const it of stk) { const d = it.d || [], k = String(it.s || "").split(":").pop(); map.set(k, { o: +d[1], h: +d[2], l: +d[3], c: +d[4], v: +d[5], er: d[6] }); }
+  if (map.size < 500) throw new Error("only " + map.size + " instruments returned");
+  return map;
+}
+function lvApplyEarnings(F) {
+  const today = Date.parse(lvNow().date + "T00:00:00Z");
+  for (const r of ROWS) {
+    const t = F.get(r.tv) || F.get(String(r.tv).replace(/&/g, "_"));
+    r.er = t && isNum(t.er) && t.er > 0 ? Math.round((t.er * 1000 + 330 * 60e3 - today) / 864e5 - 0.5) : null;
+  }
+  LV.er = true;
+}
+function lvCompute(F, ld) {
+  if (ld <= D.meta.nse_date) return null;
+  let same = 0, n = 0;
+  const q = {};
+  for (const r of ROWS) {
+    const t = F.get(r.tv) || F.get(String(r.tv).replace(/&/g, "_"));
+    if (!t || !(t.c > 0)) continue;
+    if (isNum(r.v) && r.v > 0 && t.v > 0) { n++; if (Math.round(t.v) === Math.round(r.v)) same++; }
+    if (isNum(r.c) && t.c / r.c > 0.75 && t.c / r.c < 1.33 && t.v > 0) q[r.s] = t;
+  }
+  if (!n || same / n > 0.3) return { closed: true };   // TradingView still shows the last NSE session
+  return { ld, q, n: Object.keys(q).length };
+}
+async function lvTick(force) {
+  if (!LV.on || LV.busy || (document.hidden && !force)) return;
+  const n = lvNow(), open = lvInMarket(n);
+  if (!open && LV.offDone && !force) return;
+  if (!force && Date.now() - LV.last < LV_EVERY - 5e3) return;
+  LV.busy = true; LV.last = Date.now();
+  try {
+    const F = await lvFetch(), ld = lvSession(n);
+    lvApplyEarnings(F);
+    LV.hms = n.hms; LV.time = n.hms.slice(0, 5);
+    const R = lvCompute(F, ld);
+    LV.fails = 0; LV.offDone = !open;
+    if (R && !R.closed) { LV.res = R; LV.date = ld; LV.state = open ? "live" : "after"; }
+    else { LV.res = null; LV.state = R && R.closed ? "closed" : "final"; }
+    computeX(); checkAlerts(true); lvRefreshViews();
+  } catch (e) {
+    LV.fails++; LV.err = String(e && e.message || e); LV.state = "err"; if (!open) LV.offDone = true; statusBar();
+  } finally { LV.busy = false; }
+}
+function lvRefreshViews() {
+  statusBar(); marketBar();
+  const keep = $("main").scrollTop;
+  if (["rank", "nb", "sec", "watch"].includes(App.tab)) renderView(App.tab);
+  $("main").scrollTop = keep;
+  if (DR.sym && $("#dChart")) { drawHeader(); drawChart(); drawCards(); }
+}
+function lvToggle() {
+  LV.on = !LV.on;
+  try { localStorage.setItem("mo.live", LV.on ? "on" : "off"); } catch (e) { /* storage unavailable */ }
+  if (LV.on) { LV.state = "wait"; LV.offDone = false; statusBar(); lvTick(true); }
+  else { LV.res = null; LV.state = "off"; computeX(); lvRefreshViews(); }
+}
+function livePill() {
+  const s = LV.state;
+  const tp = "Prices from TradingView's screener feed (about 15 minutes delayed), refreshed every minute while this page is open in market hours. Scores, ranks and breakouts are provisional until the close. Click to pause or resume.";
+  const btn = (cls, html, t) => `<button class="pill ${cls}" id="livePill" title="${esc(t || tp)}">${html}</button>`;
+  if (s === "off") return btn("", "❚❚ Live prices paused", "Live refresh is paused; showing NSE's last close. Click to resume.");
+  if (s === "live") return btn("live", `<span class="dot on"></span>Live ${fmtDate(LV.date)} <b>${LV.hms}</b> IST <span style="opacity:.75">· ~15 min delayed</span>`);
+  if (s === "after") return btn("live", `<span class="dot"></span>${fmtDate(LV.date)} prices <b>${LV.time}</b> IST <span style="opacity:.75">· market closed</span>`);
+  if (s === "final") return btn("", `<span class="dot"></span>NSE official close`, "The file already has NSE's official close for the latest session. Click to pause live refresh.");
+  if (s === "closed") return btn("", `<span class="dot"></span>Live: no trading yet this session`, "TradingView is still showing the last NSE session (weekend, holiday or before the 09:15 open). Checks again every minute in market hours.");
+  if (s === "err") return btn("warn", `Live prices unavailable${LV.fails > 1 ? " · retrying" : ""}`, `Could not reach TradingView (${LV.err || "error"}); showing NSE's last close. Retries every minute.`);
+  return btn("", `<span class="dot"></span>Live prices: connecting…`);
+}
+
+/* ============================================================ month-end history (lazy) */
+const HWAIT = [];
+let H_LOADING = false;
+function ensureHist(cb) {
+  if (H) { if (cb) cb(); return; }
+  if (cb) HWAIT.push(cb);
+  if (H_LOADING) return;
+  H_LOADING = true;
+  const sc = document.createElement("script");
+  sc.src = "momentum-hist.js?v=" + encodeURIComponent(D.meta.generated);
+  sc.onload = () => {
+    H = window.MO_HISTORY || null;
+    if (!H) { $("#banner").textContent = "momentum-hist.js could not be read."; return; }
+    H.byDate = {}; H.snaps.forEach((s, i) => { s.i = i; H.byDate[s.d] = s; });
+    HWAIT.splice(0).forEach(f => { try { f(); } catch (e) { console.error(e); } });
+  };
+  sc.onerror = () => { H_LOADING = false; $("#banner").textContent = "momentum-hist.js was not found (month-end history). It is published with the next workflow run."; HWAIT.splice(0); };
+  document.body.appendChild(sc);
+}
+const bp = v => isNum(v) ? v / 1e4 : null;
+function snapItems(S) {   // cached plain objects for one month-end; scoring copies them
+  if (S._items) return S._items;
+  const last = S.i === H.snaps.length - 1;
+  S._items = S.j.map((h, i) => {
+    const sy = H.syms[h];
+    return { sym: sy[0], name: sy[1], sec: sy[2], R: [bp(S.r12[i]), bp(S.r6[i]), bp(S.r3[i]), bp(S.r1[i])], vol: isNum(S.v[i]) ? S.v[i] / 10 : null,
+      fh: isNum(S.fh[i]) ? S.fh[i] / 10 : null, fl: S.fl[i], tt: S.tt[i], liq: isNum(S.lq[i]) ? S.lq[i] / 10 : 0, mc: S.mc[i], c: S.px[i], xp: S.xp[i],
+      nx: last ? null : bp(S.nx[i]), nxn: last && S.nxn ? bp(S.nxn[i]) : null, rs: S.rs[i], a200: !!(S.fl[i] & 1), be: !!(S.fl[i] & 4) };
+  });
+  return S._items;
+}
+
+/* ============================================================ MOMENTUM RANKING */
+const PRESETS = [
+  { id: "def", l: "50 / 20 / 30 / 0", w: [50, 20, 30, 0], t: "The site's default: mostly the 1-year trend, plus 6 and 3 months" },
+  { id: "eq", l: "Equal 25 each", w: [25, 25, 25, 25], t: "Every period counts the same" },
+  { id: "long", l: "Long-term 60 / 30 / 10 / 0", w: [60, 30, 10, 0], t: "Stocks that have been running for a long time" },
+  { id: "short", l: "Short-term 0 / 20 / 40 / 40", w: [0, 20, 40, 40], t: "Recent strength: 3 and 1 month count most" },
+];
+const PRESETS2 = [
+  { id: "nse", l: "NSE momentum index (6M + 12M, risk-adjusted)", w: [50, 50, 0, 0], method: "vol", skip: false,
+    t: "The recipe behind Nifty200 Momentum 30 / Nifty500 Momentum 50: 6- and 12-month return ÷ 1-year volatility, z-scored, 50 / 50" },
+  { id: "msci", l: "Classic 12-1 & 6-1 (skip last month)", w: [50, 50, 0, 0], method: "vol", skip: true,
+    t: "Academic / MSCI-style momentum: 12- and 6-month returns measured up to one month ago, risk-adjusted" },
+  { id: "bal", l: "Balanced ranks 25 each", w: [25, 25, 25, 25], method: "pct", skip: false,
+    t: "Equal weights on percentile ranks, so the big 1-year numbers no longer dominate the score" },
+];
+const sameW = (a, b) => a.every((x, i) => Math.round(x) === Math.round(b[i]));
+function buildWeights() {
+  $("#wGrid").innerHTML = PER.map(p => `<div class="wbox" id="wb${p.i}"><h6><span>${p.long} return</span><span id="wv${p.i}"></span></h6>
+    <div class="row"><input type="range" min="0" max="100" step="5" id="ws${p.i}" aria-label="${p.long} weight"><input type="number" min="0" max="100" step="5" id="wn${p.i}"> %</div></div>`).join("");
+  PER.forEach(p => {
+    $("#ws" + p.i).oninput = e => setWeight(p.i, +e.target.value);
+    $("#wn" + p.i).onchange = e => setWeight(p.i, +e.target.value);
+  });
+  $("#wPre").innerHTML = PRESETS.map(p => `<button class="chip" data-p="${p.id}" title="${esc(p.t)}">${esc(p.l)}</button>`).join("");
+  $("#wPre2").innerHTML = PRESETS2.map(p => `<button class="chip" data-p2="${p.id}" title="${esc(p.t)}">${esc(p.l)}</button>`).join("");
+  $("#wPre").onclick = e => { const b = e.target.closest("[data-p]"); if (!b) return; const p = PRESETS.find(x => x.id === b.dataset.p); ST.w = p.w.slice(); afterWeights(); };
+  $("#wPre2").onclick = e => { const b = e.target.closest("[data-p2]"); if (!b) return; const p = PRESETS2.find(x => x.id === b.dataset.p2); ST.w = p.w.slice(); ST.method = p.method; ST.skip = p.skip; afterWeights(); };
+  $("#wMeth").onchange = e => { ST.method = e.target.value; afterWeights(); };
+  $("#wSkip").onchange = e => { ST.skip = e.target.checked; afterWeights(); };
+  $("#wYoung").onchange = e => { ST.young = e.target.checked; afterWeights(); };
+}
+function setWeight(i, v) {
+  v = clamp(Math.round(+v || 0), 0, 100);
+  const w = ST.w.slice(); w[i] = v;
+  let tot = w.reduce((a, b) => a + b, 0);
+  while (tot > 100) {            // as on the site: raising one weight takes the excess from the largest other weight
+    let j = -1; for (let k = 0; k < 4; k++) if (k !== i && (j < 0 || w[k] > w[j])) j = k;
+    const take = Math.min(w[j], tot - 100); if (take <= 0) break;
+    w[j] -= take; tot -= take;
+  }
+  ST.w = w; afterWeights();
+}
+const rerank = debounce(() => { if (App.tab === "rank") renderRank(); else if (App.tab === "nb") renderNB(); else if (App.tab === "sec") renderSec(); else if (App.tab === "bt") renderBT(); }, 120);
+function afterWeights() { saveST(); syncWeights(); BTX.stale = true; rerank(); }
+function syncWeights() {
+  const ew = weightsOf(cfgNow()), tot = ST.w.reduce((a, b) => a + b, 0);
+  PER.forEach(p => {
+    $("#ws" + p.i).value = ST.w[p.i]; $("#wn" + p.i).value = ST.w[p.i];
+    const off = ST.skip && p.i === 3;
+    $("#wb" + p.i).classList.toggle("off", off || ST.w[p.i] === 0);
+    $("#wv" + p.i).textContent = off ? "ignored (skip)" : tot !== 100 && ew[p.i] > 0 ? `→ ${Math.round(ew[p.i] * 100)}%` : "";
+  });
+  const t = $("#wTot");
+  if (tot === 100) { t.className = "tot ok"; t.textContent = "Total 100% ✓"; }
+  else if (tot === 0) { t.className = "tot sc"; t.textContent = "Total 0% · equal weights used"; }
+  else { t.className = "tot sc"; t.textContent = `Total ${tot}% · scaled up to 100%`; }
+  $("#wMeth").value = ST.method; $("#wSkip").checked = ST.skip; $("#wYoung").checked = ST.young;
+  $$("#wPre [data-p]").forEach(b => { const p = PRESETS.find(x => x.id === b.dataset.p); b.classList.toggle("on", sameW(p.w, ST.w)); });
+  $$("#wPre2 [data-p2]").forEach(b => { const p = PRESETS2.find(x => x.id === b.dataset.p2); b.classList.toggle("on", sameW(p.w, ST.w) && p.method === ST.method && p.skip === ST.skip); });
+  const notes = {
+    ret: "Score = Σ weight × return. As the original site warns, 1-year returns are naturally bigger numbers than 1-month returns, so long periods carry extra pull. Switch to <b>weighted percentile ranks</b> to make each period count exactly by its weight.",
+    pct: "Each period's return becomes a percentile rank (0–100) among the stocks being ranked; Score = Σ weight × rank. Every period now counts exactly as much as its weight, whatever the size of its returns.",
+    vol: "Each period's return is divided by the stock's 1-year volatility and turned into a z-score among the stocks being ranked (capped at ±3); Score = Σ weight × z. This is how NSE builds its momentum indices: smooth climbers beat jumpy ones.",
+  };
+  $("#wNote").innerHTML = notes[ST.method] + (ST.skip ? " <b>Skip latest month:</b> 1Y, 6M and 3M are measured up to one month ago (12-1, 6-1, 3-1), the 1-month weight is ignored — last month's spikes tend to reverse." : "")
+    + (ST.young ? " Young stocks get a score from the periods they have." : "");
+}
+const liqMin = () => ST.kind === "E" ? ST.liqMinE : ST.liqMin;
+function dedupeEtf(rows) {
+  const best = {};
+  for (const r of rows) { const k = r.ind || r.s; if (!best[k] || (r.liq || 0) > (best[k].liq || 0)) best[k] = r; }
+  return rows.filter(r => best[r.ind || r.s] === r);
+}
+function rowItem(r) {
+  return { sym: r.s, r, name: r.n, sec: r.sec, ind: r.ind, R: r.x.R, vol: r.vol, rs: r.rs, fh: r.x.fh, c: r.x.c, a200: r.x.a200, tt: r.x.tt, ttb: r.x.ttb, liq: r.liq, mc: r.mc };
+}
+/* the ranking pipeline: reference set (universe + liquidity) -> scores -> display filters -> ranks */
+function rankList(o = {}) {
+  const cfg = o.cfg || cfgNow(), kind = o.kind || ST.kind, asof = o.asof || ST.asof;
+  let ref;
+  if (asof === "today") {
+    let rows = ROWS.filter(r => r.k === kind && inUni(r, kind === "S" ? ST.uni : ST.uniE));
+    if (kind === "E" && ST.debt) rows = rows.filter(r => r.sec !== "Debt & liquid");
+    if (ST.liq) rows = rows.filter(r => (r.liq || 0) >= liqMin());
+    if (kind === "E" && ST.ded) rows = dedupeEtf(rows);
+    ref = rows.map(o.prev ? r => Object.assign(rowItem(r), { R: r.W }) : rowItem);
+  } else {
+    const S = H && H.byDate[asof];
+    if (!S || kind !== "S") return { ref: [], list: [], cfg, kind, asof, missing: !S };
+    ref = snapItems(S).filter(it => ST.pit ? btEligible(it, BT) : (BY[it.sym] ? inUni(BY[it.sym], ST.uni) : false))
+      .filter(it => !ST.liq || it.liq >= liqMin()).map(it => Object.assign({}, it));
+  }
+  scoreAll(ref, cfg);
+  let list = ref.filter(it => it.ok);
+  const sec = kind === "S" ? ST.sec : ST.secE;
+  if (sec && !o.allSec) list = list.filter(it => it.sec === sec);
+  if (ST.a200 && !o.noTrend) list = list.filter(it => it.a200);
+  if (ST.tt && !o.noTrend) list = list.filter(it => (it.tt || 0) >= ST.tt);
+  list.sort((a, b) => b.sc - a.sc || cmp(a.sym, b.sym));
+  if (ST.max && !o.allSec) { const n = {}; list = list.filter(it => (n[it.sec] = (n[it.sec] || 0) + 1) <= ST.max); }
+  list.forEach((it, i) => { it.rank = i + 1; });
+  return { ref, list, cfg, kind, asof };
+}
+function rankMap(o = {}) { const m = new Map(); rankList(o).list.forEach(it => m.set(it.sym, it.rank)); return m; }
+function buildRankControls() {
+  const asof = [`<option value="today">Today · ${fmtDate(D.meta.nse_date)}</option>`]
+    .concat((D.meta.snap_dates || []).slice().reverse().map(d => `<option value="${d}">End of ${fmtMon(d)}</option>`));
+  $("#rAsof").innerHTML = asof.join("");
+  const secs = ST.kind === "E" ? D.meta.etf_cats : D.sectors;
+  $("#rSec").innerHTML = `<option value="">${ST.kind === "E" ? "All categories" : "All sectors"}</option>` + secs.map(s => `<option>${esc(s)}</option>`).join("");
+  $("#rUni").innerHTML = (ST.kind === "E" ? UNI_E : UNI).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("");
+  $("#rAsof").value = ST.kind === "E" ? "today" : ST.asof; $("#rAsof").disabled = ST.kind === "E";
+  $("#rUni").value = ST.kind === "E" ? ST.uniE : ST.uni;
+  $("#rSec").value = ST.kind === "E" ? ST.secE : ST.sec;
+  $("#rQ").value = ST.q; $("#rTop").value = String(ST.top); $("#rLiq").checked = ST.liq; $("#rLiqMin").value = liqMin();
+  $("#rA200").checked = ST.a200; $("#rTT").value = String(ST.tt); $("#rMax").value = String(ST.max); $("#rDed").checked = ST.ded; $("#rDebt").checked = ST.debt; $("#rPit").checked = ST.pit;
+  $$("#rKind button").forEach(b => b.classList.toggle("on", b.dataset.v === ST.kind));
+  const snap = ST.asof !== "today" && ST.kind === "S";
+  $("#rDedW").style.display = $("#rDebtW").style.display = ST.kind === "E" ? "" : "none";
+  $("#rPitW").style.display = snap ? "" : "none";
+  $("#rUniW").style.display = snap && ST.pit ? "none" : "";
+}
+function wireRankControls() {
+  const on = (id, ev, f) => { $("#" + id)["on" + ev] = e => { f(e.target); saveST(); buildRankControls(); TBL.rTable && (TBL.rTable.limit = TBL.rTable.base); renderRank(); }; };
+  on("rAsof", "change", el => { ST.asof = el.value; });
+  on("rUni", "change", el => { if (ST.kind === "E") ST.uniE = el.value; else ST.uni = el.value; });
+  on("rSec", "change", el => { if (ST.kind === "E") ST.secE = el.value; else ST.sec = el.value; });
+  $("#rQ").oninput = debounce(() => { ST.q = $("#rQ").value; saveST(); renderRank(); }, 200);
+  on("rTop", "change", el => { ST.top = +el.value; });
+  on("rLiq", "change", el => { ST.liq = el.checked; });
+  on("rLiqMin", "change", el => { const v = Math.max(0, +el.value || 0); if (ST.kind === "E") ST.liqMinE = v; else ST.liqMin = v; });
+  on("rA200", "change", el => { ST.a200 = el.checked; });
+  on("rTT", "change", el => { ST.tt = +el.value; });
+  on("rMax", "change", el => { ST.max = +el.value; });
+  on("rDed", "change", el => { ST.ded = el.checked; });
+  on("rDebt", "change", el => { ST.debt = el.checked; });
+  on("rPit", "change", el => { ST.pit = el.checked; });
+  $("#rKind").onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.kind = b.dataset.v; saveST(); buildRankControls(); renderRank(); };
+  $("#rCsv").onclick = rankCsv;
+  $("#rShare").onclick = shareRank;
+}
+function rankCell(it) {
+  let d = "";
+  if (isNum(it.prev)) { const x = it.prev - it.rank; if (x > 0) d = `<span class="dl up" title="Rank a week ago (${fmtDate(D.meta.t5)}): ${it.prev}">▲${x}</span>`; else if (x < 0) d = `<span class="dl dn" title="Rank a week ago (${fmtDate(D.meta.t5)}): ${it.prev}">▼${-x}</span>`; }
+  else if (it.prev === null) d = `<span class="dl up" title="Not ranked a week ago">new</span>`;
+  return `<span class="rk">${it.rank}</span>${d}`;
+}
+function pivotCell(r) {
+  if (!r || !isNum(r.pv)) return '<span class="na">–</span>';
+  const b = nbBelow(r);
+  if (b < 0) return `${fmtPx(r.pv)}<span class="nm pos">above · breaking out</span>`;
+  return `${fmtPx(r.pv)}<span class="nm">−${b.toFixed(1)}% · ${r.pva}d old</span>`;
+}
+function rankCols(res) {
+  const w = weightsOf(res.cfg), M = res.cfg.method, snap = res.asof !== "today", sk = res.cfg.skip;
+  const cols = [
+    { k: "rank", l: "Rank", cls: "l", asc: true, f: rankCell, csv: it => it.rank },
+    { k: "sym", l: "Symbol", cls: "l", asc: true, f: it => symCell(it, it.isNew ? `<span class="tag n" title="Entered the top ${ST.top} in the last week">New</span>` : "", snap), csv: it => it.sym },
+    { k: "sec", l: res.kind === "E" ? "Category" : "Sector", cls: "l", asc: true, f: it => secCell(it.sec, it.ind), csv: it => it.sec },
+  ];
+  for (const p of PER) {
+    const on = w[p.i] > 0, use = it => on ? it.P[p.i] : it.R[p.i];
+    cols.push({ k: "p" + p.i, l: p.l + (on ? ` · ${Math.round(w[p.i] * 100)}%` : "") + (on && sk && p.i < 3 ? "*" : ""), cls: on ? "" : "dim",
+      title: on && sk && p.i < 3 ? `${p.long} return measured up to one month ago (skip latest month)` : `${p.long} return (${p.n} sessions)${on ? "" : " · not weighted"}`,
+      f: it => pct(isNum(use(it)) ? use(it) * 100 : null), sv: use, csv: it => isNum(use(it)) ? r1(use(it) * 100) : "" });
+  }
+  cols.push({ k: "sc", l: "Score", title: `Score = ${METHOD_LABEL[M]}`, f: it => fmtScore(it.sc, M), csv: it => r2(it.sc) },
+    { k: "mr", l: "Mom. rating", title: "Percentile of the score among the stocks being ranked (1–99)", f: it => rateBadge(it.mr) },
+    { k: "rs", l: "RS", title: "RS Rating 1–99 (IBD-style: 40% last 3 months + 20% each earlier quarter, vs all NSE main-board stocks)", f: it => rateBadge(it.rs) },
+    { k: "tt", l: "Trend", title: "Minervini trend template: 8 checks (open a stock for the list)", f: it => isNum(it.ttb) ? dots(it.ttb, it.tt) : isNum(it.tt) ? `<span class="sub">${it.tt}/8</span>` : '<span class="na">–</span>' },
+    { k: "fh", l: "From high", title: "Distance from the 52-week high", f: it => pct(it.fh, 1), csv: it => r1(it.fh) });
+  if (!snap && res.kind === "S") cols.push({ k: "pvd", l: "To pivot", title: "Nearest unbroken pivot high (resistance) and how far below it the price is; NB in the symbol = within 5%", f: it => pivotCell(it.r), sv: it => it.r ? nbBelow(it.r) : null, csv: it => it.r && isNum(it.r.pv) ? it.r.pv : "" });
+  cols.push({ k: "c", l: "Close", f: it => fmtPx(it.c) });
+  if (snap) {
+    const last = H && H.byDate[res.asof] && H.byDate[res.asof].i === H.snaps.length - 1;
+    cols.push({ k: "nx", l: last ? "Since then" : "Next month", title: last ? "From the fill (next session's close) to the latest close: this month is still open" : "Return from the fill (next session's close after this month-end) to the next month's fill",
+      f: it => pct(isNum(last ? it.nxn : it.nx) ? (last ? it.nxn : it.nx) * 100 : null), sv: it => last ? it.nxn : it.nx, csv: it => { const v = last ? it.nxn : it.nx; return isNum(v) ? r1(v * 100) : ""; } });
+  }
+  return cols;
+}
+let RANK = null;
+function renderRank() {
+  buildRankControls(); syncWeights();
+  if (ST.asof !== "today" && ST.kind === "S" && !H) { $("#rTable").innerHTML = '<div class="loading">Loading the month-end history…</div>'; $("#rIns").innerHTML = ""; ensureHist(renderRank); return; }
+  const res = rankList();
+  if (res.missing) { ST.asof = "today"; saveST(); return renderRank(); }
+  // rank a week ago, same weights and filters (today's list only)
+  if (res.asof === "today") {
+    const pm = rankMap({ prev: true });
+    for (const it of res.list) { const p = pm.get(it.sym); it.prev = p == null ? null : p; it.isNew = ST.top > 0 && it.rank <= ST.top && (p == null || p > ST.top); }
+  }
+  let shown = res.list;
+  if (ST.q) { const q = ST.q.trim().toUpperCase(); shown = shown.filter(it => it.sym.includes(q) || String(it.name || "").toUpperCase().includes(q)); }
+  const top = ST.top > 0 && !ST.q ? shown.slice(0, ST.top) : shown;
+  RANK = { res, top };
+  const uniL = ST.kind === "E" ? (UNI_E.find(x => x[0] === ST.uniE) || [])[1] : res.asof !== "today" && ST.pit ? "backtest stock filters" : (UNI.find(x => x[0] === ST.uni) || [])[1];
+  const lv = LV.res && res.asof === "today" ? ` · <span class="pos">live ${esc(LV.hms || "")} IST, provisional</span>` : "";
+  $("#rHead").innerHTML = `${res.asof === "today" ? "Ranking" : "Ranking at the end of " + fmtMon(res.asof)} <span class="sub">${esc(uniL || "")} · ${res.ref.filter(x => x.ok).length.toLocaleString("en-IN")} ranked${res.list.length !== res.ref.filter(x => x.ok).length ? `, ${res.list.length.toLocaleString("en-IN")} after filters` : ""} · ${esc(weightLine(res.cfg))}${lv}</span>`;
+  table("rTable", top, rankCols(res), { sort: "rank", dir: 1, limit: 100, more: "rMore", resetSort: RANK_RESET.v, empty: res.ref.length ? "No stock passes these filters." : "No stocks in this universe today." });
+  RANK_RESET.v = false;
+  rankInsight(res, top);
+}
+const RANK_RESET = { v: true };
+function rankInsight(res, top) {
+  const el = $("#rIns");
+  if (!top.length) { el.innerHTML = ""; return; }
+  const med = a => { const v = a.filter(isNum).sort((x, y) => x - y); return v.length ? v[Math.floor(v.length / 2)] : null; };
+  const parts = [];
+  if (res.asof !== "today") {
+    const S = H.byDate[res.asof], last = S.i === H.snaps.length - 1, key = last ? "nxn" : "nx";
+    const avg = a => { const v = a.map(x => x[key]).filter(isNum); return v.length ? v.reduce((p, q) => p + q, 0) / v.length * 100 : null; };
+    const b = H.bench.NIFTY500, nb = b && isNum(b.fill[S.i]) ? ((last ? b.last : b.fill[S.i + 1]) / b.fill[S.i] - 1) * 100 : null;
+    parts.push(`<span>${last ? "Since the fill on" : "Bought at the close of"} <b>${fmtDate(S.x)}</b>${last ? "" : ` and held to <b>${fmtDate(S.xn)}</b>`}: top ${top.length} averaged <b>${pctT(avg(top))}</b> · all ${res.list.length} ranked ${pctT(avg(res.list))} · Nifty 500 ${pctT(nb)}</span>`);
+  } else {
+    const s2 = top.filter(it => it.r && it.r.stg === 2).length, nb = top.filter(it => it.r && isNum(nbBelow(it.r)) && nbBelow(it.r) >= 0 && nbBelow(it.r) <= 5).length;
+    const nw = top.filter(it => it.isNew).length;
+    parts.push(`<span>Top ${top.length}: median 3M <b>${pctT(isNum(med(top.map(it => it.R[2]))) ? med(top.map(it => it.R[2])) * 100 : null)}</b> · <b>${s2}</b> in Stage 2 · <b>${nb}</b> within 5% of a pivot${nw ? ` · <b>${nw}</b> new this week` : ""}</span>`);
+  }
+  const cnt = {}; top.forEach(it => { cnt[it.sec] = (cnt[it.sec] || 0) + 1; });
+  const chips = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([s, n]) => `<button class="chip${(ST.kind === "E" ? ST.secE : ST.sec) === s ? " on" : ""}" data-sec="${esc(s)}">${esc(s)}<i>${n}</i></button>`).join("");
+  el.innerHTML = parts.join("") + `<span class="chips">${chips}</span>`;
+  $$("[data-sec]", el).forEach(b => b.onclick = () => { const s = b.dataset.sec; if (ST.kind === "E") ST.secE = ST.secE === s ? "" : s; else ST.sec = ST.sec === s ? "" : s; saveST(); renderRank(); });
+}
+function rankCsv() {
+  if (!RANK) return;
+  const cols = rankCols(RANK.res).filter(c => c.k !== "sym").map(c => c.k === "sec" ? c : c);
+  const base = [{ k: "rank", l: "Rank", csv: it => it.rank }, { k: "sym", l: "Symbol", csv: it => it.sym }, { k: "name", l: "Company", csv: it => it.name }, { k: "sec", l: "Sector", csv: it => it.sec }, { k: "ind", l: "Industry", csv: it => it.ind || "" }];
+  const rest = cols.filter(c => !["rank", "sec", "tt"].includes(c.k)).map(c => Object.assign({}, c, { csv: c.csv || (it => it[c.k]) }));
+  const extra = [{ k: "tt", l: "Trend checks", csv: it => it.tt }, { k: "liq", l: "Avg traded value (Rs cr/day)", csv: it => r1(it.liq) }, { k: "mc", l: "Market cap (Rs cr)", csv: it => it.mc }];
+  downloadCsv(`momentum-${RANK.res.asof === "today" ? D.meta.nse_date : RANK.res.asof}.csv`, RANK.top, base.concat(rest, extra));
+}
+function shareRank() {
+  const keys = ["w", "method", "skip", "young", "kind", "uni", "sec", "top", "liq", "liqMin", "a200", "tt", "max"];
+  const o = {}; keys.forEach(k => { o[k] = ST[k]; });
+  const url = location.href.split("#")[0] + "#cfg=" + encodeURIComponent(btoa(JSON.stringify(o)));
+  copyText(url, $("#rShare"));
+}
+function copyText(txt, btn) {
+  const done = () => { const t = btn.textContent; btn.textContent = "✓ Link copied"; setTimeout(() => { btn.textContent = t; }, 1600); };
+  const show = () => { const b = $("#banner"); b.innerHTML = `Copy this link: <input type="text" readonly value="${esc(txt)}" style="width:min(640px,70vw)"> <button class="btn sm" id="bnX">Close</button>`; const i = $("input", b); i.focus(); i.select(); $("#bnX").onclick = () => { b.innerHTML = ""; }; };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, show); else show(); } catch (e) { show(); }
+}
+
+/* ============================================================ NEAR BREAKOUT */
+function nbMatch(r, f, mode) {   // mode: "live" (live price vs today's pivot), "eod" (last close) or "prev" (the session before)
+  if (r.k !== "S") return false;
+  const prev = mode === "prev", live = mode === "live";
+  const pv = prev ? r.pvy : r.pv, c = prev ? r.pc : live ? r.x.c : r.c;
+  if (!isNum(pv) || !isNum(c) || pv <= 0) return false;
+  const below = (pv - c) / pv * 100;
+  if (!(below >= 0 && below <= f.below)) return false;
+  const rg = prev ? r.rgy : r.rg; if (!(isNum(rg) && rg <= f.range)) return false;
+  const rs = prev ? r.rsy : r.rs; if (!((rs || 0) >= f.rs)) return false;
+  const a50 = prev ? isNum(r.s50y) && r.pc > r.s50y : live ? r.x.a50 : isNum(r.s50) && r.c > r.s50; if (!a50) return false;
+  const tt = prev ? r.tty : live ? r.x.tt : r.tt; if ((tt || 0) < f.tt) return false;
+  if (f.liq && (r.liq || 0) < ST.liqMin) return false;
+  if (!inUni(r, ST.uni)) return false;
+  if (f.sec && r.sec !== f.sec) return false;
+  if (f.q) { const q = f.q.trim().toUpperCase(); if (!r.s.includes(q) && !String(r.n || "").toUpperCase().includes(q)) return false; }
+  return true;
+}
+function buildNbControls() {
+  const f = ST.nb;
+  $("#nBelow").value = f.below; $("#nRange").value = f.range; $("#nRs").value = f.rs; $("#nTT").value = String(f.tt); $("#nLiq").checked = f.liq; $("#nMom").value = String(f.mom); $("#nQ").value = f.q;
+  $("#nSec").innerHTML = `<option value="">All sectors</option>` + D.sectors.map(s => `<option>${esc(s)}</option>`).join(""); $("#nSec").value = f.sec;
+  $("#nUni").innerHTML = UNI.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join(""); $("#nUni").value = ST.uni;
+}
+function wireNbControls() {
+  const upd = (id, k, conv) => { $("#" + id).onchange = e => { ST.nb[k] = conv(e.target); saveST(); renderNB(); }; };
+  upd("nBelow", "below", el => Math.max(0, +el.value || 0)); upd("nRange", "range", el => Math.max(0, +el.value || 0)); upd("nRs", "rs", el => clamp(+el.value || 0, 0, 99));
+  upd("nTT", "tt", el => +el.value); upd("nLiq", "liq", el => el.checked); upd("nMom", "mom", el => +el.value); upd("nSec", "sec", el => el.value);
+  $("#nQ").oninput = debounce(() => { ST.nb.q = $("#nQ").value; saveST(); renderNB(); }, 200);
+  $("#nUni").onchange = e => { ST.uni = e.target.value; saveST(); renderNB(); };
+  $("#nCsv").onclick = () => downloadCsv(`near-breakout-${D.meta.nse_date}.csv`, (TBL.nTable && TBL.nTable.data) || [], NB_COLS().map(c => Object.assign({}, c, { csv: c.csv || (it => it[c.k]) })));
+}
+const NB_COLS = () => [
+  { k: "i", l: "#", cls: "l", asc: true, f: it => it.i, csv: it => it.i },
+  { k: "sym", l: "Symbol", cls: "l", asc: true, f: it => symCell(it, it.isNew ? `<span class="tag n" title="Not on this list at the previous session">New</span>` : ""), csv: it => it.sym },
+  { k: "sec", l: "Sector", cls: "l", asc: true, f: it => secCell(it.r.sec, it.r.ind), csv: it => it.r.sec },
+  { k: "below", l: "Pivot", asc: true, title: "The pivot (resistance) and how far below it the close is · age of the pivot in sessions", f: it => `${fmtPx(it.r.pv)}<span class="nm">−${it.below.toFixed(1)}% · ${it.r.pva}d old</span>`, csv: it => it.r.pv },
+  { k: "rg", l: "10-wk range", title: "Highest high − lowest low of the last 10 weeks, as % of the high: tight = a base", f: it => num(it.r.rg, 1) + "%", sv: it => it.r.rg, csv: it => it.r.rg },
+  { k: "vr", l: "10-day vol vs avg", title: "Average volume of the last 10 sessions as % of the 50-session average (quiet bases dry up)", f: it => isNum(it.r.vr) ? it.r.vr.toFixed(0) + "%" : "–", sv: it => it.r.vr, csv: it => it.r.vr },
+  { k: "mrank", l: "Mom. rank", asc: true, title: "Rank in your Momentum ranking (same weights, universe and filters)", f: it => isNum(it.mrank) ? `<b>${it.mrank}</b>` : '<span class="na">–</span>', csv: it => it.mrank },
+  { k: "rs", l: "RS", f: it => rateBadge(it.r.rs), sv: it => it.r.rs, csv: it => it.r.rs },
+  { k: "tt", l: "Trend", f: it => dots(it.r.x.ttb, it.r.x.tt), sv: it => it.r.x.tt, csv: it => it.r.x.tt },
+  { k: "c", l: "Close", f: it => fmtPx(it.r.x.c), sv: it => it.r.x.c, csv: it => it.r.x.c },
+];
+function renderNB() {
+  buildNbControls();
+  const f = ST.nb, mm = rankMap({ kind: "S", asof: "today" });
+  const live = !!LV.res, mNow = live ? "live" : "eod", mPrev = live ? "eod" : "prev";
+  let now = ROWS.filter(r => nbMatch(r, f, mNow)), prev = ROWS.filter(r => nbMatch(r, f, mPrev));
+  if (f.mom) { now = now.filter(r => (mm.get(r.s) || 1e9) <= f.mom); prev = prev.filter(r => (mm.get(r.s) || 1e9) <= f.mom); }
+  const ps = new Set(prev.map(r => r.s)), ns = new Set(now.map(r => r.s));
+  const items = now.map(r => ({ sym: r.s, r, name: r.n, below: nbBelow(r), mrank: mm.get(r.s) || null, isNew: !ps.has(r.s) })).sort((a, b) => a.below - b.below);
+  items.forEach((it, i) => { it.i = i + 1; });
+  const dropped = prev.filter(r => !ns.has(r.s));
+  const pvOf = r => live ? r.pv : r.pvy, broken = r => isNum(pvOf(r)) && r.x.c > pvOf(r);
+  const broke = dropped.filter(broken), left = dropped.filter(r => !broken(r));
+  const prevD = live ? D.meta.nse_date : DATES[DATES.length - 2];
+  const nl = a => a.map(r => `<a href="#s=${encodeURIComponent(r.s)}" data-open="${esc(r.s)}">${esc(r.s)}</a>`).join(", ");
+  $("#nIns").innerHTML = `<span><b>${items.length}</b> stock${items.length === 1 ? "" : "s"} in ${esc((UNI.find(x => x[0] === ST.uni) || [])[1] || "")} match${live ? " (live)" : ""} · since ${live ? "the " + fmtDate(prevD) + " close" : fmtDate(prevD)}: <b class="pos">${items.filter(x => x.isNew).length} new</b> · <b class="neg">${dropped.length} dropped</b></span>`
+    + (broke.length ? `<span>🚀 Broke out${live ? " (live, provisional)" : " at the last close"}: ${broke.map(r => `<a href="#s=${encodeURIComponent(r.s)}" data-open="${esc(r.s)}">${esc(r.s)}</a> <span class="pos">+${((r.x.c / pvOf(r) - 1) * 100).toFixed(1)}%</span>`).join(", ")}</span>` : "")
+    + (left.length ? `<span>Left the list: ${nl(left)}</span>` : "");
+  $$("[data-open]", $("#nIns")).forEach(a => a.onclick = e => { e.preventDefault(); openStock(a.dataset.open, items.map(x => x.sym)); });
+  table("nTable", items, NB_COLS(), { sort: "below", dir: 1, limit: 300, empty: "No stock is closing just below its pivot with these settings. Loosen % below pivot, the range or RS." });
+}
+
+/* ============================================================ SECTORS */
+function renderSec() {
+  const t = T();
+  const res = rankList({ kind: ST.kind, asof: "today", allSec: true, noTrend: true });
+  const ok = res.ref.filter(it => it.ok).sort((a, b) => b.sc - a.sc);
+  const N = Math.min(+ST.sTop || 50, ok.length), leaders = new Set(ok.slice(0, N).map(it => it.sym));
+  $("#sTop").value = String(ST.sTop);
+  const uniL = ST.kind === "E" ? "liquid ETFs" : (UNI.find(x => x[0] === ST.uni) || [])[1];
+  $("#sSub").innerHTML = `${esc(uniL)}${ST.liq ? ` · liquid only (≥ ₹${liqMin()} cr/day)` : ""} · ${ok.length} ranked with ${esc(weightLine(res.cfg))} · universe and weights are set on the Momentum ranking tab`;
+  const med = a => { const v = a.filter(isNum).sort((x, y) => x - y); return v.length ? v[Math.floor((v.length - 1) / 2)] : null; };
+  const G = {};
+  ok.forEach(it => { (G[it.sec] = G[it.sec] || []).push(it); });
+  const rows = Object.entries(G).map(([sec, a]) => {
+    const lead = a.filter(it => leaders.has(it.sym));
+    return { sym: sec, sec, n: a.length, lead: lead.length, share: lead.length / Math.max(1, N) * 100, ushare: a.length / ok.length * 100,
+      over: lead.length ? (lead.length / N) / (a.length / ok.length) : 0, mr: med(a.map(x => x.mr)),
+      r1: med(a.map(x => x.R[3])), r3: med(a.map(x => x.R[2])), r6: med(a.map(x => x.R[1])), r12: med(a.map(x => x.R[0])),
+      a200: a.filter(x => x.a200).length / a.length * 100, tt6: a.filter(x => (x.tt || 0) >= 6).length / a.length * 100,
+      names: lead.slice(0, 4).map(x => x.sym) };
+  }).sort((a, b) => b.lead - a.lead || b.mr - a.mr);
+  const top = rows.slice(0, 16).reverse();
+  const c1 = chart("sChart1");
+  if (c1) c1.setOption({ animation: false, tooltip: Object.assign(tip(t), { axisPointer: { type: "shadow" }, valueFormatter: v => v.toFixed(1) + "%" }),
+    legend: { top: 0, textStyle: { color: t.muted } }, grid: { left: 8, right: 20, top: 30, bottom: 10, containLabel: true },
+    xAxis: axisStyle(t, { type: "value", axisLabel: { color: t.muted, formatter: v => v + "%" } }),
+    yAxis: axisStyle(t, { type: "category", data: top.map(r => r.sec), axisLabel: { color: t.text2, fontSize: 11, width: 170, overflow: "truncate" } }),
+    series: [{ name: `Share of the top ${N}`, type: "bar", data: top.map(r => r1(r.share)), itemStyle: { color: t.accent, borderRadius: [0, 3, 3, 0] }, barGap: "10%" },
+      { name: "Share of all ranked", type: "bar", data: top.map(r => r1(r.ushare)), itemStyle: { color: t.axis, borderRadius: [0, 3, 3, 0] } }] }, true);
+  const c2 = chart("sChart2");
+  const t2 = rows.slice(0, 12).reverse();
+  if (c2) c2.setOption({ animation: false, tooltip: Object.assign(tip(t), { axisPointer: { type: "shadow" }, valueFormatter: v => isNum(v) ? (v > 0 ? "+" : "") + v.toFixed(1) + "%" : "–" }),
+    legend: { top: 0, textStyle: { color: t.muted } }, grid: { left: 8, right: 20, top: 30, bottom: 10, containLabel: true },
+    xAxis: axisStyle(t, { type: "value", axisLabel: { color: t.muted, formatter: v => v + "%" } }),
+    yAxis: axisStyle(t, { type: "category", data: t2.map(r => r.sec), axisLabel: { color: t.text2, fontSize: 11, width: 170, overflow: "truncate" } }),
+    series: [["1M", "r1", t.s[3]], ["3M", "r3", t.s[0]], ["6M", "r6", t.s[2]], ["1Y", "r12", t.s[6]]].map(([n, k, col]) => ({ name: n, type: "bar", data: t2.map(r => isNum(r[k]) ? r1(r[k] * 100) : null), itemStyle: { color: col } })) }, true);
+  table("sTable", rows, [
+    { k: "sec", l: ST.kind === "E" ? "Category" : "Sector", cls: "l", asc: true, f: r => `<b>${esc(r.sec)}</b>` },
+    { k: "n", l: "Stocks" }, { k: "lead", l: `In top ${N}`, f: r => r.lead ? `<b>${r.lead}</b>` : '<span class="na">0</span>' },
+    { k: "over", l: "Over-weight", title: "Share of the leaders ÷ share of the universe: above 1× = more leaders than its size suggests", f: r => r.lead ? `<span class="${r.over >= 1.5 ? "pos" : r.over < 0.75 ? "neg" : ""}">${r.over.toFixed(1)}×</span>` : '<span class="na">–</span>' },
+    { k: "mr", l: "Median mom. rating", f: r => rateBadge(r.mr) },
+    { k: "r1", l: "1M", f: r => pct(isNum(r.r1) ? r.r1 * 100 : null) }, { k: "r3", l: "3M", f: r => pct(isNum(r.r3) ? r.r3 * 100 : null) },
+    { k: "r6", l: "6M", f: r => pct(isNum(r.r6) ? r.r6 * 100 : null) }, { k: "r12", l: "1Y", f: r => pct(isNum(r.r12) ? r.r12 * 100 : null) },
+    { k: "a200", l: "> 200 DMA", f: r => r.a200.toFixed(0) + "%" }, { k: "tt6", l: "Trend ≥ 6", f: r => r.tt6.toFixed(0) + "%" },
+    { k: "names", l: "Leaders", cls: "l", nosort: true, f: r => r.names.map(s => `<a href="#s=${encodeURIComponent(s)}" data-open="${esc(s)}">${esc(s)}</a>`).join(", ") || '<span class="na">–</span>' },
+  ], { sort: "lead", limit: 100, onRow: sec => { if (ST.kind === "E") ST.secE = sec; else ST.sec = sec; ST.q = ""; saveST(); setTab("rank"); } });
+}
+
+/* ============================================================ BACKTEST
+   Month-end snapshots (point in time, survivorship-free): at each month-end the stocks that pass the filters are scored
+   with your weights, positions are filled at the next session's close, kept while they stay inside the holding buffer,
+   and marked from fill to fill. Costs on every buy and sell; Indian capital-gains tax settled at each financial-year end. */
+const BT_DEF = { cap: 1000000, cost: 0.5, idle: 0, tax: true, per: "all", mcap: 5000, liq: 1, px: 50, noBE: true, a200: false, tt: 0, near: 0, n: 15, reb: 1, buf: 2, sec: 0, fil: "off" };
+let BT = merge(clone(BT_DEF), LS.get("bt", {}));
+const BTX = { stale: true, res: null, sel: null, cmp: null };
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const std = a => { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / (a.length - 1)); };
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+function btEligible(it, b = BT) {
+  if (b.mcap > 0 && !(isNum(it.mc) && it.mc >= b.mcap)) return false;
+  if (!((it.liq || 0) >= b.liq)) return false;
+  if (!(isNum(it.c) && it.c >= b.px)) return false;
+  if (b.noBE && it.be) return false;
+  if (b.a200 && !it.a200) return false;
+  if (b.tt && !((it.tt || 0) >= b.tt)) return false;
+  if (b.near && !(isNum(it.fh) && it.fh >= -b.near)) return false;
+  return true;
+}
+const FIL_OPTS = () => {
+  const o = [["off", "always (no market filter)"]];
+  [["NIFTY500", "Nifty 500"], ["NIFTY50", "Nifty 50"], ["NIFTY500MOMENTUM50", "Nifty500 Momentum 50"], ["NIFTY200MOMENTUM30", "Nifty200 Momentum 30"]].forEach(([c, l]) => {
+    if (!H || H.bench[c]) [50, 100, 200].forEach(n => o.push([`${c}:${n}`, `${l} above its ${n}-day average`]));
+  });
+  o.push(["breadth", "half the allowed stocks are above their 50 DMA"]);
+  return o;
+};
+function filterOn(b, i) {
+  if (b.fil === "off") return true;
+  if (b.fil === "breadth") { const its = snapItems(H.snaps[i]).filter(it => btEligible(it, b)); return its.length ? its.filter(it => it.fl & 2).length / its.length >= 0.5 : true; }
+  const [code, n] = b.fil.split(":"), bb = H.bench[code];
+  if (!bb || !bb.trend[n]) return true;
+  const v = bb.trend[n][i];
+  return v == null ? true : v > 0;
+}
+function periodStart(b) {
+  if (b.per === "all") return 0;
+  const last = H.meta.last, y = +last.slice(0, 4) - (+b.per), from = y + last.slice(4);
+  const i = H.snaps.findIndex(s => s.d >= from);
+  return i < 0 ? H.snaps.length - 1 : i;
+}
+function btStart(cfg, b) {
+  const w = weightsOf(cfg), K = [0, 1, 2, 3].filter(k => w[k] > 0), need = Math.max(3 * b.n, 50);
+  for (let i = periodStart(b); i < H.snaps.length; i++) {
+    const n = snapItems(H.snaps[i]).filter(it => btEligible(it, b) && (cfg.young ? K.some(k => isNum(it.R[k])) : K.every(k => isNum(it.R[k])) && (!cfg.skip || isNum(it.R[3])))).length;
+    if (n >= need) return i;
+  }
+  return -1;
+}
+/* Indian tax on listed equity (STT paid): short-term (held ≤ 12 months) 15% and long-term 10% above ₹1 lakh until FY 2023-24;
+   20% and 12.5% above ₹1.25 lakh from FY 2024-25 (Budget July 2024, unchanged in Budget 2026-27). Cess and surcharge left out. */
+const fyOf = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 4 ? y : y - 1; };
+const taxRates = fy => fy >= 2024 ? { st: 0.20, lt: 0.125, ex: 125000 } : { st: 0.15, lt: 0.10, ex: 100000 };
+function taxSettle(tx, keep) {
+  const R = taxRates(tx.fy);
+  let st = tx.st, lt = tx.lt, cfS = tx.cfS, cfL = tx.cfL;
+  if (st < 0 && lt > 0) { const u = Math.min(-st, lt); st += u; lt -= u; }          // short-term loss offsets long-term gain
+  if (cfS > 0) { let u = Math.min(cfS, Math.max(0, st)); st -= u; cfS -= u; u = Math.min(cfS, Math.max(0, lt)); lt -= u; cfS -= u; }
+  if (cfL > 0) { const u = Math.min(cfL, Math.max(0, lt)); lt -= u; cfL -= u; }   // long-term losses only offset long-term gains
+  if (st < 0) { cfS += -st; st = 0; }
+  if (lt < 0) { cfL += -lt; lt = 0; }
+  const due = st * R.st + Math.max(0, lt - R.ex) * R.lt;
+  if (!keep) { tx.st = 0; tx.lt = 0; tx.cfS = cfS; tx.cfL = cfL; }
+  return due;
+}
+function runBT(cfg, b, opt = {}) {
+  const S = H.snaps, end = S.length - 1, start = btStart(cfg, b);
+  if (start < 0) return null;
+  const c2 = b.cost / 200, idleM = Math.pow(1 + b.idle / 100, 1 / 12) - 1;
+  const N = Math.max(1, Math.round(b.n)), lim = Math.max(N, Math.floor(N * b.buf + 1e-9))   /* keep while rank ≤ buffer × N */, detail = !opt.quick, useTax = opt.tax != null ? opt.tax : b.tax;
+  let cash = b.cap, taxPaid = 0, traded = 0, wasOn = null, nTrades = 0, nWin = 0;
+  const pos = new Map(), curve = [{ d: S[start].x, v: b.cap, cash: b.cap }], trades = [], rebs = [], tx = { fy: fyOf(S[start].x), st: 0, lt: 0, cfS: 0, cfL: 0 };
+  for (let i = start; i <= end; i++) {
+    const s = S[i], items = snapItems(s), d = s.x;
+    if (useTax && fyOf(d) > tx.fy) { const due = taxSettle(tx); cash -= due; taxPaid += due; tx.fy = fyOf(d); }
+    const here = new Set(items.map(it => it.sym));
+    const elig = items.filter(it => btEligible(it, b)).map(it => ({ sym: it.sym, sec: it.sec, R: it.R, vol: it.vol, xp: it.xp }));
+    scoreAll(elig, cfg);
+    const ranked = elig.filter(it => it.ok).sort((x, y) => y.sc - x.sc || cmp(x.sym, y.sym));
+    const rank = new Map(); ranked.forEach((it, k) => rank.set(it.sym, k + 1));
+    const on = filterOn(b, i), isReb = (i - start) % b.reb === 0 || (on && wasOn === false);
+    const rec = detail ? { i, d, sd: s.d, sells: [], buys: [], holds: [], on, reb: false } : null;
+    const sell = (sym, why) => {
+      const p = pos.get(sym), proceeds = p.q * p.p * (1 - c2), gain = proceeds - p.cb, days = daysBetween(p.d, d);
+      cash += proceeds; traded += p.q * p.p; nTrades++; if (gain > 0) nWin++;
+      if (useTax) { if (days > 365) tx.lt += gain; else tx.st += gain; }
+      if (detail) { const t = { sym, sec: p.sec, q: p.q, e: p.e, ed: p.d, x: p.p, xd: d, ret: (proceeds / p.cb - 1) * 100, pnl: gain, why, days }; trades.push(t); rec.sells.push(t); }
+      pos.delete(sym);
+    };
+    for (const sym of [...pos.keys()]) if (!here.has(sym)) sell(sym, "Left the data (under ₹1 cr/day or stopped trading)");
+    if (!on) { for (const sym of [...pos.keys()]) sell(sym, "Market filter off"); if (rec) rec.reb = true; }
+    else if (isReb) {
+      if (rec) rec.reb = true;
+      for (const sym of [...pos.keys()]) {
+        const rk = rank.get(sym);
+        if (rk == null) sell(sym, "No longer passes the stock filters");
+        else if (rk > lim) sell(sym, `Rank ${rk} > ${lim}`);
+      }
+      let total = cash; for (const p of pos.values()) total += p.q * p.p;
+      const slot = total / N, secN = {};
+      for (const p of pos.values()) secN[p.sec] = (secN[p.sec] || 0) + 1;
+      for (const it of ranked) {
+        if (pos.size >= N) break;
+        if (pos.has(it.sym) || !(it.xp > 0)) continue;
+        if (b.sec && (secN[it.sec] || 0) >= b.sec) continue;
+        const q = Math.floor(Math.min(slot, cash) / (it.xp * (1 + c2)));
+        if (q <= 0) continue;
+        const cost = q * it.xp * (1 + c2);
+        cash -= cost; traded += q * it.xp; secN[it.sec] = (secN[it.sec] || 0) + 1;
+        pos.set(it.sym, { q, e: it.xp, d, cb: cost, p: it.xp, sec: it.sec });
+        if (rec) rec.buys.push({ sym: it.sym, sec: it.sec, q, px: it.xp, amt: cost, rank: rank.get(it.sym), sc: it.sc });
+      }
+      if (rec) for (const [sym, p] of pos) if (!rec.buys.some(x => x.sym === sym)) rec.holds.push({ sym, sec: p.sec, q: p.q, e: p.e, ed: p.d, px: p.p, rank: rank.get(sym), ret: (p.p / p.e - 1) * 100 });
+    }
+    wasOn = on;
+    if (rec && (rec.reb || rec.sells.length)) { rec.cash = cash; rec.slot = (cash + [...pos.values()].reduce((a, p) => a + p.q * p.p, 0)) / N; rebs.push(rec); }
+    // mark to the next fill (or, for the month still open, to the latest close)
+    const last = i === end, key = last ? "nxn" : "nx", nx = new Map(items.map(it => [it.sym, it[key]]));
+    for (const [sym, p] of pos) { const r = nx.get(sym); p.p *= 1 + (isNum(r) ? r : 0); }
+    const nd = last ? H.meta.last : s.xn, frac = last ? Math.min(1, daysBetween(d, nd) / 30.44) : 1;
+    if (cash > 0) cash *= Math.pow(1 + idleM, frac);
+    let v = cash; for (const p of pos.values()) v += p.q * p.p;
+    curve.push({ d: nd, v, cash, n: pos.size, open: last });
+  }
+  const due = useTax ? taxSettle(tx, true) : 0;      // tax on this financial year's realised gains so far
+  const lastPt = curve[curve.length - 1];
+  lastPt.v -= due;
+  const held = [...pos.entries()].map(([sym, p]) => ({ sym, sec: p.sec, q: p.q, e: p.e, ed: p.d, px: p.p, ret: (p.p * (1 - c2) / (p.cb / p.q) - 1) * 100, pnl: p.q * p.p * (1 - c2) - p.cb }));
+  return { curve, trades, rebs, held, cash, taxPaid, taxDue: due, traded, nTrades, nWin, start, N, lim, cfg, b: clone(b) };
+}
+function stats(curve) {
+  const v = curve.map(x => x.v), d = curve.map(x => x.d);
+  if (v.length < 3) return null;
+  const yrs = daysBetween(d[0], d[d.length - 1]) / 365.25, rets = v.slice(1).map((x, i) => x / v[i] - 1);
+  let peak = v[0], dd = 0; for (const x of v) { peak = Math.max(peak, x); dd = Math.min(dd, x / peak - 1); }
+  const m = mean(rets), sd = std(rets);
+  return { cagr: yrs > 0.2 ? (Math.pow(v[v.length - 1] / v[0], 1 / yrs) - 1) * 100 : null, total: (v[v.length - 1] / v[0] - 1) * 100, dd: dd * 100,
+    vol: sd != null ? sd * Math.sqrt(12) * 100 : null, sharpe: sd > 0 ? m / sd * Math.sqrt(12) : null, win: rets.filter(x => x > 0).length / rets.length * 100,
+    best: Math.max(...rets) * 100, worst: Math.min(...rets) * 100, yrs, months: rets.length, end: v[v.length - 1] };
+}
+const BENCH_SHOW = [["NIFTY500", "Nifty 500"], ["NIFTY50", "Nifty 50"], ["NIFTY500MOMENTUM50", "Nifty500 Momentum 50"], ["NIFTY200MOMENTUM30", "Nifty200 Momentum 30"], ["NIFTYMIDCAP150MOMENTUM50", "Midcap150 Momentum 50"], ["NIFTY500EQUALWEIGHT", "Nifty500 Equal Weight"]];
+function benchCurve(code, res) {
+  const bb = H.bench[code]; if (!bb) return null;
+  const S = H.snaps, pts = [];
+  for (let i = res.start; i < S.length; i++) pts.push({ d: S[i].x, v: bb.fill[i] });
+  pts.push({ d: H.meta.last, v: bb.last });
+  const k = pts.findIndex(x => isNum(x.v) && x.v > 0);
+  if (k < 0 || pts.length - k < 4) return null;
+  const tail = pts.slice(k);
+  if (!tail.every(x => isNum(x.v) && x.v > 0)) return null;
+  const base = res.curve[k] ? res.curve[k].v : res.b.cap;       // starts where the index starts, level with the strategy
+  const out = tail.map(x => ({ d: x.d, v: x.v / tail[0].v * base }));
+  out.late = k > 0 ? tail[0].d : null;
+  return out;
+}
+function ewCurve(res) {   // equal-weight average of every stock that passed the filters, rebalanced monthly
+  const S = H.snaps, out = [{ d: S[res.start].x, v: res.b.cap }];
+  for (let i = res.start; i < S.length; i++) {
+    const last = i === S.length - 1, k = last ? "nxn" : "nx";
+    const a = snapItems(S[i]).filter(it => btEligible(it, res.b)).map(it => it[k]).filter(isNum);
+    out.push({ d: last ? H.meta.last : S[i].xn, v: out[out.length - 1].v * (1 + (a.length ? mean(a) : 0)) });
+  }
+  return out;
+}
+function deciles(cfg, b) {
+  const S = H.snaps, start = btStart(cfg, b), dec = Array.from({ length: 10 }, () => []), ics = [], tops = [], alls = [];
+  if (start < 0) return null;
+  const N = Math.max(1, Math.round(b.n));
+  for (let i = start; i < S.length - 1; i++) {
+    const el = snapItems(S[i]).filter(it => btEligible(it, b) && isNum(it.nx)).map(it => ({ sym: it.sym, R: it.R, vol: it.vol, nx: it.nx }));
+    scoreAll(el, cfg);
+    const ok = el.filter(it => it.ok).sort((x, y) => x.sc - y.sc);
+    if (ok.length < 50) continue;
+    const n = ok.length;
+    for (let k = 0; k < 10; k++) dec[k].push(mean(ok.slice(Math.floor(k * n / 10), Math.floor((k + 1) * n / 10)).map(x => x.nx)));
+    const rk = a => { const ix = a.map((v, j) => [v, j]).sort((p, q) => p[0] - q[0]), r = new Array(a.length); ix.forEach(([, j], k) => { r[j] = k; }); return r; };
+    const ra = ok.map((_, j) => j), rb = rk(ok.map(x => x.nx)), ma = mean(ra), mb = mean(rb);
+    let sab = 0, saa = 0, sbb = 0; for (let j = 0; j < n; j++) { sab += (ra[j] - ma) * (rb[j] - mb); saa += (ra[j] - ma) ** 2; sbb += (rb[j] - mb) ** 2; }
+    ics.push(sab / Math.sqrt(saa * sbb));
+    tops.push(mean(ok.slice(-N).map(x => x.nx))); alls.push(mean(ok.map(x => x.nx)));
+  }
+  if (!ics.length) return null;
+  const sdI = std(ics);
+  return { dec: dec.map(a => mean(a) * 100), ic: mean(ics), icPos: ics.filter(x => x > 0).length / ics.length * 100, icT: sdI ? mean(ics) / (sdI / Math.sqrt(ics.length)) : null,
+    months: ics.length, top: mean(tops) * 100, all: mean(alls) * 100, beat: tops.filter((x, k) => x > alls[k]).length / tops.length * 100 };
+}
+
+/* ---- settings UI */
+function buildBtControls() {
+  $("#bFil").innerHTML = FIL_OPTS().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("");
+  const set = (id, v) => { const el = $("#" + id); if (el.type === "checkbox") el.checked = !!v; else el.value = String(v); };
+  set("bCap", BT.cap); set("bCost", BT.cost); set("bIdle", BT.idle); set("bTax", BT.tax); set("bPer", BT.per); set("bMcap", BT.mcap); set("bLiq", BT.liq); set("bPx", BT.px);
+  set("bBE", BT.noBE); set("bA200", BT.a200); set("bTT", BT.tt); set("bNear", BT.near); set("bN", BT.n); set("bReb", BT.reb); set("bBuf", BT.buf); set("bSec", BT.sec);
+  if (![...$("#bFil").options].some(o => o.value === BT.fil)) BT.fil = "off";
+  set("bFil", BT.fil);
+  const saved = LS.get("btsaved", []);
+  $("#btSaved").innerHTML = `<option value="">— ${saved.length ? "pick a saved setup" : "none saved yet"} —</option>` + saved.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("");
+  $("#btUse").innerHTML = `Using your <b>Momentum ranking</b> weights: <b>${esc(weightLine(cfgNow()))}</b>${ST.young ? " · young stocks included" : ""}. <a href="#rank" id="btGoRank">Change them in Momentum ranking</a>. The ranking tab's universe and display filters do not apply here; the stock filters below do, as they stood at each month-end.`;
+  $("#btGoRank").onclick = e => { e.preventDefault(); setTab("rank"); };
+}
+function wireBtControls() {
+  const map = { bCap: ["cap", el => Math.max(10000, +el.value || 1e6)], bCost: ["cost", el => Math.max(0, +el.value || 0)], bIdle: ["idle", el => +el.value], bTax: ["tax", el => el.checked],
+    bPer: ["per", el => el.value], bMcap: ["mcap", el => Math.max(0, +el.value || 0)], bLiq: ["liq", el => Math.max(1, +el.value || 1)], bPx: ["px", el => Math.max(0, +el.value || 0)],
+    bBE: ["noBE", el => el.checked], bA200: ["a200", el => el.checked], bTT: ["tt", el => +el.value], bNear: ["near", el => +el.value], bN: ["n", el => clamp(Math.round(+el.value || 15), 1, 60)],
+    bReb: ["reb", el => +el.value], bBuf: ["buf", el => +el.value], bSec: ["sec", el => +el.value], bFil: ["fil", el => el.value] };
+  for (const [id, [k, conv]] of Object.entries(map)) $("#" + id).onchange = e => { BT[k] = conv(e.target); LS.set("bt", BT); BTX.stale = true; scheduleBT(); };
+  $("#btRun").onclick = () => { BTX.stale = true; renderBT(); };
+  $("#btSaved").onchange = e => {
+    const s = LS.get("btsaved", [])[+e.target.value]; if (!s) return;
+    Object.assign(ST, { w: s.w, method: s.method, skip: s.skip, young: s.young }); BT = merge(clone(BT_DEF), s.bt); saveST(); LS.set("bt", BT); BTX.stale = true; renderBT();
+    $("#btSaved").value = e.target.value;
+  };
+  const box = $("#btSaveBox");
+  $("#btSave").onclick = () => { box.style.display = "inline-flex"; $("#btName").value = `${weightLine(cfgNow())} · hold ${BT.n}`; $("#btName").focus(); $("#btName").select(); };
+  $("#btSaveNo").onclick = () => { box.style.display = "none"; };
+  const doSave = () => {
+    const name = $("#btName").value.trim(); if (!name) return;
+    const saved = LS.get("btsaved", []); saved.push({ name: name.slice(0, 80), w: ST.w, method: ST.method, skip: ST.skip, young: ST.young, bt: BT }); LS.set("btsaved", saved);
+    box.style.display = "none"; buildBtControls(); $("#btSaved").value = String(saved.length - 1);
+  };
+  $("#btSaveOk").onclick = doSave;
+  $("#btName").onkeydown = e => { if (e.key === "Enter") doSave(); if (e.key === "Escape") box.style.display = "none"; };
+  $("#btDel").onclick = () => { const i = $("#btSaved").value; if (i === "") return; const saved = LS.get("btsaved", []); saved.splice(+i, 1); LS.set("btsaved", saved); buildBtControls(); };
+  $("#btShare").onclick = () => { const url = location.href.split("#")[0] + "#bt=" + encodeURIComponent(btoa(JSON.stringify({ w: ST.w, method: ST.method, skip: ST.skip, young: ST.young, bt: BT }))); copyText(url, $("#btShare")); };
+}
+const scheduleBT = debounce(() => { if (App.tab === "bt") renderBT(); }, 350);
+
+/* ---- results */
+function renderBT() {
+  buildBtControls();
+  if (!H) { $("#btOut").innerHTML = '<div class="loading">Loading the month-end history…</div>'; ensureHist(() => { buildBtControls(); renderBT(); }); return; }
+  const cfg = cfgNow();
+  const res = runBT(cfg, BT);
+  if (!res) { $("#btOut").innerHTML = `<div class="card"><div class="empty">Not enough stocks pass these filters with full history for your weights in the chosen period (need at least ${Math.max(3 * BT.n, 50)} at a month-end). Lower the market-cap / price limits or choose a longer period.</div></div>`; return; }
+  const pre = BT.tax ? runBT(cfg, BT, { quick: true, tax: false }) : null;
+  BTX.res = res; BTX.stale = false;
+  const st = stats(res.curve), stPre = pre ? stats(pre.curve) : null, t = T();
+  const benches = BENCH_SHOW.map(([c, l]) => [c, l, benchCurve(c, res)]).filter(x => x[2]);
+  const ew = ewCurve(res), bst = {}; benches.forEach(([c, , cv]) => { bst[c] = stats(cv); }); const ewst = stats(ew);
+  const S = H.snaps, years = st.yrs;
+  const tile = (k, v, s, cls = "") => `<div class="tile"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="s">${s || ""}</div></div>`;
+  const late = {}; benches.forEach(([c, , cv]) => { late[c] = cv.late; });
+  const vs = c => bst[c] && isNum(bst[c].cagr) ? pctT(bst[c].cagr) + (late[c] ? ` (from ${fmtDate(late[c]).slice(3)})` : "") : "–";
+  const avgEq = mean(res.curve.map(x => x.v)), turn = years > 0 ? res.traded / 2 / avgEq / years * 100 : null;
+  $("#btOut").innerHTML = `
+    <div class="tiles">
+      ${tile(`CAGR${BT.tax ? " after tax" : ""}`, pctT(st.cagr), stPre ? `before tax ${pctT(stPre.cagr)}` : `${fmtDate(res.curve[0].d)} → ${fmtDate(H.meta.last)}`, st.cagr >= 0 ? "pos" : "neg")}
+      ${tile("Nifty 500", vs("NIFTY500"), `Nifty500 Momentum 50 ${vs("NIFTY500MOMENTUM50")}`)}
+      ${tile("Max drawdown", pctT(st.dd), `Nifty 500 ${bst.NIFTY500 ? pctT(bst.NIFTY500.dd) : "–"} · month-end marks`, "neg")}
+      ${tile("Sharpe", num(st.sharpe, 2), `volatility ${pctT(st.vol).replace("+", "")} a year`)}
+      ${tile("Winning months", `${st.win.toFixed(0)}%`, `best ${pctT(st.best)} · worst ${pctT(st.worst)}`)}
+      ${tile("Trades", res.nTrades.toLocaleString("en-IN"), `${res.nTrades ? (res.nWin / res.nTrades * 100).toFixed(0) : 0}% won · turnover ${isNum(turn) ? turn.toFixed(0) : "–"}% a year`)}
+      ${tile("Final value", inr(st.end), `${pctT(st.total)} on ${inr(BT.cap)} · ${years.toFixed(1)} years`)}
+      ${tile("Tax paid", inr(res.taxPaid + res.taxDue), BT.tax ? `incl. ${inr(res.taxDue)} due for this year so far` : "tax switched off")}
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="ch">Growth of ${inr(BT.cap)} <span class="sub">at every month's fill, the last point at ${fmtDate(H.meta.last)}'s close · click the legend to hide a line</span><span class="spacer"></span><label class="check"><input type="checkbox" id="btLog"> log scale</label></div><div class="chart" id="btEq"></div></div>
+      <div class="card"><div class="ch">Drawdown <span class="sub">from the running peak, month-end marks</span></div><div class="chart small" id="btDD"></div>
+        <div class="ch" style="border-top:1px solid var(--line)">Year by year</div><div class="tablewrap free" id="btYears"></div></div>
+    </div>
+    <div class="card"><div class="ch">Monthly returns <span class="sub">fill to fill (next session's close after each month-end), after costs</span></div><div class="tablewrap free heat" id="btHeat"></div></div>
+    <div class="card"><div class="ch">Track record: the swap list at each rebalance <span class="spacer"></span><select id="btReb" style="max-width:280px"></select><button class="btn sm" id="btPrev">‹</button><button class="btn sm" id="btNext">›</button></div><div class="cb swap" id="btSwap"></div></div>
+    <div class="card"><div class="ch">Holdings now and the next rebalance <span class="sub" id="btNowSub"></span></div><div class="cb swap" id="btNow"></div></div>
+    <div class="grid2e">
+      <div class="card"><div class="ch">Which weights would have worked? <span class="sub">every preset × score method with these portfolio rules${BT.tax ? ", after tax" : ""}</span></div><div class="tablewrap free" id="btCmp"><div class="loading">Running ${(PRESETS.length + PRESETS2.length) * 3} backtests…</div></div>
+        <div class="cb note">Only ${st.months} monthly rebalances of history, all inside one market cycle: the best row here is the one that fitted this particular stretch best, not a promise. Prefer settings that rank well across methods and periods.</div></div>
+      <div class="card"><div class="ch">Does your score predict next month? <span class="sub">average next-month return of each score decile, every month-end</span></div><div class="chart mid" id="btDec"></div><div class="cb note" id="btIC"></div></div>
+    </div>
+    <div class="card"><div class="ch">All closed trades <span class="sub">${res.trades.length.toLocaleString("en-IN")} · result after costs, before tax</span><span class="spacer"></span><button class="btn sm" id="btCsv">Download CSV</button></div><div class="tablewrap" id="btTrades"></div><div class="more" id="btTradesMore"></div></div>`;
+  // equity chart
+  const lines = [{ name: "Your momentum strategy", cv: res.curve, color: t.accent, width: 2.4 }];
+  if (pre) lines.push({ name: "…before tax", cv: pre.curve, color: t.accent, width: 1.2, dash: "dashed" });
+  const cols = { NIFTY500: t.s[0], NIFTY50: t.muted, NIFTY500MOMENTUM50: t.s[1], NIFTY200MOMENTUM30: t.s[6], NIFTYMIDCAP150MOMENTUM50: t.s[4], NIFTY500EQUALWEIGHT: t.s[3] };
+  benches.forEach(([c, l, cv]) => lines.push({ name: l, cv, color: cols[c] || t.s[5], width: 1.3 }));
+  lines.push({ name: "Equal-weight allowed stocks", cv: ew, color: t.s[7], width: 1.2, dash: "dotted" });
+  const sel = LS.get("btLegend", { "Nifty 50": false, "Midcap150 Momentum 50": false, "Nifty500 Equal Weight": false });
+  const drawEq = () => {
+    const c = chart("btEq"); if (!c) return;
+    const logS = $("#btLog").checked;
+    c.setOption({ animation: false, color: lines.map(l => l.color), legend: { top: 0, type: "scroll", textStyle: { color: t.muted, fontSize: 11 }, selected: sel },
+      tooltip: Object.assign(tip(t), { valueFormatter: v => inr(v) }), grid: { left: 10, right: 16, top: 34, bottom: 24, containLabel: true },
+      xAxis: axisStyle(t, { type: "time" }), yAxis: axisStyle(t, { type: logS ? "log" : "value", scale: true, axisLabel: { color: t.muted, formatter: v => v >= 1e7 ? (v / 1e7).toFixed(2) + " Cr" : (v / 1e5).toFixed(1) + " L" } }),
+      series: lines.map(l => ({ name: l.name, type: "line", showSymbol: false, data: l.cv.map(x => [x.d, Math.round(x.v)]), lineStyle: { width: l.width, type: l.dash || "solid", color: l.color }, itemStyle: { color: l.color } })) }, true);
+    c.off("legendselectchanged"); c.on("legendselectchanged", e => { Object.assign(sel, e.selected); LS.set("btLegend", sel); });
+  };
+  drawEq(); $("#btLog").onchange = drawEq;
+  const ddOf = cv => { let pk = -Infinity; return cv.map(x => { pk = Math.max(pk, x.v); return [x.d, r1((x.v / pk - 1) * 100)]; }); };
+  const cd = chart("btDD");
+  if (cd) cd.setOption({ animation: false, legend: { top: 0, textStyle: { color: t.muted, fontSize: 11 } }, tooltip: Object.assign(tip(t), { valueFormatter: v => v + "%" }),
+    grid: { left: 10, right: 16, top: 30, bottom: 22, containLabel: true }, xAxis: axisStyle(t, { type: "time" }), yAxis: axisStyle(t, { type: "value", max: 0, axisLabel: { color: t.muted, formatter: v => v + "%" } }),
+    series: [{ name: "Strategy", type: "line", showSymbol: false, areaStyle: { opacity: 0.15 }, data: ddOf(res.curve), lineStyle: { color: t.neg }, itemStyle: { color: t.neg } }]
+      .concat(benches.filter(([c]) => c === "NIFTY500").map(([, l, cv]) => ({ name: l, type: "line", showSymbol: false, data: ddOf(cv), lineStyle: { color: t.s[0], width: 1.2 }, itemStyle: { color: t.s[0] } }))) }, true);
+  // year by year
+  const yr = cv => { const out = {}; let prev = cv[0].v; const by = {}; cv.forEach(x => { by[x.d.slice(0, 4)] = x.v; }); Object.keys(by).sort().forEach(y => { out[y] = (by[y] / prev - 1) * 100; prev = by[y]; }); return out; };
+  const ys = yr(res.curve), yrows = Object.keys(ys).map(y => ({ sym: "", y, s: ys[y] }));
+  const yb = benches.filter(([c]) => ["NIFTY500", "NIFTY500MOMENTUM50", "NIFTY200MOMENTUM30"].includes(c)).map(([c, l, cv]) => [c, l, yr(cv)]);
+  $("#btYears").innerHTML = `<table><thead><tr><th class="l">Year</th><th>Strategy</th>${yb.map(([, l]) => `<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>${yrows.map(r =>
+    `<tr><td class="l">${r.y}${r.y === H.meta.last.slice(0, 4) ? " (to date)" : r.y === res.curve[0].d.slice(0, 4) ? " (from " + fmtDate(res.curve[0].d).slice(3) + ")" : ""}</td><td><b>${pct(r.s)}</b></td>${yb.map(([, , m]) => `<td>${pct(m[r.y])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  // monthly heatmap
+  const mr = {}; for (let k = 1; k < res.curve.length; k++) { const ref = res.curve[k - 1], sig = S[res.start + k - 1]; if (!sig) continue; mr[sig.d.slice(0, 7)] = (res.curve[k].v / ref.v - 1) * 100; }
+  const yrsH = [...new Set(Object.keys(mr).map(k => k.slice(0, 4)))].sort();
+  const cell = v => { if (!isNum(v)) return "<td></td>"; const a = Math.min(1, Math.abs(v) / 12); return `<td style="background:rgba(${v >= 0 ? HM.pos : HM.neg},${(0.08 + a * 0.6).toFixed(2)})">${v > 0 ? "+" : ""}${v.toFixed(1)}</td>`; };
+  $("#btHeat").innerHTML = `<table><thead><tr><th class="l">Signal month</th>${MON.map(m => `<th class="c">${m}</th>`).join("")}<th class="c">Year</th></tr></thead><tbody>${yrsH.map(y => {
+    const vals = MON.map((_, i) => mr[`${y}-${String(i + 1).padStart(2, "0")}`]); const comp = vals.filter(isNum).reduce((a, v) => a * (1 + v / 100), 1);
+    return `<tr><td class="l"><b>${y}</b></td>${vals.map(cell).join("")}${cell((comp - 1) * 100)}</tr>`; }).join("")}</tbody></table><div class="sub" style="padding:6px 10px">Each cell is the month after that month-end's signal (bought at the next session's close). The last one is still open.</div>`;
+  // track record
+  const opts = res.rebs.map((r, k) => `<option value="${k}">${fmtDate(r.d)} · sell ${r.sells.length}, buy ${r.buys.length}${r.on ? "" : " · filter off"}</option>`);
+  $("#btReb").innerHTML = opts.join("");
+  BTX.sel = res.rebs.length - 1;
+  const showReb = () => { $("#btReb").value = String(BTX.sel); renderSwap(res, res.rebs[BTX.sel]); };
+  $("#btReb").onchange = e => { BTX.sel = +e.target.value; showReb(); };
+  $("#btPrev").onclick = () => { BTX.sel = Math.max(0, BTX.sel - 1); showReb(); };
+  $("#btNext").onclick = () => { BTX.sel = Math.min(res.rebs.length - 1, BTX.sel + 1); showReb(); };
+  if (res.rebs.length) showReb(); else $("#btSwap").innerHTML = '<div class="empty">No rebalance in this period.</div>';
+  renderNowAndNext(res);
+  // trades
+  table("btTrades", res.trades.map(x => Object.assign({}, x, { name: (BY[x.sym] || {}).n })), [
+    { k: "sym", l: "Stock", cls: "l", asc: true, f: x => `<span class="symb">${esc(x.sym)}</span>${starH(x.sym)}<span class="nm">${esc(x.sec || "")}</span>` },
+    { k: "q", l: "Qty" }, { k: "ed", l: "Bought", f: x => `${fmtPx(x.e)}<span class="nm">${fmtDate(x.ed)}</span>`, sv: x => x.ed },
+    { k: "xd", l: "Sold", f: x => `${fmtPx(x.x)}<span class="nm">${fmtDate(x.xd)}</span>`, sv: x => x.xd },
+    { k: "days", l: "Days" }, { k: "ret", l: "Result", f: x => `${pct(x.ret)}<span class="nm">${inr(x.pnl)}</span>` },
+    { k: "why", l: "Why sold", cls: "l", asc: true, f: x => `<span class="why">${esc(x.why)}</span>` },
+  ], { sort: "xd", limit: 100, more: "btTradesMore", resetSort: true });
+  $("#btCsv").onclick = () => downloadCsv("momentum-backtest-trades.csv", res.trades, [{ k: "sym", l: "Symbol" }, { k: "sec", l: "Sector" }, { k: "q", l: "Qty" }, { k: "e", l: "Buy price" },
+    { k: "ed", l: "Buy date" }, { k: "x", l: "Sell price" }, { k: "xd", l: "Sell date" }, { k: "days", l: "Days held" }, { k: "ret", l: "Result %", csv: x => r2(x.ret) }, { k: "pnl", l: "P&L Rs", csv: x => Math.round(x.pnl) }, { k: "why", l: "Why sold" }]);
+  // decile check + comparison (after the main result is on screen)
+  setTimeout(() => { if (BTX.res === res) renderDeciles(cfg); }, 30);
+  setTimeout(() => { if (BTX.res === res) renderCompare(res); }, 80);
+}
+function renderSwap(res, rec) {
+  if (!rec) return;
+  const nm = s => (BY[s] || {}).n || "";
+  const T1 = (title, cls, rows, head, row) => `<h4 class="${cls}">${title} (${rows.length})</h4>` + (rows.length ? `<div class="tablewrap free"><table><thead><tr>${head}</tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>` : '<div class="sub">None.</div>');
+  const symC = x => `<td class="l"><a href="#s=${encodeURIComponent(x.sym)}"><span class="symb">${esc(x.sym)}</span></a>${starH(x.sym)}<span class="nm">${esc(nm(x.sym) || x.sec || "")}</span></td>`;
+  let h = `<div class="pv">Traded at the <b>${fmtDate(rec.d)}</b> close (signal: ${fmtMon(rec.sd)} month-end) · slot ${inr(rec.slot)} per stock (portfolio ÷ ${res.N}) · quantity = slot ÷ price, rounded down · keep while rank ≤ ${res.lim}.`
+    + (rec.on ? "" : ` <b class="neg">Market filter off: everything sold, cash until it turns back on at a month-end.</b>`) + `</div>`;
+  h += T1("Sell", "s", rec.sells, '<th class="l">Stock</th><th>Qty</th><th>Bought</th><th>Sold</th><th>Result</th><th class="l">Why</th>',
+    x => `<tr>${symC(x)}<td>${x.q}</td><td>${fmtPx(x.e)}<span class="nm">${fmtDate(x.ed)}</span></td><td>${fmtPx(x.x)}<span class="nm">${fmtDate(x.xd)}</span></td><td>${pct(x.ret)}<span class="nm">${inr(x.pnl)}</span></td><td class="l why">${esc(x.why)}</td></tr>`);
+  h += T1("Buy", "b", rec.buys, '<th class="l">Stock</th><th>Rank</th><th>Score</th><th>Qty</th><th>Price</th><th>Amount</th>',
+    x => `<tr>${symC(x)}<td>${x.rank}</td><td>${fmtScore(x.sc, res.cfg.method)}</td><td>${x.q}</td><td>${fmtPx(x.px)}</td><td>${inr(x.amt)}</td></tr>`);
+  h += T1("Keep", "", rec.holds, '<th class="l">Stock</th><th>Rank now</th><th>Qty</th><th>Bought</th><th>Now</th><th>Since bought</th>',
+    x => `<tr>${symC(x)}<td>${x.rank || "–"}</td><td>${x.q}</td><td>${fmtPx(x.e)}<span class="nm">${fmtDate(x.ed)}</span></td><td>${fmtPx(x.px)}</td><td>${pct(x.ret)}</td></tr>`);
+  $("#btSwap").innerHTML = h;
+}
+function renderNowAndNext(res) {
+  const b = res.b, cfg = res.cfg, lastSnap = H.snaps[H.snaps.length - 1];
+  // what the rules would do with today's data (provisional: today is not a month-end unless it is the month's last session)
+  const mret = (r, k) => isNum(r[k]) && r[k] > 0 ? r.x.c / r[k] - 1 : null;   // month-end anchors: the same returns the backtest ranks on
+  const items = ROWS.filter(r => r.k === "S").map(r => ({ sym: r.s, sec: r.sec, R: ["e12", "e6", "e3", "e1"].map(k => mret(r, k)), vol: r.vol, mc: isNum(r.mc) ? r.mc * r.x.c / r.c : r.mc, liq: r.liq, c: r.x.c, be: !!r.be, a200: r.x.a200, tt: r.x.tt, fh: r.x.fh, xp: r.x.c }))
+    .filter(it => btEligible(it, b));
+  scoreAll(items, cfg);
+  const ranked = items.filter(it => it.ok).sort((x, y) => y.sc - x.sc), rank = new Map(); ranked.forEach((it, k) => rank.set(it.sym, k + 1));
+  const heldSyms = new Set(res.held.map(x => x.sym));
+  const sells = res.held.filter(x => !rank.has(x.sym) || rank.get(x.sym) > res.lim);
+  const keepN = res.held.length - sells.length, buys = [], secN = {};
+  res.held.filter(x => !sells.includes(x)).forEach(x => { secN[x.sec] = (secN[x.sec] || 0) + 1; });
+  for (const it of ranked) { if (keepN + buys.length >= res.N) break; if (heldSyms.has(it.sym)) continue; if (b.sec && (secN[it.sec] || 0) >= b.sec) continue; buys.push(it); secN[it.sec] = (secN[it.sec] || 0) + 1; }
+  const curV = res.curve[res.curve.length - 1].v, slot = curV / res.N;
+  let fil = true;
+  if (b.fil === "breadth") fil = items.length ? items.filter(it => { const r = BY[it.sym]; return r && r.x.a50; }).length / items.length >= 0.5 : true;
+  else if (b.fil !== "off") { const [code, n] = b.fil.split(":"); const bb = H.bench[code]; fil = bb && bb.now && isNum(bb.now[n]) ? bb.now[n] > 0 : true; }
+  const nm = s => (BY[s] || {}).n || "";
+  const isMonthEnd = (() => { const d = D.meta.nse_date, nx = D.meta.next; return d.slice(0, 7) !== nx.slice(0, 7); })();
+  $("#btNowSub").textContent = `${res.held.length} held, marked at ${fmtDate(H.meta.last)}'s close`;
+  let h = `<div class="pv">${isMonthEnd ? `<b>${fmtDate(D.meta.nse_date)} is the last session of the month</b>: this is the real signal — the test assumes orders at the next session's close (${fmtDate(D.meta.next)}).`
+    : `<b>${fmtDate(D.meta.nse_date)} is not a month-end</b>, so this is only a preview from the latest data; the real signal comes after the month's last session.`}
+    Mechanical output of your rules, not a recommendation to buy or sell.${b.fil !== "off" ? ` Market filter now: <b class="${fil ? "pos" : "neg"}">${fil ? "on (invested)" : "off (would sell everything)"}</b>.` : ""}${LV.res ? " Prices are live (provisional)." : ""}</div>`;
+  h += `<h4>Holding now (${res.held.length}) · cash ${inr(res.cash)}</h4>` + (res.held.length ? `<div class="tablewrap free"><table><thead><tr><th class="l">Stock</th><th>Qty</th><th>Bought</th><th>Last</th><th>Result</th><th>Rank today</th><th class="l">Next rebalance</th></tr></thead><tbody>${res.held.map(x => {
+    const rk = rank.get(x.sym), out = !rk || rk > res.lim;
+    return `<tr><td class="l"><a href="#s=${encodeURIComponent(x.sym)}"><span class="symb">${esc(x.sym)}</span></a>${starH(x.sym)}<span class="nm">${esc(nm(x.sym) || x.sec)}</span></td><td>${x.q}</td><td>${fmtPx(x.e)}<span class="nm">${fmtDate(x.ed)}</span></td><td>${fmtPx(x.px)}</td><td>${pct(x.ret)}<span class="nm">${inr(x.pnl)}</span></td><td>${rk || "–"}</td><td class="l">${out || !fil ? `<b class="neg">sell</b> <span class="why">${!fil ? "market filter off" : rk ? `rank ${rk} > ${res.lim}` : "fails the stock filters"}</span>` : '<span class="pos">keep</span>'}</td></tr>`; }).join("")}</tbody></table></div>` : '<div class="sub">No open positions.</div>');
+  if (fil) h += `<h4 class="b">Would buy (${buys.length}) · about ${inr(slot)} each</h4>` + (buys.length ? `<div class="tablewrap free"><table><thead><tr><th class="l">Stock</th><th>Rank</th><th>Score</th><th>Price</th><th>Qty for the slot</th></tr></thead><tbody>${buys.map(it =>
+    `<tr><td class="l"><a href="#s=${encodeURIComponent(it.sym)}"><span class="symb">${esc(it.sym)}</span></a>${starH(it.sym)}<span class="nm">${esc(nm(it.sym) || it.sec)}</span></td><td>${rank.get(it.sym)}</td><td>${fmtScore(it.sc, cfg.method)}</td><td>${fmtPx(it.xp)}</td><td>${Math.floor(slot / (it.xp * (1 + b.cost / 200)))}</td></tr>`).join("")}</tbody></table></div>` : '<div class="sub">Nothing to add: the portfolio is full.</div>');
+  $("#btNow").innerHTML = h;
+}
+function renderDeciles(cfg) {
+  const t = T(), r = deciles(cfg, BT), el = $("#btIC");
+  if (!r) { el.textContent = "Not enough months to test."; return; }
+  const c = chart("btDec");
+  if (c) c.setOption({ animation: false, tooltip: Object.assign(tip(t), { axisPointer: { type: "shadow" }, valueFormatter: v => (v > 0 ? "+" : "") + v + "% a month" }),
+    grid: { left: 10, right: 16, top: 16, bottom: 30, containLabel: true },
+    xAxis: axisStyle(t, { type: "category", data: r.dec.map((_, k) => k === 0 ? "1 (weakest)" : k === 9 ? "10 (strongest)" : String(k + 1)), name: "score decile", nameLocation: "middle", nameGap: 22, nameTextStyle: { color: t.muted } }),
+    yAxis: axisStyle(t, { type: "value", axisLabel: { color: t.muted, formatter: v => v + "%" } }),
+    series: [{ type: "bar", data: r.dec.map(v => ({ value: r2(v), itemStyle: { color: v >= 0 ? t.pos : t.neg, borderRadius: [3, 3, 0, 0] } })) }] }, true);
+  const mono = r.dec[9] > r.dec[0];
+  el.innerHTML = `Over <b>${r.months}</b> month-ends the strongest decile returned <b>${pctT(r.dec[9], 2)}</b> a month vs <b>${pctT(r.dec[0], 2)}</b> for the weakest; your top ${BT.n} averaged <b>${pctT(r.top, 2)}</b> vs ${pctT(r.all, 2)} for all allowed stocks and beat them in <b>${r.beat.toFixed(0)}%</b> of months (equal weight, before costs).
+    Rank correlation of score with next-month return (IC): <b>${num(r.ic, 3)}</b> on average, positive in ${r.icPos.toFixed(0)}% of months${isNum(r.icT) ? `, t ≈ ${r.icT.toFixed(1)}` : ""}.
+    ${mono ? (r.icT > 2 ? "The score has had real predictive value here." : "The tilt is in the right direction but not statistically strong.") : "<b class='neg'>Higher scores did not lead to higher returns in this period.</b>"}`;
+}
+function renderCompare(base) {
+  const rows = [], b = BT, cur = cfgNow();
+  const all = PRESETS.map(p => ({ l: p.l, w: p.w, skip: false })).concat(PRESETS2.map(p => ({ l: p.l, w: p.w, skip: p.skip })));
+  const seen = new Set();
+  for (const p of all) for (const m of ["ret", "pct", "vol"]) {
+    const key = p.w.join("/") + m + p.skip; if (seen.has(key)) continue; seen.add(key);
+    const cfg = { w: p.w, method: m, skip: p.skip, young: cur.young };
+    const r = runBT(cfg, b, { quick: true }); if (!r) continue;
+    const s = stats(r.curve);
+    rows.push({ sym: key, l: p.l.replace(/ \(.*\)$/, ""), w: p.w, m, skip: p.skip, cagr: s.cagr, dd: s.dd, sh: s.sharpe, tr: r.nTrades / Math.max(0.5, s.yrs), from: r.curve[0].d, cur: sameW(p.w, cur.w) && m === cur.method && p.skip === cur.skip, cfg });
+  }
+  const best = Math.max(...rows.map(r => r.cagr).filter(isNum));
+  table("btCmp", rows, [
+    { k: "l", l: "Weights", cls: "l", asc: true, f: r => `${r.cur ? "▶ " : ""}<b>${esc(r.w.join(" / "))}</b>${r.skip ? " <span class='tag r'>skip 1M</span>" : ""}<span class="nm">${esc(r.l)}</span>` },
+    { k: "m", l: "Score", cls: "l", f: r => esc(METHOD_LABEL[r.m]) },
+    { k: "cagr", l: "CAGR", f: r => `${r.cagr === best ? "🏆 " : ""}${pct(r.cagr)}` }, { k: "dd", l: "Max DD", f: r => pct(r.dd) }, { k: "sh", l: "Sharpe", f: r => num(r.sh, 2) },
+    { k: "tr", l: "Trades / yr", f: r => num(r.tr, 0) }, { k: "from", l: "From", f: r => fmtDate(r.from), title: "12-month weights need a year of history, so they start later" },
+  ], { sort: "cagr", limit: 50, resetSort: true, onRow: key => { const r = rows.find(x => x.sym === key); if (!r) return; Object.assign(ST, { w: r.w.slice(), method: r.m, skip: r.skip }); saveST(); syncWeights(); renderBT(); } });
+  $("#btCmp").insertAdjacentHTML("afterbegin", `<div class="sub" style="padding:8px 12px">Click a row to load those weights.</div>`);
+}
+
+/* ============================================================ WATCHLIST & ALERTS */
+let ALERTS = LS.get("alerts", []);
+const saveAlerts = () => LS.set("alerts", ALERTS);
+const AL_TYPES = { ge: "Price ≥", le: "Price ≤", h52: "New 52-week high", rsl: "RS line new 52-week high", pv: "Closes above its pivot", top: "Enters the momentum top", nb: "Within 3% of its pivot" };
+function alertText(a) { return a.t === "ge" || a.t === "le" ? `${AL_TYPES[a.t]} ${fmt(a.v)}` : a.t === "top" ? `${AL_TYPES.top} ${a.v}` : AL_TYPES[a.t]; }
+function addAlert(sym, t, v) {
+  if (ALERTS.some(a => a.sym === sym && a.t === t && a.v === v && !a.fired)) return;
+  ALERTS.push({ id: Date.now() + "-" + Math.round(Math.random() * 1e6), sym, t, v, made: D.meta.nse_date, fired: null });
+  saveAlerts(); checkAlerts(false);
+}
+function checkAlerts(live) {
+  const act = ALERTS.filter(a => !a.fired && BY[a.sym]);
+  if (!act.length) return;
+  const rm = act.some(a => a.t === "top") ? rankMap({ asof: "today" }) : null;
+  let hit = 0;
+  for (const a of act) {
+    const r = BY[a.sym], c = r.x.c;
+    let ok = false;
+    if (a.t === "ge") ok = c >= a.v; else if (a.t === "le") ok = c <= a.v;
+    else if (a.t === "h52") ok = r.x.live ? c >= r.x.h52 && c > (r.h52 || Infinity) : isNum(r.h52) && r.c >= r.h52 && a.made < D.meta.nse_date;
+    else if (a.t === "rsl") ok = r.rsl === 1 && a.made < D.meta.nse_date;
+    else if (a.t === "pv") ok = isNum(r.pv) ? c > r.pv : isNum(r.pvy) && r.c > r.pvy && a.made < D.meta.nse_date;
+    else if (a.t === "nb") { const b = nbBelow(r); ok = isNum(b) && b >= 0 && b <= 3; }
+    else if (a.t === "top") ok = rm && (rm.get(a.sym) || 1e9) <= a.v;
+    if (ok) {
+      a.fired = { when: r.x.live ? `${fmtDate(LV.date)} ${LV.time} IST (live)` : `${fmtDate(D.meta.nse_date)} close`, px: c }; hit++;
+      if (live && LS.get("notify", false) && window.Notification && Notification.permission === "granted") {
+        try { new Notification(`${a.sym}: ${alertText(a)}`, { body: `${fmtPx(c).replace(/<[^>]+>/g, "")} · ${a.fired.when} · NSE Momentum`, tag: a.id }); } catch (e) { /* notifications unavailable */ }
+      }
+    }
+  }
+  if (hit) { saveAlerts(); if (App.tab === "watch") renderWatch(); }
+}
+function renderWatch() {
+  $("#wNotify").checked = LS.get("notify", false);
+  const all = ROWS.filter(r => r.k === "S").map(rowItem); scoreAll(all, cfgNow());
+  const allE = ROWS.filter(r => r.k === "E").map(rowItem); scoreAll(allE, cfgNow());
+  const mr = new Map(all.concat(allE).map(it => [it.sym, it]));
+  const rm = rankMap({ asof: "today", kind: "S" });
+  const rows = [...WATCH].map(s => { const r = BY[s], it = mr.get(s); return r ? { sym: s, r, it, name: r.n, rank: rm.get(s) || null } : { sym: s, r: null, name: "" }; });
+  $("#wSub").textContent = `${WATCH.size} stock${WATCH.size === 1 ? "" : "s"} · momentum with your current weights (${weightLine(cfgNow())})`;
+  table("wTable", rows, [
+    { k: "sym", l: "Symbol", cls: "l", asc: true, f: x => x.r ? symCell(x) : `<span class="symb">${esc(x.sym)}</span>${starH(x.sym)}<span class="nm">not in today's list (illiquid or not traded)</span>` },
+    { k: "sec", l: "Sector", cls: "l", asc: true, f: x => x.r ? secCell(x.r.sec, x.r.ind) : "", sv: x => x.r && x.r.sec },
+    { k: "c", l: "Close", f: x => x.r ? fmtPx(x.r.x.c) : "–", sv: x => x.r && x.r.x.c }, { k: "ch", l: "Day", f: x => x.r ? pct(x.r.x.ch, 2) : "–", sv: x => x.r && x.r.x.ch },
+    ...PER.slice().reverse().map(p => ({ k: "p" + p.i, l: p.l, f: x => x.r && isNum(x.r.x.R[p.i]) ? pct(x.r.x.R[p.i] * 100) : '<span class="na">–</span>', sv: x => x.r && x.r.x.R[p.i] })),
+    { k: "rank", l: "Mom. rank", asc: true, title: "Rank in the Momentum ranking tab (same universe and filters); – = not in it", f: x => isNum(x.rank) ? `<b>${x.rank}</b>` : '<span class="na">–</span>' },
+    { k: "mr", l: "Mom. rating", title: "Percentile of your score among all liquid stocks (ETFs: among ETFs)", f: x => x.it ? rateBadge(x.it.mr) : "–", sv: x => x.it && x.it.mr },
+    { k: "rs", l: "RS", f: x => x.r ? rateBadge(x.r.rs) : "–", sv: x => x.r && x.r.rs },
+    { k: "tt", l: "Trend", f: x => x.r ? dots(x.r.x.ttb, x.r.x.tt) : "–", sv: x => x.r && x.r.x.tt },
+    { k: "pv", l: "To pivot", f: x => x.r ? pivotCell(x.r) : "–", sv: x => x.r ? nbBelow(x.r) : null },
+    { k: "al", l: "Alerts", f: x => { const n = ALERTS.filter(a => a.sym === x.sym && !a.fired).length, f = ALERTS.filter(a => a.sym === x.sym && a.fired).length; return (n ? `${n} set` : "") + (f ? ` <span class="tag n">${f} fired</span>` : "") || '<span class="na">–</span>'; } },
+  ], { sort: "rank", dir: 1, limit: 300, empty: "Your watchlist is empty. Click ☆ next to any stock, or add one with the box above." });
+  const arows = ALERTS.map(a => Object.assign({ name: (BY[a.sym] || {}).n }, a, { now: BY[a.sym] ? BY[a.sym].x.c : null }));
+  table("aTable", arows, [
+    { k: "sym", l: "Stock", cls: "l", asc: true, f: a => `<span class="symb">${esc(a.sym)}</span><span class="nm">${esc(a.name || "")}</span>` },
+    { k: "t", l: "Alert", cls: "l", f: a => esc(alertText(a)) }, { k: "now", l: "Now", f: a => fmtPx(a.now) },
+    { k: "made", l: "Set on", f: a => fmtDate(a.made) },
+    { k: "fired", l: "Status", cls: "l", f: a => a.fired ? `<b class="pos">fired</b> ${esc(a.fired.when)} at ${fmtPx(a.fired.px)}` : '<span class="sub">waiting</span>', sv: a => a.fired ? 1 : 0 },
+    { k: "x", l: "", nosort: true, f: a => `${a.fired ? `<button class="btn sm" data-rearm="${esc(a.id)}">Re-arm</button> ` : ""}<button class="btn sm" data-del="${esc(a.id)}">Delete</button>` },
+  ], { sort: "fired", limit: 300, click: false, empty: "No alerts yet. Open a stock (click any row) and add one under its chart." });
+  $$("[data-del]").forEach(b => b.onclick = () => { ALERTS = ALERTS.filter(a => a.id !== b.dataset.del); saveAlerts(); renderWatch(); });
+  $$("[data-rearm]").forEach(b => b.onclick = () => { const a = ALERTS.find(x => x.id === b.dataset.rearm); if (a) { a.fired = null; a.made = D.meta.nse_date; saveAlerts(); renderWatch(); } });
+}
+function wireWatch() {
+  $("#wNotify").onchange = async e => {
+    if (e.target.checked && window.Notification && Notification.permission !== "granted") { const p = await Notification.requestPermission(); if (p !== "granted") e.target.checked = false; }
+    LS.set("notify", e.target.checked);
+  };
+  $("#wCsv").onclick = () => downloadCsv("watchlist.csv", [...WATCH].map(s => BY[s] || { s, n: "" }), [{ k: "s", l: "Symbol" }, { k: "n", l: "Company" }, { k: "sec", l: "Sector" }, { k: "c", l: "Close" },
+    { k: "r1", l: "1M %", csv: r => r.R ? r1(r.R[3] * 100) : "" }, { k: "r3", l: "3M %", csv: r => r.R ? r1(r.R[2] * 100) : "" }, { k: "rs", l: "RS" }, { k: "pv", l: "Pivot" }]);
+  searchBox($("#wAdd"), $("#wSugg"), s => { if (!WATCH.has(s)) toggleWatch(s); renderWatch(); });
+}
+
+/* ============================================================ STOCK DRAWER: chart, momentum, trend template, position size, alerts */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(str) { const b = new TextEncoder().encode(str); let c = 0xFFFFFFFF; for (const x of b) c = CRC_T[(c ^ x) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+const SHARD = {}, SWAIT = {};
+window.MO_HIST_CB = (k, obj) => { SHARD[k] = obj; (SWAIT[k] || []).splice(0).forEach(f => f()); };
+function loadBars(sym, cb) {
+  const k = crc32(sym) % (D.meta.shards || 128);
+  if (SHARD[k]) return cb(SHARD[k].s[sym] || null);
+  const first = !SWAIT[k]; (SWAIT[k] = SWAIT[k] || []).push(() => cb(SHARD[k] ? SHARD[k].s[sym] || null : null));
+  if (!first) return;
+  const sc = document.createElement("script");
+  sc.src = `mo-hist/h${String(k).padStart(3, "0")}.js?v=${encodeURIComponent(D.meta.generated)}`;
+  sc.onerror = () => { const w = SWAIT[k] || []; SWAIT[k] = null; w.forEach(f => f()); };
+  document.body.appendChild(sc);
+}
+function decodeBars(p, i0, tIdx) {   // closes as running paise deltas, o/h/l relative, volume = round(20 ln(1+v))
+  const B = { t: [], d: [], o: [], h: [], l: [], c: [], v: [] };
+  let c = null;
+  p.c.forEach((dc, k) => {
+    if (dc == null) return;
+    c = c == null ? dc : c + dc;
+    const t = tIdx ? tIdx[k] : i0 + k;
+    B.t.push(t); B.d.push(DATES[t]); B.c.push(c / 100); B.o.push((c + p.o[k]) / 100); B.h.push((c + p.h[k]) / 100); B.l.push((c + p.l[k]) / 100); B.v.push(Math.expm1((p.v[k] || 0) / 20));
+  });
+  return B;
+}
+function weeklyT(w) { const out = []; let t = 0; (w.t || []).forEach((x, k) => { t = k === 0 ? x : t + x; out.push(t); }); return out; }
+const wkKey = d => Math.floor((Date.parse(d + "T00:00:00Z") / 864e5 + 3) / 7);
+function withLive(B, weekly) {
+  const r = BY[DR.sym], q = r && r.x.live ? r.x.q : null;
+  if (!q || !LV.res || LV.res.ld <= B.d[B.d.length - 1]) return B;
+  const X = { t: B.t.slice(), d: B.d.slice(), o: B.o.slice(), h: B.h.slice(), l: B.l.slice(), c: B.c.slice(), v: B.v.slice(), live: true }, n = X.c.length - 1;
+  if (weekly && wkKey(X.d[n]) === wkKey(LV.res.ld)) { X.h[n] = Math.max(X.h[n], q.h); X.l[n] = Math.min(X.l[n], q.l); X.c[n] = q.c; X.v[n] += q.v; X.d[n] = LV.res.ld; return X; }
+  X.t.push(-1); X.d.push(LV.res.ld); X.o.push(q.o || q.c); X.h.push(Math.max(q.h || q.c, q.c)); X.l.push(Math.min(q.l || q.c, q.c)); X.c.push(q.c); X.v.push(q.v || 0);
+  return X;
+}
+function emaArr(c, n) { const a = 2 / (n + 1), out = []; let e = null; for (const x of c) { e = e == null ? x : e + a * (x - e); out.push(e); } return out; }
+function smaArr(c, n) { const out = []; let s = 0; for (let i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; out.push(i >= n - 1 ? s / n : null); } return out; }
+/* Darvas boxes (n-bar confirmation, the chart's "Darvas 5, 5"): a high not exceeded for n bars is the top; the lowest low after it
+   that holds for n bars is the bottom; the box lives until a close above the top or below the bottom. */
+function darvas(B, n = 5) {
+  const out = [], N = B.c.length;
+  let k = 0;
+  while (k < N - n) {
+    let t = -1;
+    for (let i = k; i < N - n; i++) { let ok = true; for (let j = i + 1; j <= i + n; j++) if (B.h[j] > B.h[i]) { ok = false; break; } if (ok) { t = i; break; } }
+    if (t < 0) break;
+    const top = B.h[t];
+    let b = -1, bot = Infinity, conf = -1, broke = -1;
+    for (let i = t + 1; i < N; i++) {
+      if (B.h[i] > top) { broke = i; break; }
+      if (B.l[i] < bot) { bot = B.l[i]; b = i; }
+      if (b >= 0 && i - b >= n) { conf = i; break; }
+    }
+    if (conf < 0) { if (broke > 0) { k = broke; continue; } if (b >= 0) out.push({ a: t, b: N - 1, top, bot, exit: 0, forming: true }); break; }
+    let end = N - 1, exit = 0;
+    for (let i = conf + 1; i < N; i++) { if (B.c[i] > top) { end = i; exit = 1; break; } if (B.c[i] < bot) { end = i; exit = -1; break; } }
+    out.push({ a: t, b: end, top, bot, exit });
+    if (exit === 0) break;
+    k = end;
+  }
+  return out;
+}
+const RANGES = { "3M": [63, 13], "6M": [126, 26], "1Y": [252, 52], "2Y": [504, 104], "5Y": [1300, 262] };
+const DR = { sym: null, list: [], rec: null, tf: LS.get("dtf", "D"), rng: LS.get("drng", "6M"), ind: Object.assign({ ema21: true, ema50: true, sma200: false, darvas: true, pivot: true, h52: true }, LS.get("dind", {})) };
+function openStock(sym, list) {
+  if (!sym) return;
+  if (!BY[sym] && !(H && H.syms.some(x => x[0] === sym))) { $("#banner").textContent = `${sym} is not in today's list (not liquid enough or not traded recently).`; }
+  DR.sym = sym; DR.rec = null;
+  if (list && list.length) DR.list = list.slice(); else if (!DR.list.includes(sym)) DR.list = [sym];
+  $("#overlay").classList.add("open"); $("#drawer").classList.add("open"); $("#drawer").scrollTop = 0;
+  drawHeader();
+  $("#dBody").innerHTML = '<div class="loading">Loading chart…</div>';
+  if (location.hash !== "#s=" + encodeURIComponent(sym)) history.replaceState(null, "", "#s=" + encodeURIComponent(sym));
+  loadBars(sym, rec => { if (DR.sym !== sym) return; DR.rec = rec; renderDrawer(); });
+}
+function closeStock() {
+  DR.sym = null; DR.rec = null; $("#overlay").classList.remove("open"); $("#drawer").classList.remove("open");
+  if (CH.dChart) { CH.dChart.dispose(); delete CH.dChart; }
+  if (location.hash.startsWith("#s=")) history.replaceState(null, "", "#" + App.tab);
+}
+function curItem(sym) {   // the stock as scored in the current ranking (falls back to all liquid stocks of its kind)
+  const r = BY[sym]; if (!r) return null;
+  const res = rankList({ kind: r.k, asof: "today" });
+  let it = res.list.find(x => x.sym === sym), of = res.list.length, where = "your ranking";
+  if (!it) {
+    const all = ROWS.filter(x => x.k === r.k).map(rowItem); scoreAll(all, cfgNow());
+    const ok = all.filter(x => x.ok).sort((a, b) => b.sc - a.sc); ok.forEach((x, i) => { x.rank = i + 1; });
+    it = ok.find(x => x.sym === sym); of = ok.length; where = r.k === "E" ? "all liquid ETFs" : "all liquid stocks";
+  }
+  return it ? { it, of, where } : null;
+}
+function drawHeader() {
+  const sym = DR.sym, r = BY[sym];
+  const tvs = sym.replace(/[^A-Z0-9&]/gi, "_");
+  const links = `<a class="btn sm" target="_blank" rel="noopener" href="https://in.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(tvs)}">TradingView ↗</a>
+    <a class="btn sm" target="_blank" rel="noopener" href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(sym)}">NSE ↗</a>
+    ${r && r.k === "S" ? `<a class="btn sm" target="_blank" rel="noopener" href="https://www.screener.in/company/${encodeURIComponent(sym)}/">Screener ↗</a><a class="btn sm" href="swinglab.html#s=${encodeURIComponent(sym)}" title="Same stock in the Swing Lab: rule trades, smart-money layers, research note">Swing Lab ↗</a>` : ""}`;
+  if (!r) { $("#dHead").innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px"><h2>${esc(sym)} ${starH(sym)}</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${links}<button class="x" id="dClose">×</button></div></div>`; $("#dClose").onclick = closeStock; return; }
+  const x = r.x, ci = curItem(sym), st = r.stg, stl = { 1: "Stage 1 · Basing", 2: "Stage 2 · Advancing", 3: "Stage 3 · Topping", 4: "Stage 4 · Declining" }[st] || "Stage –";
+  const rsd = isNum(r.rs) && isNum(r.rsp) ? r.rs - r.rsp : null;
+  $("#dHead").innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+    <div><h2>${esc(sym)} ${starH(sym)} <span class="sub" style="font-size:14px;font-weight:500">${esc(r.n || "")}</span></h2>
+      <div class="dline">${esc(r.sec || "")}${r.ind ? " · " + esc(r.ind) : ""}${isNum(r.mc) ? ` · M-cap ${crs(r.mc)}` : ""} · avg traded ${crs(r.liq)}/day ${resultsTag(r)}</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${links}<button class="x" id="dClose" title="Close (Esc)">×</button></div></div>
+    <div class="dline"><span class="px">${fmtPx(x.c)}</span> ${pct(x.ch, 2)} ${x.live ? `<span class="pill live" style="padding:1px 7px">live ${esc(LV.time || "")}</span>` : `on ${fmtDate(D.meta.nse_date)}`}
+      <span>RS ${rateBadge(r.rs)} ${isNum(rsd) && rsd ? `<span class="dl ${rsd > 0 ? "up" : "dn"}">${rsd > 0 ? "+" : ""}${rsd}</span>` : ""}</span>
+      <span class="stage s${st || 0}">${stl}</span>
+      <span>RS by timeframe: 1M <b>${r.rs1 ?? "–"}</b> · 3M <b>${r.rs3 ?? "–"}</b> · 6M <b>${r.rs6 ?? "–"}</b> · 12M <b>${r.rs12 ?? "–"}</b></span>
+      ${dots(x.ttb, x.tt)}
+      ${ci ? `<span>Momentum: <b>#${ci.it.rank}</b> of ${ci.of} in ${ci.where} · ${fmtScore(ci.it.sc, ST.method)} · rating ${rateBadge(ci.it.mr)}</span>` : '<span class="sub">no momentum score (needs the periods you weight)</span>'}</div>`;
+  $("#dClose").onclick = closeStock;
+}
+function renderDrawer() {
+  const tg = (id, label) => `<button class="tg${DR.ind[id] ? " on" : ""}" data-ind="${id}">${label}</button>`;
+  if (!DR.rec) { $("#dBody").innerHTML = `<div class="empty">No chart file for ${esc(DR.sym)} (only stocks and ETFs on today's list have one).</div>` + pagerH(); wirePager(); return; }
+  $("#dBody").innerHTML = `<div class="tools"><div class="seg" id="dTf"><button data-v="D">Daily</button><button data-v="W">Weekly</button></div>
+      <div class="seg" id="dRng">${Object.keys(RANGES).map(k => `<button data-v="${k}">${k}</button>`).join("")}</div>
+      ${tg("ema21", "EMA 21")}${tg("ema50", "EMA 50")}${tg("sma200", "SMA 200")}${tg("darvas", "Darvas boxes")}${tg("pivot", "Pivot")}${tg("h52", "52w high")}
+      <span class="spacer"></span><span class="sub" id="dNote"></span></div>
+    <div class="card" style="margin:0"><div class="chart" id="dChart" style="height:600px"></div></div>
+    <div class="dcards" id="dCards"></div>${pagerH()}`;
+  $$("#dTf button").forEach(b => { b.classList.toggle("on", b.dataset.v === DR.tf); b.onclick = () => { DR.tf = b.dataset.v; LS.set("dtf", DR.tf); renderDrawer(); }; });
+  $$("#dRng button").forEach(b => { b.classList.toggle("on", b.dataset.v === DR.rng); b.onclick = () => { DR.rng = b.dataset.v; if (DR.rng === "5Y" && DR.tf === "D") DR.tf = "W"; LS.set("drng", DR.rng); LS.set("dtf", DR.tf); renderDrawer(); }; });
+  $$("[data-ind]").forEach(b => b.onclick = () => { DR.ind[b.dataset.ind] = !DR.ind[b.dataset.ind]; LS.set("dind", DR.ind); b.classList.toggle("on"); drawChart(); });
+  wirePager(); drawChart(); drawCards();
+}
+function pagerH() {
+  const i = DR.list.indexOf(DR.sym);
+  if (DR.list.length < 2 || i < 0) return "";
+  return `<div class="pager"><div><button class="btn sm" id="pgPrev"${i <= 0 ? " disabled" : ""}>‹ Prev</button><span>${i + 1} / ${DR.list.length}</span><button class="btn sm" id="pgNext"${i >= DR.list.length - 1 ? " disabled" : ""}>Next ›</button></div></div>`;
+}
+function wirePager() {
+  const i = DR.list.indexOf(DR.sym);
+  if ($("#pgPrev")) $("#pgPrev").onclick = () => openStock(DR.list[i - 1]);
+  if ($("#pgNext")) $("#pgNext").onclick = () => openStock(DR.list[i + 1]);
+}
+function chartBars() {
+  const rec = DR.rec, daily = decodeBars(rec.d, rec.i0);
+  return DR.tf === "W" ? withLive(decodeBars(rec.w, 0, weeklyT(rec.w)), true) : withLive(daily, false);
+}
+function drawChart() {
+  if (!DR.rec || !$("#dChart")) return;
+  const t = T(), r = BY[DR.sym], B = chartBars(), N = B.c.length, W = DR.tf === "W";
+  const span = Math.min(N, RANGES[DR.rng][W ? 1 : 0]), a = N - span;
+  const e21 = emaArr(B.c, 21), e50 = emaArr(B.c, 50), s200 = smaArr(B.c, W ? 40 : 200);
+  const vAvg = smaArr(B.v, W ? 10 : 50);
+  const n500 = D.n500 || [];
+  const rsl = B.t.map((tt, i) => { const bi = tt >= 0 ? n500[tt] : n500[n500.length - 1]; return isNum(bi) && bi > 0 ? B.c[i] / bi : null; });
+  const base = rsl.slice(a).find(isNum);
+  const sl = arr => arr.slice(a), dates = sl(B.d);
+  const mA = [], mL = [], pts = [];
+  let note = "";
+  if (DR.ind.darvas) {
+    const bx = darvas(B, 5);
+    bx.filter(x => x.b >= a).forEach(x => {
+      const col = x.exit > 0 ? HM.pos : x.exit < 0 ? HM.neg : "42,120,214";
+      mA.push([{ xAxis: dates[Math.max(0, x.a - a)], yAxis: x.bot, itemStyle: { color: `rgba(${col},${x.forming ? 0.05 : 0.10})`, borderColor: `rgba(${col},0.55)`, borderWidth: 0.8, borderType: x.forming ? "dashed" : "solid" } }, { xAxis: dates[Math.min(span - 1, x.b - a)], yAxis: x.top }]);
+    });
+    const live = bx.filter(x => x.exit === 0 && !x.forming).pop();
+    if (live) { const d = (live.top - B.c[N - 1]) / live.top * 100; note = `Darvas top ${fmt(live.top)} · price ${d >= 0 ? d.toFixed(1) + "% below top" : "above top"} · box low ${fmt(live.bot)}`; }
+  }
+  if (DR.ind.pivot && r && isNum(r.pv)) {
+    const pIdx = B.t.length ? (W ? B.t.findIndex(tt => tt >= DATES.length - 1 - r.pva) : B.t.indexOf(DATES.length - 1 - r.pva)) : -1;
+    const below = nbBelow(r);
+    mL.push([{ coord: [dates[Math.max(0, (pIdx >= a ? pIdx : a) - a)], r.pv], lineStyle: { color: t.s[1], width: 1.4, type: "solid" },
+      label: { show: true, position: "insideEndTop", formatter: `Pivot ${fmt(r.pv)} · ${below >= 0 ? below.toFixed(1) + "% below" : "broken"}`, color: t.s[1], fontSize: 10 } }, { coord: [dates[span - 1], r.pv] }]);
+    note = (note ? note + "  ·  " : "") + `pivot ${fmt(r.pv)} (${r.pva}d old)`;
+  }
+  if (DR.ind.h52 && r && isNum(r.x.h52)) mL.push({ yAxis: r.x.h52, lineStyle: { color: t.muted, type: "dashed", width: 1 }, label: { show: true, position: "insideStartTop", formatter: `52w high ${fmt(r.x.h52)}`, color: t.muted, fontSize: 10 } });
+  $("#dNote").textContent = note;
+  const series = [{ name: "Price", type: "candlestick", data: dates.map((_, i) => [B.o[a + i], B.c[a + i], B.l[a + i], B.h[a + i]]), xAxisIndex: 0, yAxisIndex: 0,
+    itemStyle: { color: t.pos, color0: t.neg, borderColor: t.pos, borderColor0: t.neg }, markArea: { silent: true, data: mA }, markLine: { silent: true, symbol: "none", data: mL } }];
+  const line = (name, arr, col, dash) => series.push({ name, type: "line", data: sl(arr).map(v => isNum(v) ? +v.toFixed(2) : null), showSymbol: false, lineStyle: { width: 1.2, color: col, type: dash || "solid" }, itemStyle: { color: col }, xAxisIndex: 0, yAxisIndex: 0 });
+  if (DR.ind.ema21) line("EMA 21", e21, t.s[3]);
+  if (DR.ind.ema50) line("EMA 50", e50, t.s[7]);
+  if (DR.ind.sma200) line(W ? "SMA 40w" : "SMA 200", s200, t.s[6], "dashed");
+  series.push({ name: "Volume ×avg", type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: dates.map((_, i) => { const k = a + i, va = vAvg[k] || vAvg.find(isNum) || 1, x = B.v[k] / va, up = B.c[k] >= B.o[k];
+      return { value: +x.toFixed(2), itemStyle: { color: `rgba(${up ? HM.pos : HM.neg},${x >= 1.5 ? 0.85 : 0.35})` } }; }),
+    markLine: { silent: true, symbol: "none", data: [{ yAxis: 1, lineStyle: { color: t.muted, type: "dotted" }, label: { formatter: "1×", color: t.muted, fontSize: 9, position: "insideEndTop" } }] } });
+  series.push({ name: "RS line vs Nifty 500", type: "line", xAxisIndex: 2, yAxisIndex: 2, showSymbol: false, data: sl(rsl).map(v => isNum(v) && base ? +(v / base * 100).toFixed(2) : null), lineStyle: { color: t.s[0], width: 1.3 }, itemStyle: { color: t.s[0] } });
+  const c = chart("dChart"); if (!c) return;
+  c.setOption({ animation: false, legend: { show: false }, axisPointer: { link: [{ xAxisIndex: "all" }] },
+    tooltip: Object.assign(tip(t), { axisPointer: { type: "cross", lineStyle: { color: t.axis } }, formatter: ps => {
+      const p = ps.find(x => x.seriesName === "Price"); if (!p) return ""; const i = a + p.dataIndex, prev = i > 0 ? B.c[i - 1] : null;
+      return `<b>${fmtDate(B.d[i])}${W ? " (week)" : ""}${B.live && i === N - 1 ? " · live" : ""}</b><br>Close ${fmt(B.c[i])} ${isNum(prev) ? pctT((B.c[i] / prev - 1) * 100, 2) : ""}<br>High ${fmt(B.h[i])} · Low ${fmt(B.l[i])}<br>Volume ${(B.v[i] / (vAvg[i] || 1)).toFixed(1)}× avg`
+        + (DR.ind.ema21 ? `<br>EMA 21 ${fmt(e21[i])}` : "") + (DR.ind.ema50 ? `<br>EMA 50 ${fmt(e50[i])}` : ""); } }),
+    grid: [{ left: 8, right: 66, top: 12, height: "60%" }, { left: 8, right: 66, top: "68%", height: "9%" }, { left: 8, right: 66, top: "82.5%", height: "10%" }],
+    xAxis: [0, 1, 2].map(g => axisStyle(t, { type: "category", gridIndex: g, data: dates, boundaryGap: true,
+      axisLabel: { show: g === 2, color: t.muted, fontSize: 10, formatter: v => span <= (W ? 60 : 270) ? fmtDate(v).slice(0, 6) : fmtMon(v).replace(/ 20(\d\d)$/, " $1") } })),
+    yAxis: [axisStyle(t, { type: "value", scale: true, position: "right", splitNumber: 6 }),
+      axisStyle(t, { type: "value", gridIndex: 1, position: "right", splitNumber: 2, axisLabel: { color: t.muted, fontSize: 9, formatter: v => v + "×" } }),
+      axisStyle(t, { type: "value", gridIndex: 2, position: "right", scale: true, splitNumber: 2, axisLabel: { color: t.muted, fontSize: 9 } })],
+    graphic: [{ type: "text", left: 14, top: "65.3%", style: { text: `Volume × ${W ? "10-week" : "50-day"} average`, fill: t.muted, fontSize: 10 } },
+      { type: "text", left: 14, top: "79.6%", style: { text: "RS line vs Nifty 500 (rebased to 100)", fill: t.muted, fontSize: 10 } }],
+    dataZoom: [{ type: "inside", xAxisIndex: [0, 1, 2] }], series }, true);
+  const fit = () => {
+    const dz = (c.getOption().dataZoom || [])[0] || {};
+    const s0 = Math.max(0, Math.round((dz.start || 0) / 100 * (span - 1))), s1 = Math.min(span - 1, Math.round((dz.end == null ? 100 : dz.end) / 100 * (span - 1)));
+    let lo = Infinity, hi = -Infinity;
+    for (let i = s0; i <= s1; i++) { lo = Math.min(lo, B.l[a + i]); hi = Math.max(hi, B.h[a + i]); }
+    if (r && DR.ind.pivot && isNum(r.pv) && r.pv < hi * 1.15) hi = Math.max(hi, r.pv);
+    if (!isFinite(lo)) return;
+    const pad = (hi - lo) * 0.06 || hi * 0.02;
+    c.setOption({ yAxis: [{ min: +(lo - pad).toFixed(2), max: +(hi + pad).toFixed(2) }, {}, {}] });
+  };
+  c.off("datazoom"); c.on("datazoom", debounce(fit, 60)); fit();
+}
+function drawCards() {
+  const sym = DR.sym, r = BY[sym]; if (!r || !$("#dCards")) return;
+  const x = r.x, ci = curItem(sym), cfg = cfgNow(), w = weightsOf(cfg);
+  const B = DR.rec ? decodeBars(DR.rec.d, DR.rec.i0) : null;
+  const e21 = B ? emaArr(B.c, 21) : null, bx = B ? darvas(B, 5).filter(b => b.exit === 0 && !b.forming).pop() : null;
+  const n500 = D.market || {};
+  // performance
+  const perf = `<div class="panel"><h5>Performance</h5><div class="kvl">
+    ${PER.slice().reverse().map(p => `<span>${p.long}</span><span>${pct(isNum(x.R[p.i]) ? x.R[p.i] * 100 : null)}</span>`).join("")}
+    <span>vs Nifty 500 (3M)</span><span>${pct(isNum(x.R[2]) && isNum(n500.n500_3m) ? x.R[2] * 100 - n500.n500_3m : null)}</span>
+    <span>From 52-week high</span><span>${pct(x.fh)}</span><span>52-week range</span><span>${fmt(x.l52)} – ${fmt(x.h52)}</span>
+    <span>Volatility (1 year)</span><span>${num(r.vol, 0)}%</span><span>Avg traded value</span><span>${crs(r.liq)}/day</span></div></div>`;
+  // trend template + setups
+  const ttl = TT_LABELS.map((l, i) => `<li class="${isNum(x.ttb) && x.ttb & (1 << i) ? "y" : ""}">${l}</li>`).join("");
+  const nbb = nbBelow(r), setups = [];
+  if (isNum(r.pv)) setups.push(nbb < 0 ? `<b class="pos">Above its pivot ${fmt(r.pv)}</b> (live)` : `Pivot ${fmt(r.pv)}: ${nbb.toFixed(1)}% below, ${r.pva} sessions old, 10-week range ${num(r.rg, 1)}%, 10-day volume ${num(r.vr, 0)}% of normal${nbMatch(r, ST.nb, r.x.live ? "live" : "eod") ? ' · <b class="pos">on the Near-breakout list</b>' : ""}`);
+  if (r.bd === 1) setups.push("O'Neil blue dot: RS line at a new high before the price");
+  else if (r.rsl === 1) setups.push("RS line at a new 52-week high (last 5 sessions)");
+  if (bx) setups.push(`Darvas box ${fmt(bx.bot)} – ${fmt(bx.top)}`);
+  const tt = `<div class="panel"><h5><span>Trend template (${x.tt ?? "–"}/8)</span></h5><ul class="chk">${ttl}</ul><h5 style="margin-top:10px">Setups</h5><div class="note">${setups.join("<br>") || "None today"}</div></div>`;
+  // momentum breakdown
+  let mom = `<div class="panel"><h5>Momentum score</h5><div class="note">Not scored with your weights: it lacks one of the periods you weight.</div></div>`;
+  if (ci) {
+    const it = ci.it, M = cfg.method, partTxt = (k, v) => !isNum(v) ? "–" : M === "ret" ? pctT(v) : M === "pct" ? v.toFixed(0) + " pct" : (v > 0 ? "+" : "") + v.toFixed(2) + " z";
+    mom = `<div class="panel"><h5>Momentum score · ${esc(METHOD_LABEL[M])}</h5><table style="font-size:12.5px"><thead><tr><th class="l">Period</th><th>Return</th><th>Weight</th><th>${M === "ret" ? "Return" : M === "pct" ? "Pct rank" : "z-score"}</th><th>Adds</th></tr></thead><tbody>${PER.map(p => {
+      const wv = w[p.i], part = it.parts ? it.parts[p.i] : null, add = isNum(part) && wv ? wv * part : null;
+      return `<tr class="${wv ? "" : "dim"}"><td class="l">${p.long}${cfg.skip && p.i < 3 ? "*" : ""}</td><td>${pct(isNum(it.P[p.i]) ? it.P[p.i] * 100 : isNum(it.R[p.i]) ? it.R[p.i] * 100 : null)}</td><td>${Math.round(wv * 100)}%</td><td>${partTxt(p.i, part)}</td><td>${isNum(add) ? (M === "ret" ? pctT(add) : (add > 0 && M === "vol" ? "+" : "") + add.toFixed(M === "vol" ? 2 : 1)) : "–"}</td></tr>`; }).join("")}
+      <tr class="sum"><td class="l">Score</td><td></td><td></td><td></td><td>${fmtScore(it.sc, M)}</td></tr></tbody></table>
+      <div class="note" style="margin-top:6px">Rank <b>#${it.rank}</b> of ${ci.of} in ${ci.where} · momentum rating ${rateBadge(it.mr)}${isNum(it.prev) ? ` · a week ago #${it.prev}` : ""}${cfg.skip ? " · *measured up to a month ago" : ""}</div>
+      <div class="note" id="dHist" style="margin-top:4px"></div></div>`;
+  }
+  // position size
+  const P = Object.assign({ cap: 1000000, risk: 1 }, LS.get("pos", {}));
+  const stop0 = e21 ? e21[e21.length - 1] : x.c * 0.92;
+  const pos = `<div class="panel"><h5>Position size</h5><div class="frm">
+    <span>Capital ₹</span><div class="in"><input type="number" id="psCap" value="${P.cap}" step="10000" style="width:110px"></div>
+    <span>Risk per trade</span><div class="in"><input type="number" id="psRisk" value="${P.risk}" step="0.25" min="0.1" style="width:64px"> %</div>
+    <span>Entry</span><div class="in"><input type="number" id="psE" value="${(+x.c).toFixed(2)}" step="0.05" style="width:100px"></div>
+    <span>Stop</span><div class="in"><input type="number" id="psS" value="${stop0.toFixed(2)}" step="0.05" style="width:100px"></div></div>
+    <div class="sub" style="margin-top:5px">Stop at: <a href="#" data-stop="${stop0.toFixed(2)}">EMA 21</a>${bx ? ` · <a href="#" data-stop="${bx.bot.toFixed(2)}">Darvas low</a>` : ""}${isNum(r.s50) ? ` · <a href="#" data-stop="${(+r.s50).toFixed(2)}">50 DMA</a>` : ""} · <a href="#" data-stop="${(x.c * 0.92).toFixed(2)}">−8%</a></div>
+    <div class="calc" id="psOut"></div></div>`;
+  // alerts
+  const defUp = isNum(r.pv) && r.pv > x.c ? r.pv : bx && bx.top > x.c ? bx.top : isNum(x.h52) ? x.h52 : x.c * 1.05;
+  const mine = ALERTS.filter(a => a.sym === sym);
+  const al = `<div class="panel"><h5>Alerts for ${esc(sym)}</h5>
+    <div class="al">Price ≥ <input type="number" id="alUp" value="${(+defUp).toFixed(2)}" step="0.05"><button class="btn sm" id="alUpB">Add</button></div>
+    <div class="al">Price ≤ <input type="number" id="alDn" value="${stop0.toFixed(2)}" step="0.05"><button class="btn sm" id="alDnB">Add</button></div>
+    <div class="chips" style="margin-top:6px"><button class="chip" data-al="pv">+ Breaks the pivot</button><button class="chip" data-al="h52">+ 52w high</button><button class="chip" data-al="rsl">+ RS line high</button><button class="chip" data-al="top">+ Enters top ${ST.top || 50}</button><button class="chip" data-al="nb">+ Near pivot (3%)</button></div>
+    <div class="alist">${mine.map(a => `<div><span>${esc(alertText(a))} ${a.fired ? `<b class="pos">fired ${esc(a.fired.when)}</b>` : ""}</span><button class="x" style="font-size:15px" data-adel="${esc(a.id)}">×</button></div>`).join("") || '<div><span class="sub">No alerts on this stock yet.</span></div>'}</div>
+    <div class="sub" style="margin-top:6px">Checked while this page is open (every minute in market hours) and against each new close. Tick “Notify me” on the Watchlist tab for browser notifications.</div></div>`;
+  $("#dCards").innerHTML = perf + tt + mom + pos + al + `<div class="panel"><h5>How to read this</h5><div class="note">Momentum first, then the chart: a high score tells you the stock is leading; a tight base just under a pivot or a Darvas top, with volume drying up, is the lower-risk place to act. A close above the pivot on heavy volume is the breakout; a close back under the box low says the move failed. RS Rating and the trend template are from the last NSE close.</div></div>`;
+  const calc = () => {
+    const cap = +$("#psCap").value || 0, risk = +$("#psRisk").value || 0, e = +$("#psE").value || 0, s = +$("#psS").value || 0;
+    LS.set("pos", { cap, risk });
+    if (!(e > 0 && s > 0 && e > s)) { $("#psOut").innerHTML = "Stop must be below the entry."; return; }
+    let q = Math.floor(cap * risk / 100 / (e - s)), capped = false;
+    if (q * e > cap) { q = Math.floor(cap / e); capped = true; }
+    const R = e - s;
+    $("#psOut").innerHTML = `Buy <b>${q.toLocaleString("en-IN")}</b> shares · ${inr(q * e)} (${(q * e / cap * 100).toFixed(1)}% of capital)${capped ? " — capped at your capital" : ""}<br>Risk ${inr(q * R)} if stopped (${(R / e * 100).toFixed(1)}% below entry)<br>Targets: 2R ${fmt(e + 2 * R)} · 3R ${fmt(e + 3 * R)}`;
+  };
+  ["psCap", "psRisk", "psE", "psS"].forEach(id => { $("#" + id).oninput = calc; });
+  $$("[data-stop]").forEach(a => a.onclick = e => { e.preventDefault(); $("#psS").value = a.dataset.stop; calc(); });
+  calc();
+  $("#alUpB").onclick = () => { addAlert(sym, "ge", +(+$("#alUp").value).toFixed(2)); drawCards(); };
+  $("#alDnB").onclick = () => { addAlert(sym, "le", +(+$("#alDn").value).toFixed(2)); drawCards(); };
+  $$("[data-al]").forEach(b => b.onclick = () => { const t = b.dataset.al; addAlert(sym, t, t === "top" ? (ST.top || 50) : null); drawCards(); });
+  $$("[data-adel]").forEach(b => b.onclick = () => { ALERTS = ALERTS.filter(a => a.id !== b.dataset.adel); saveAlerts(); drawCards(); });
+  // rank at the last month-ends (needs the history file)
+  const hEl = $("#dHist");
+  if (hEl && ci && r.k === "S") {
+    const show = () => {
+      const out = [];
+      for (const S of H.snaps.slice(-8)) {
+        const items = snapItems(S).filter(it => btEligible(it, BT)).map(it => Object.assign({}, it));
+        scoreAll(items, cfg);
+        const ok = items.filter(it => it.ok).sort((a, b) => b.sc - a.sc), k = ok.findIndex(it => it.sym === sym);
+        out.push(`${MON[+S.d.slice(5, 7) - 1]} <b>${k >= 0 ? "#" + (k + 1) : "–"}</b>`);
+      }
+      hEl.innerHTML = "Rank at month-ends (backtest filters): " + out.join(" · ");
+    };
+    if (H) show(); else hEl.innerHTML = `<a href="#" id="dHistL">Show its rank at the last 8 month-ends</a>`, $("#dHistL") && ($("#dHistL").onclick = e => { e.preventDefault(); hEl.textContent = "Loading…"; ensureHist(show); });
+  }
+}
+
+/* ============================================================ METHODOLOGY */
+function renderMethod() {
+  const m = D.meta;
+  $("#mBody").innerHTML = `
+  <h3>What this page is</h3>
+  <p>A rebuild of the <b>Momentum ranking</b> screener shown in Market Strength's video "How to find momentum stocks before they break out?" (X, 10 Dec 2026), on this site's own NSE data: rank stocks by a weighted mix of their 1-year, 6-month, 3-month and 1-month returns with weights you choose, look back at any past month-end and what happened next, check the chart for a nearby resistance (pivot, Darvas box), screen for stocks just under a pivot, and backtest the whole idea with a monthly rebalance. Everything is computed in your browser from files the GitHub workflow builds after each NSE close.</p>
+  <h3>Data and universe</h3>
+  <ul>
+    <li>NSE end-of-day files from ${fmtDate(m.first)} to ${fmtDate(m.nse_date)} (the same store as the other pages), adjusted for splits and bonuses with the Swing Lab's loader (${m.adjust_events} adjustments).</li>
+    <li><b>Today's list:</b> NSE main-board stocks (EQ / BE series) trading at least ₹${m.liq_floor} cr a day on average over 20 sessions, plus every member of the Nifty indices, with ${m.min_bars}+ sessions of history; and ETFs trading ₹${m.etf_floor} cr a day or more. The <i>Universe</i> menu uses today's index constituents from NSE's files; <i>Liquid only</i> applies your own ₹ cr/day threshold.</li>
+    <li>Sectors are NSE's 22 macro-economic sectors (from the Nifty index files). Stocks outside the indices get the sector most common among index stocks of the same TradingView industry; the grey second line is TradingView's industry. ETF categories come from their names.</li>
+  </ul>
+  <h3>Returns and the score</h3>
+  <ul>
+    <li>1M / 3M / 6M / 1Y = close ÷ close 21 / 63 / 126 / 252 sessions earlier. Checked against the video: the 1M, 3M and 6M returns and the distance from the 52-week high match Market Strength's table to the decimal for CUPID, STLTECH, SKYGOLD, E2E, BIRLACABLE, HFCL and KMEW on 16 Oct 2026. Their 1-year figure reaches back 254 sessions; this page uses 252, like the Sector Rotation page.</li>
+    <li><b>Weighted returns</b> (the video's method): Score = Σ weight × return. Weights that do not add up to 100% are scaled up; raising one weight above a total of 100% takes the excess from the largest other weight, as on the original site.</li>
+    <li><b>Weighted percentile ranks</b> (new): each period's return becomes its percentile among the stocks being ranked; Score = Σ weight × percentile. This fixes the problem the original site itself points out: 1-year returns are bigger numbers, so with raw returns a "20% weight" on 1 year can still dominate.</li>
+    <li><b>Risk-adjusted z-scores</b> (new): return ÷ 1-year volatility of daily returns, turned into a z-score across the stocks being ranked (capped at ±3), then weighted. With 6M and 12M at 50 / 50 this is the recipe of NSE's Nifty200 Momentum 30 and Nifty500 Momentum 50 indices.</li>
+    <li><b>Skip the latest month</b> (new): 12-, 6- and 3-month returns measured up to one month ago (12-1 momentum, as MSCI and most academic studies do), because last month's winners tend to give some of it back.</li>
+    <li><b>Mom. rating</b> = percentile of the score among the stocks being ranked (1–99). The ranking is computed within the chosen universe and liquidity filter; sector, 200-DMA, trend and per-sector limits then filter and re-number the list; a search keeps the full-list rank. ▲▼ = change vs the same ranking with returns as of ${fmtDate(m.t5)} (a week ago); <i>New</i> = entered your top N this week.</li>
+  </ul>
+  <h3>RS, trend and stage (same formulas as the Sector Rotation page)</h3>
+  <ul>
+    <li><b>RS Rating</b> 1–99: 0.4 × the 3-month price ratio + 0.2 × each of the 6-, 9- and 12-month ratios, as a percentile against all NSE main-board stocks. <i>RS by timeframe</i> ranks each period's return the same way. ETFs are placed on the stocks' scale.</li>
+    <li><b>RS line</b> = close ÷ Nifty 500. <span class="tag rsl">RS↑</span> = the RS line made a new 52-week high in the last 5 sessions; <span class="tag bd">●</span> blue dot = that, while price is still 3%+ below its own 52-week high (the stock leads before it breaks out).</li>
+    <li><b>Trend template</b> (Minervini, 8 checks): price above the 150- and 200-day averages; 150 above 200; 200-day rising vs a month ago; 50-day above 150 and 200; price above the 50-day; at least 30% above the 52-week low; within 25% of the 52-week high; RS Rating ≥ 70. The dots show which pass.</li>
+    <li><b>Weinstein stage</b> from the 30-week average of weekly closes and its 4-week slope (±1%).</li>
+  </ul>
+  <h3>Near breakout and the chart</h3>
+  <ul>
+    <li><b>Pivot</b> = the most recent high that is the highest of the 20 sessions before it, is followed by 5 lower highs, lies within 10% of the 52-week high and has not been cleared by a close since. Checked against Market Strength's own Near-breakout list of 16 Oct 2026: the same pivot price and age for all six stocks (NYKAA 346.45 / 7 days, KARURVYSYA 358.65 / 35, MBAPL 173.5 / 11, AUROPHARMA 1,740 / 15, SHRIPISTON 4,843 / 13, KTKBANK 345.9 / 28).</li>
+    <li><b>10-week range</b> = highest high − lowest low of the current and 9 previous weeks, as % of the high (also matches the video). <b>10-day volume</b> = average volume of the last 10 sessions as % of the last 50.</li>
+    <li>Default screen: within 5% below the pivot, 10-week range ≤ 15%, RS ≥ 80, above the 50-day average and ≥ 6 of 8 trend checks. <i>New / dropped</i> compares with the same screen at the previous session; stocks that dropped off by closing above their pivot are listed as breakouts.</li>
+    <li><b>Darvas boxes</b> (5-bar confirmation): a high not exceeded for 5 bars is the top, the lowest low after it that holds for 5 bars is the bottom, and the box ends with a close above the top (green) or below the bottom (red). The chart also shows EMA 21 / 50, the 52-week high, volume as a multiple of its 50-day average, and the RS line vs Nifty 500.</li>
+    <li>Position size: shares = capital × risk % ÷ (entry − stop), capped at your capital; the stop defaults to EMA 21 as on the original site.</li>
+  </ul>
+  <h3>Month-end history and the backtest</h3>
+  <ul>
+    <li>${m.snaps} month-ends from ${fmtMon(m.snap_first)} to ${fmtMon(m.snap_last)}, <b>point in time and survivorship-free</b>: every main-board stock trading at least ₹${m.snap_floor} cr a day at that month-end, with the returns, volatility, distance from the 52-week high, trend checks, RS Rating, liquidity and market cap it had then. Stocks that later fell out or were delisted stay in. Market cap uses NSE's issue size (published from 2024; earlier months are scaled from the first known value by price).</li>
+    <li>Rules: at each month-end, score the stocks that pass your filters, keep holdings ranked inside the holding buffer (e.g. top 2 × N), sell the rest, and fill the empty slots with the best-ranked stocks (optionally at most X per sector). Orders fill at the <b>next session's close</b> (the signal needs the month-end close); quantities are whole shares of equal slots (portfolio ÷ N). Positions are marked from one fill to the next; a stock that stops trading exits at its last price.</li>
+    <li>Costs: your % per round trip, half on each side. Idle cash earns nothing or 6.5% a year. Tax: short-term (held ≤ 12 months) 15% and long-term 10% above ₹1 lakh up to FY 2023-24; 20% and 12.5% above ₹1.25 lakh from FY 2024-25 (Budget July 2024, unchanged in Budget 2026-27), settled at each financial-year end with losses set off and carried forward; cess and surcharge left out; FY 2024-25 is taxed at the new rates throughout. The final point subtracts the tax already due on this year's realised gains.</li>
+    <li>Market filter: checked at month-ends only; when off, everything is sold and the money waits in cash until it turns back on. Benchmarks are NSE's own index levels at the same fill dates, including <b>Nifty500 Momentum 50</b> and <b>Nifty200 Momentum 30</b>, so you can see whether your weights beat NSE's momentum indices (which rebalance only twice a year and are free-float weighted).</li>
+    <li><b>Which weights would have worked?</b> runs every preset with every score method under your portfolio rules. <b>Does your score predict?</b> sorts the allowed stocks into ten groups by score at every month-end and averages each group's next-month return; IC is the rank correlation between score and next-month return.</li>
+    <li>Limits: about ${((Date.parse(m.snap_last) - Date.parse(m.snap_first)) / 3.156e10).toFixed(1)} years of month-ends (12-month weights start a year later), one market cycle; drawdowns are measured on month-end marks and are deeper day to day; sectors are today's classification; no slippage beyond your cost setting.</li>
+  </ul>
+  <h3>Live prices</h3>
+  <p>Mon–Fri 09:15–16:15 IST, while the page is open, it reads TradingView's screener feed once a minute (about 15 minutes delayed). Returns, scores, ranks, 52-week high, 50 / 200-day averages, the trend template and breakouts above a pivot move with the live price; RS Rating, stage, pivots and the month-end history stay on NSE's last close. Results dates (<span class="tag r">R 7d</span> = results in 7 days) come from the same feed's earnings calendar.</p>
+  <h3>Beyond the original video</h3>
+  <ul><li>Two extra score methods and skip-last-month, plus research presets (NSE momentum-index recipe, classic 12-1, balanced ranks).</li>
+    <li>Rank change and <i>New</i> badges, sector mix of the leaders, a Sectors tab, the pivot distance and NB / BO / RS↑ / blue-dot badges in the ranking.</li>
+    <li>Near breakout combined with your momentum ranking (<i>Only momentum leaders</i>), with new / dropped / broke-out tracking.</li>
+    <li>ETF momentum (one ETF per underlying), point-in-time month-end snapshots with next-month results, a backtest after Indian tax against NSE's momentum indices, a preset comparison and a predictive check.</li>
+    <li>The ★ watchlist is shared with the Intraday Pulse page; price, pivot, 52-week-high, RS-line and top-N alerts with browser notifications.</li></ul>
+  <p class="note">Educational research from public NSE data, not investment advice; nothing here is a recommendation to buy or sell. Past and backtested results do not predict future returns. Please do your own research or consult a SEBI-registered adviser.</p>`;
+}
+
+/* ============================================================ status, market, search, router, boot */
+function statusBar() {
+  const m = D.meta;
+  $("#status").innerHTML = [`<span class="pill">NSE <b>${fmtDate(m.nse_date)}</b></span>`, livePill(),
+    `<span class="pill opt" title="Month-end snapshots for the As-of menu and the backtest · page data built ${esc(m.generated)}">History <b>${fmtMon(m.snap_first)} – ${fmtMon(m.snap_last)}</b></span>`].join("");
+}
+function marketBar() {
+  const k = D.market || {}, el = $("#mkt");
+  if (!isNum(k.n500)) { el.style.display = "none"; return; }
+  const cls = { Uptrend: "up", Downtrend: "down" }[k.regime] || "mid";
+  el.className = "mk " + cls;
+  el.innerHTML = `<span class="d"></span><b>Market: ${esc(k.regime)}</b> <span class="sub">(Nifty 500 vs its 50- and 200-day averages)</span><span class="sep">|</span>
+    Nifty 500 <b>${fmt(k.n500, 1)}</b> ${pct(k.n500_chg, 2)} · 1M ${pct(k.n500_1m)} · 3M ${pct(k.n500_3m)} · 6M ${pct(k.n500_6m)} · 1Y ${pct(k.n500_12m)}<span class="sep">|</span>
+    Breadth: <b>${num(k.breadth50, 0)}%</b> of the listed stocks above their 50 DMA, <b>${num(k.breadth200, 0)}%</b> above the 200 DMA, <b>${num(k.tt8, 0)}%</b> pass all 8 trend checks
+    <span class="sub">· ${fmtDate(k.date)} close</span>`;
+}
+function searchBox(inp, box, onPick) {
+  let sel = -1, list = [];
+  const show = () => {
+    const q = inp.value.trim().toUpperCase();
+    if (!q) { box.style.display = "none"; return; }
+    list = ROWS.filter(r => r.s.startsWith(q) || String(r.n || "").toUpperCase().includes(q)).sort((a, b) => (b.s.startsWith(q) - a.s.startsWith(q)) || (b.liq || 0) - (a.liq || 0)).slice(0, 12);
+    sel = -1;
+    box.innerHTML = list.map((r, i) => `<div data-i="${i}"><b>${esc(r.s)}</b> <span class="sub">${esc(r.n || "")}${r.k === "E" ? " · ETF" : ""}</span></div>`).join("") || '<div class="sub">No liquid NSE stock or ETF matches.</div>';
+    box.style.display = "block";
+    $$("div[data-i]", box).forEach(d => d.onmousedown = () => { onPick(list[+d.dataset.i].s); inp.value = ""; box.style.display = "none"; });
+  };
+  inp.oninput = debounce(show, 120);
+  inp.onblur = () => setTimeout(() => { box.style.display = "none"; }, 150);
+  inp.onkeydown = e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { sel = clamp(sel + (e.key === "ArrowDown" ? 1 : -1), 0, list.length - 1); $$("div[data-i]", box).forEach((d, i) => d.classList.toggle("on", i === sel)); e.preventDefault(); }
+    if (e.key === "Enter" && list.length) { onPick(list[Math.max(0, sel)].s); inp.value = ""; box.style.display = "none"; }
+  };
+}
+const VIEWS = { rank: renderRank, nb: renderNB, sec: renderSec, bt: renderBT, watch: renderWatch, method: renderMethod };
+function renderView(t) { try { VIEWS[t](); } catch (e) { console.error(e); $("#banner").textContent = "Display error: " + e.message; } }
+function setTab(t, push = true) {
+  if (!VIEWS[t]) t = "rank";
+  App.tab = t; LS.set("tab", t);
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + t));
+  $("#mkt").style.display = t === "method" ? "none" : "";
+  if (push) history.replaceState(null, "", "#" + t);
+  renderView(t);
+  Object.values(CH).forEach(c => c.resize());
+}
+function readHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h) return false;
+  try {
+    if (h.startsWith("cfg=")) { const o = JSON.parse(atob(h.slice(4))); merge(ST, o); ST.asof = "today"; saveST(); setTab("rank"); return true; }
+    if (h.startsWith("bt=")) { const o = JSON.parse(atob(h.slice(3))); merge(ST, { w: o.w, method: o.method, skip: o.skip, young: o.young }); BT = merge(clone(BT_DEF), o.bt || {}); saveST(); LS.set("bt", BT); setTab("bt"); return true; }
+  } catch (e) { $("#banner").textContent = "That shared link could not be read."; }
+  if (h.startsWith("s=")) { if (!$("#v-" + App.tab).classList.contains("on")) setTab(LS.get("tab", "rank"), false); openStock(h.slice(2)); return true; }
+  if (VIEWS[h]) { if (DR.sym) closeStock(); setTab(h, false); return true; }
+  return false;
+}
+function boot() {
+  if (!window.MO_DATA) { $("#banner").textContent = "momentum-data.js was not found. Run the GitHub workflow once (Actions → Update screener data → Run workflow) and reload."; $("#status").innerHTML = ""; return; }
+  readTheme(); initData();
+  buildWeights(); wireRankControls(); wireNbControls(); wireBtControls(); wireWatch();
+  statusBar(); marketBar();
+  searchBox($("#q"), $("#sugg"), s => openStock(s));
+  $("#status").addEventListener("click", e => { if (e.target.closest("#livePill")) lvToggle(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) lvTick(false); });
+  setInterval(() => lvTick(false), 15e3);   // fetches at most once a minute, only in market hours
+  const navTop = () => { if (innerWidth > 700) $("#tabs").style.top = $("header").offsetHeight + "px"; };
+  navTop(); window.addEventListener("resize", debounce(navTop, 100));
+  $$("#tabs button").forEach(b => b.onclick = () => { if (DR.sym) closeStock(); setTab(b.dataset.t); });
+  const themeLbl = () => { $("#btnTheme").textContent = document.documentElement.dataset.theme === "dark" ? "Light" : "Dark"; };
+  themeLbl();
+  $("#btnTheme").onclick = () => { const th = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = th; LSR.set("theme", th); themeLbl(); readTheme(); disposeCharts(); renderView(App.tab); if (DR.sym) renderDrawer(); };
+  $("#btnReload").onclick = () => location.reload();
+  $("#overlay").onclick = closeStock;
+  $("#sTop").onchange = e => { ST.sTop = +e.target.value; saveST(); renderSec(); };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeStock();
+    if (DR.sym && !e.target.closest("input,select,textarea") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const i = DR.list.indexOf(DR.sym), j = i + (e.key === "ArrowRight" ? 1 : -1); if (i >= 0 && j >= 0 && j < DR.list.length) openStock(DR.list[j]); }
+  });
+  window.addEventListener("hashchange", () => readHash());
+  if (!readHash()) setTab(LS.get("tab", "rank"), false);
+  checkAlerts(false);
+  lvTick(true);
+  const e = $("#disc"); e.innerHTML += ` · Page data built ${esc(D.meta.generated)} from NSE files up to ${fmtDate(D.meta.nse_date)}.`;
+}
+(function () {
+  const sc = document.createElement("script");
+  sc.src = "momentum-data.js?v=" + Math.floor(Date.now() / 300000);
+  sc.onload = boot; sc.onerror = boot;
+  document.body.appendChild(sc);
+})();
+</script>
+</body>
+</html>
