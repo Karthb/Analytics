@@ -221,6 +221,36 @@ Notes
   sessions, ATR, 20-day volume, 52-week / yearly levels, free-float weights, Swing Lab setups ready at the close).
 - Educational research, not a trading terminal: check your broker's live price before acting.
 
+## 2f. Momentum page
+
+The sixth page, **`https://<your-github-username>.github.io/<repo>/momentum.html`** (linked from every header), rebuilds
+the *Momentum ranking* screener from Market Strength's video "How to find momentum stocks before they break out?" on
+this repository's NSE store, and goes further: other ways to score, a near-breakout screen tied to the ranking, a
+month-end history and a backtest after Indian tax against NSE's own momentum indices.
+
+| Tab | What it shows |
+|---|---|
+| **Momentum ranking** | Pick how much the 1-year, 6-month, 3-month and 1-month returns count (sliders, or presets 50/20/30/0, Equal 25, Long-term 60/30/10/0, Short-term 0/20/40/40, plus NSE's momentum-index recipe, classic 12-1 and balanced ranks). Score as weighted returns (the video's method), weighted percentile ranks or risk-adjusted z-scores; optionally skip the latest month. Universe (Nifty Total Market, Nifty 50 … Microcap 250, F&O, all liquid stocks, ★ watchlist), sector, top N, liquid only, above 200 DMA, trend checks, max per sector; stocks or ETFs. Rank change vs a week ago, *New* entries, momentum rating, RS, trend template dots, distance from the 52-week high and from the nearest pivot. **As of** any past month-end, with what each stock did the next month. CSV and share link. |
+| **Near breakout** | Stocks closing just below a pivot (a high near the 52-week high, followed by 5 lower highs, not yet cleared by a close) with a tight 10-week range, above the 50 DMA and passing most trend checks; *Only momentum leaders* keeps those your ranking also likes. New / dropped / broke out since the last session. |
+| **Sectors** | Where the momentum leaders are (share of the top N vs share of the universe), median 1M–1Y returns, breadth and the leaders of each NSE sector. |
+| **Backtest** | Monthly (or 2- / 3-monthly) rebalance of your top N with a holding buffer, point-in-time stock filters (market cap, traded value, price, BE), optional market filter, sector cap, costs and STCG / LTCG. Equity curve vs Nifty 50 / 500 / Nifty500 Momentum 50 / Nifty200 Momentum 30, drawdown, years, monthly heat map, the swap list at every rebalance, holdings now and a preview of the next rebalance, every preset × method compared, a decile / IC check of the score, all trades. Saved setups and share links. |
+| **Watchlist & alerts** | The ★ watchlist (shared with the Intraday Pulse page) with momentum, RS, trend and pivot status; alerts for price ≥ / ≤, a close above the pivot, a 52-week high, an RS-line high or entering the top N, with browser notifications while the page is open. |
+| **Methodology** | Every formula, the checks against the video, and the backtest's assumptions and limits. |
+
+Click a stock for its chart (daily / weekly, 3M–5Y, EMA 21 / 50, SMA 200, Darvas boxes, the pivot line, 52-week high,
+volume as a multiple of its average, RS line vs Nifty 500), performance, trend template, how its score is built, a
+position-size calculator and alerts; ‹ Prev / Next › steps through the list.
+
+Notes
+- Checked against the video: on 16 Oct 2026 the 1M / 3M / 6M returns, distance from the 52-week high and the scores
+  (CUPID +90.4, STLTECH +76.5, SKYGOLD +71.2 …) match Market Strength's table, and the near-breakout pivots and 10-week
+  ranges match its list for all six stocks; its "End of Aug 2026" table (month-end returns and next-month results) is
+  reproduced exactly. `python tests/check_momentum.py` repeats these checks.
+- The workflow writes `site/momentum-data.js` (~0.8 MB), `site/momentum-hist.js` (month-end snapshots, ~5 MB, loaded
+  when needed) and `site/mo-hist/` (chart files, loaded per stock) after each NSE close, in about a minute.
+- In market hours the page reads TradingView's screener feed once a minute (≈15 min delayed); RS Rating and pivots stay
+  on the last NSE close.
+
 ---
 
 ## 3. Where the numbers come from
@@ -276,7 +306,8 @@ python scripts/build_rotation.py      # NSE index files + build the rotation pag
 python scripts/build_smartmoney.py    # delivery, F&O, deals + build the smart-money page data
 python scripts/build_swinglab.py      # swing backtest, radar, charts, research notes
 python scripts/build_intraday.py      # small helper for the intraday page (live prices load in the browser)
-# then open site/index.html, rotation.html, smartmoney.html, swinglab.html or intraday.html in a browser
+python scripts/build_momentum.py      # momentum ranking inputs, month-end history, chart files
+# then open site/index.html, rotation.html, smartmoney.html, swinglab.html, intraday.html or momentum.html in a browser
 ```
 Useful flags: `--no-download` (rebuild offline), `--no-fundamentals`, `--no-live`, `--start 2025-01-01`.
 
@@ -296,6 +327,7 @@ Useful flags: `--no-download` (rebuild offline), `--no-fundamentals`, `--no-live
 | Intraday page says *intraday-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Intraday Pulse* step failed (open the run log). |
 | Intraday page shows *Live prices unavailable* | TradingView's feed didn't answer (ad blockers or office networks can block `scanner.tradingview.com`). The page retries every minute; the levels and last session still show. |
 | Swing Lab says *swinglab-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Swing Lab* step failed (open the run log). The other pages are unaffected. |
+| Momentum page says *momentum-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Momentum page* step failed (open the run log). The other pages are unaffected. |
 | Rotation page says *rotation-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Sector Rotation* step failed (open the run log). The screener is unaffected. |
 | Scheduled runs stopped | GitHub pauses schedules after 60 days without commits. The daily data commits normally prevent this. If it happens, click *Enable workflow* in Actions. |
 
@@ -323,6 +355,9 @@ scripts/sl_industries.py       plain-language explainers for TradingView's 121 N
 site/swinglab.html             Swing Lab page (charts with smart-money layers, research notes, live radar)
 scripts/build_intraday.py      helper for the intraday page (stock lists, last 10 sessions, levels) → site/intraday-data.js
 site/intraday.html             Intraday Pulse page (since-the-open board, sectors vs Nifty, levels, event tape)
+scripts/build_momentum.py      momentum inputs, month-end snapshots, benchmarks → site/momentum-data.js,
+                               site/momentum-hist.js, site/mo-hist/ (per-stock chart bars, on demand)
+site/momentum.html             Momentum page (ranking with your weights, near breakout, sectors, backtest, alerts)
 tests/sm_fixture_server.py     local stand-in for NSE/TradingView to test the smart-money build offline
 site/vendor/echarts.min.js     Apache ECharts 5.6 (charting library used by rotation.html)
 data/                          stored NSE history (kept from 1 Jan four years back, ~5 years; older files pruned)
