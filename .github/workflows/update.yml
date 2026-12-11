@@ -66,6 +66,12 @@ jobs:
         continue-on-error: true
         run: python scripts/build_intraday.py
 
+      - name: Build the Momentum page data
+        # Momentum ranking inputs, month-end snapshots for the backtest and chart files (NSE store only, ~1 min).
+        # A failure here never blocks the other pages; momentum.html then shows "data not found" until the next good run.
+        continue-on-error: true
+        run: python scripts/build_momentum.py
+
       - name: Save new NSE data to the repository
         run: |
           git config user.name "screener-bot"
