@@ -647,6 +647,7 @@ CLEAN,Clean Science & Technology Ltd.,stock,Process Industries,Chemicals: Specia
 CLEANMAX,Clean Max Enviro Energy Solutions Limited,stock,Utilities,Alternative Power Generation,48.5194
 CLEDUCATE,CL Educate Ltd.,stock,Commercial Services,Miscellaneous Commercial Services,47.1295
 CLSEL,Chaman Lal Setia Exports Limited,stock,Process Industries,Agricultural Commodities/Milling,24.11
+CLSL,Crop Life Science Ltd.,stock,Process Industries,Chemicals: Agricultural,30.163400000000003
 CMICABLES,CMI Limited,stock,Producer Manufacturing,Electrical Products,68.0354
 CMLL,Caliber Mining and Logistics Limited,stock,Energy Minerals,Coal,21.858199999999997
 CMNL,Chaman Metallics Ltd.,stock,Non-Energy Minerals,Steel,
@@ -811,6 +812,7 @@ DIGIKORE,Digikore Studios Limited,stock,Consumer Services,Movies/Entertainment,
 DIGISPICE,DiGiSPICE Technologies Ltd.,stock,Technology Services,Packaged Software,10.8403
 DIGITIDE,Digitide Solutions Ltd,stock,Commercial Services,Miscellaneous Commercial Services,70.4096
 DIGJAMLMTD,Digjam Ltd.,stock,Process Industries,Textiles,56.185300000000005
+DIRL,Dhanuka Infra Realty Limited,stock,Finance,Real Estate Development,
 DISAQ,DISA India Limited,stock,Producer Manufacturing,Industrial Machinery,23.1832
 DISHTV,Dish TV India Limited,stock,Communications,Specialty Telecommunications,67.76100000000001
 DIVGIITTS,Divgi TorqTransfer Systems Ltd.,stock,Producer Manufacturing,Auto Parts: OEM,24.5586
@@ -1243,7 +1245,7 @@ GUJAPOLLO,Gujarat Apollo Industries Limited,stock,Producer Manufacturing,Trucks/
 GUJENERGY,Gujarat Energy Ltd,stock,Utilities,Gas Distributors,46.7881
 GUJRAFFIA,Gujarat Raffia Industries Limited,stock,Producer Manufacturing,Miscellaneous Manufacturing,
 GUJTHEM,Gujarat Themis Biosyn Ltd,stock,Health Technology,Pharmaceuticals: Major,39.3662
-GUJVICTORY,GUJARAT VICTORY FORGING L,stock,Non-Energy Minerals,Other Metals/Minerals,
+GUJVICTORY,Gujarat Victory Forgings Limited,stock,Non-Energy Minerals,Other Metals/Minerals,
 GULFOILLUB,Gulf Oil Lubricants India Ltd,stock,Process Industries,Industrial Specialties,32.3846
 GULFPETRO,GP Petroleums Limited,stock,Energy Minerals,Oil Refining/Marketing,98.63899999999998
 GULPOLY,Gulshan Polyols Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,31.595999999999997
@@ -1440,6 +1442,7 @@ INDIANB,Indian Bank,stock,Finance,Major Banks,26.1627
 INDIANCARD,Indian Card Clothing Co. Ltd.,stock,Producer Manufacturing,Industrial Machinery,
 INDIANHUME,Indian Hume Pipe Co. Ltd.,stock,Producer Manufacturing,Building Products,25.044500000000003
 INDIASHLTR,India Shelter Finance Corp. Ltd.,stock,Finance,Finance/Rental/Leasing,40.9685
+INDIFRA,Indifra Ltd.,stock,Electronic Technology,Semiconductors,
 INDIGO,InterGlobe Aviation Ltd,stock,Transportation,Airlines,56.27419999999999
 INDIGOPNTS,Indigo Paints Ltd,stock,Process Industries,Industrial Specialties,42.9932
 INDIGRID,IndiGrid Infrastructure Trust,stock,Finance,Financial Conglomerates,87.03910000000002
@@ -1978,6 +1981,7 @@ MEESHO,Meesho Limited,stock,Retail Trade,Apparel/Footwear Retail,31.333499999999
 MEGAFLEX,Mega Flex Plastics Limited,stock,Process Industries,Containers/Packaging,
 MEGASTAR,Megastar Foods Ltd.,stock,Process Industries,Agricultural Commodities/Milling,27.0606
 MEGATHERM,Megatherm Induction Limited,stock,Producer Manufacturing,Industrial Machinery,
+MEHTAHITEC,MEHTA HITECH INDUSTRIES L,stock,Producer Manufacturing,Industrial Machinery,
 MEIL,Mangal Electrical Industries Limited,stock,Electronic Technology,Electronic Components,26.2538
 MELSTAR,Melstar Information Technologies Limited,stock,Technology Services,Information Technology Services,
 MENNPIS,Menon Pistons Limited,stock,Producer Manufacturing,Auto Parts: OEM,71.7615
@@ -2017,6 +2021,7 @@ MIDSMALL,Mirae Asset Nifty MidSmallcap400 Momentum Quality 100 ETF,fund,Miscella
 MIDWESTLTD,Midwest Limited,stock,Non-Energy Minerals,Construction Materials,15.209600000000002
 MIEL,Manglam Infra & Engineering Ltd.,stock,Industrial Services,Engineering & Construction,
 MIIL,Meghna Infracon Infrastructure Limited,stock,Finance,Investment Managers,36.30799999999999
+MILEGEARS,MILESTONE GEARS LTD,stock,Producer Manufacturing,Industrial Machinery,
 MILKYMIST,Milky Mist Dairy Food Ltd.,stock,Consumer Non-Durables,Food: Meat/Fish/Dairy,14.9119
 MILTON,Milton Industries Ltd.,stock,Non-Energy Minerals,Forest Products,
 MINALIND,Minal Industries Limited,stock,Consumer Durables,Other Consumer Specialties,
@@ -2859,7 +2864,7 @@ SETCO,Setco Automotive Limited,stock,Producer Manufacturing,Auto Parts: OEM,39.9
 SETL,Standard Engineering Technology Ltd,stock,Health Technology,Medical Specialties,23.773400000000002
 SETUINFRA,Setubandhan Infrastructure Ltd,stock,Industrial Services,Engineering & Construction,65.9335
 SEYAIND,Seya Industries Ltd.,stock,Process Industries,Chemicals: Major Diversified,80.6287
-SFABTECH,SHREYAS FABTECH LTD,stock,Producer Manufacturing,Metal Fabrication,
+SFABTECH,Shreyas Fabtech Limited,stock,Producer Manufacturing,Metal Fabrication,
 SFCTECH,SFC Environmental Technologies Limited,stock,Producer Manufacturing,Industrial Machinery,
 SFL,Sheela Foam Ltd.,stock,Process Industries,Industrial Specialties,34.6087
 SFML,Supreme Facility Management Limited,stock,Commercial Services,Miscellaneous Commercial Services,
@@ -3192,6 +3197,7 @@ TAKE,TAKE Limited,stock,Technology Services,Information Technology Services,49.6
 TALBROAUTO,Talbros Automotive Components Limited,stock,Producer Manufacturing,Industrial Machinery,38.007600000000004
 TAMBOLIIN,Tamboli Industries Ltd,stock,Finance,Investment Banks/Brokers,
 TANAA,Taneja Aerospace & Aviation Ltd.,stock,Electronic Technology,Aerospace & Defense,44.03690000000001
+TANFACIND,TANFAC Industries Limited,stock,Process Industries,Chemicals: Specialty,29.309500000000003
 TANKUP,Tankup Engineers Limited,stock,Producer Manufacturing,Industrial Machinery,26.356
 TANLA,Tanla Platforms Ltd,stock,Technology Services,Information Technology Services,53.6256
 TAPIFRUIT,Tapi Fruit Processing Ltd.,stock,Consumer Non-Durables,Food: Specialty/Candy,
@@ -3240,7 +3246,6 @@ TECHNVISN,TechNVision Ventures Ltd.,stock,Technology Services,Data Processing Se
 TECILCHEM,TECIL Chemicals & Hydro Power Ltd,stock,Process Industries,Chemicals: Major Diversified,
 TEGA,Tega Industries Ltd.,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,32.793
 TEJA,Teja Engineering Industries Limited,stock,Industrial Services,Engineering & Construction,26.8502
-TEJASCARGO,Tejas Cargo India Limited,stock,Transportation,Air Freight/Couriers,
 TEJASNET,Tejas Networks Ltd.,stock,Electronic Technology,Telecommunications Equipment,45.1844
 TEMBO,Tembo Global Industries Ltd.,stock,Producer Manufacturing,Metal Fabrication,
 TEMPSENS,Tempsens Instruments (India) Limited,stock,Electronic Technology,Electronic Equipment/Instruments,28.2615
@@ -3448,6 +3453,7 @@ VENUSPIPES,Venus Pipes & Tubes Ltd.,stock,Non-Energy Minerals,Steel,47.6511
 VENUSREM,Venus Remedies Limited,stock,Health Technology,Pharmaceuticals: Major,51.389399999999995
 VERA,Vera Synthetic Ltd.,stock,Process Industries,Textiles,
 VERANDA,Veranda Learning Solutions Ltd.,stock,Commercial Services,Miscellaneous Commercial Services,38.76720000000001
+VERITAAS,Veritaas Advertising Ltd.,stock,Commercial Services,Advertising/Marketing Services,27.9497
 VERTIS,Vertis Infrastructure Trust Units,stock,Miscellaneous,Investment Trusts/Mutual Funds,
 VERTOZ,Vertoz Ltd,stock,Commercial Services,Advertising/Marketing Services,62.39169999999999
 VESUVIUS,Vesuvius India Ltd,stock,Non-Energy Minerals,Construction Materials,43.947
@@ -3589,7 +3595,7 @@ YATRA,Yatra Online Limited,stock,Consumer Services,Other Consumer Services,34.46
 YCCL,Yasons Chemex Care Limited,stock,Process Industries,Chemicals: Specialty,
 YESBANK,Yes Bank Limited,stock,Finance,Major Banks,76.517
 YOGI,Yogi Limited,stock,Finance,Real Estate Development,14.389
-YOGIRAJ,YOGIRAJ POWERTECH LTD,stock,Industrial Services,Engineering & Construction,
+YOGIRAJ,Yogiraj Powertech Limited,stock,Industrial Services,Engineering & Construction,
 YUDIZ,Yudiz Solutions Limited,stock,Technology Services,Packaged Software,
 YUKEN,Yuken India Limited,stock,Producer Manufacturing,Industrial Machinery,31.971500000000002
 ZAGGLE,Zaggle Prepaid Ocean Services Limited,stock,Technology Services,Packaged Software,48.0217
