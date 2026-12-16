@@ -64,6 +64,7 @@ ACGL,Automobile Corporation of Goa Limited,stock,Producer Manufacturing,Auto Par
 ACI,Archean Chemical Industries Ltd.,stock,Process Industries,Chemicals: Major Diversified,45.412099999999995
 ACL,Andhra Cements Limited,stock,Non-Energy Minerals,Construction Materials,25.0
 ACMESOLAR,ACME Solar Holdings Ltd.,stock,Industrial Services,Engineering & Construction,28.5964
+ACOL,ADITYA CREATIVE ORNAMNT L,stock,,,
 ACSTECH,ACS Technologies Ltd,stock,Process Industries,Textiles,
 ACUTAAS,Acutaas Chemicals Ltd,stock,Health Technology,Pharmaceuticals: Major,62.855700000000006
 ADANIENSOL,Adani Energy Solutions Ltd,stock,Utilities,Electric Utilities,27.2773
@@ -246,6 +247,7 @@ ARCHIES,Archies Limited,stock,Retail Trade,Specialty Stores,
 ARCIIL,ARC Insulation & Insulators Limited,stock,Non-Energy Minerals,Steel,35.8858
 ARCIL,Asset Reconstruction Company (India) Limited,stock,Commercial Services,Miscellaneous Commercial Services,16.8662
 ARCL,ARCL Organics Ltd.,stock,Process Industries,Chemicals: Specialty,
+ARCOTECH,Arcotech Limited,stock,,,
 ARDEE,Ardee Industries Limited,stock,Non-Energy Minerals,Other Metals/Minerals,32.637699999999995
 ARE&M,Amara Raja Energy & Mobility Ltd,stock,Producer Manufacturing,Electrical Products,57.9433
 ARENTERP,Rajdarshan Industries Limited,stock,Non-Energy Minerals,Construction Materials,
@@ -484,6 +486,7 @@ BIRDYS,Grill Splendour Services Ltd.,stock,Consumer Non-Durables,Food: Specialty
 BIRET.RR,Brookfield India Real Estate Trust,stock,Finance,Real Estate Investment Trusts,82.15609999999998
 BIRLACABLE,Birla Cable Limited,stock,Producer Manufacturing,Electrical Products,32.034099999999995
 BIRLACORPN,Birla Corporation Limited,stock,Non-Energy Minerals,Construction Materials,36.760299999999994
+BIRLALIQID,BIRLASLAMC - BIRLALIQID,fund,,,
 BIRLAMONEY,Aditya Birla Money Limited,stock,Finance,Investment Banks/Brokers,25.4685
 BIRLANU,Birlanu Limited,stock,Non-Energy Minerals,Forest Products,53.805800000000005
 BIRLAPREC,Birla Precision Technologies Limited,stock,Producer Manufacturing,Industrial Machinery,
@@ -1431,6 +1434,7 @@ IMFA,Indian Metals & Ferro Alloys Ltd.,stock,Non-Energy Minerals,Other Metals/Mi
 IMPAL,India Motor Parts & Accessories Limited,stock,Distribution Services,Wholesale Distributors,42.782999999999994
 IMPEXFERRO,Impex Ferro Tech Ltd,stock,Non-Energy Minerals,Other Metals/Minerals,
 INA,Insolation Energy Ltd.,stock,Electronic Technology,Semiconductors,29.9502
+INCRDFIN,INCRED HOLDINGS LTD,stock,,,
 INCREDIBLE,Incredible Industries Limited,stock,Non-Energy Minerals,Steel,6.8199
 INDBANK,Indbank Merchant Banking Services Limited,stock,Finance,Investment Banks/Brokers,32.7613
 INDGN,Indegene Limited,stock,Health Technology,Pharmaceuticals: Major,38.2146
@@ -1968,7 +1972,6 @@ MCLEODRUSS,McLeod Russel India Limited,stock,Consumer Non-Durables,Food: Special
 MCLOUD,Magellanic Cloud Ltd.,stock,Technology Services,Information Technology Services,27.482499999999998
 MCON,MCON Rasayan India Ltd.,stock,Non-Energy Minerals,Construction Materials,33.3546
 MCX,Multi Commodity Exchange of India Limited,stock,Finance,Investment Banks/Brokers,85.0
-MDL,Marvel Decor Ltd.,stock,Consumer Durables,Home Furnishings,
 MEDANTA,Global Health Limited,stock,Health Services,Hospital/Nursing Management,31.551100000000005
 MEDIASSIST,Medi Assist Healthcare Services Limited,stock,Finance,Investment Managers,84.2734
 MEDICAMEQ,Medicamen Biotech Limited,stock,Health Technology,Pharmaceuticals: Major,59.5431
@@ -1981,7 +1984,7 @@ MEESHO,Meesho Limited,stock,Retail Trade,Apparel/Footwear Retail,31.333499999999
 MEGAFLEX,Mega Flex Plastics Limited,stock,Process Industries,Containers/Packaging,
 MEGASTAR,Megastar Foods Ltd.,stock,Process Industries,Agricultural Commodities/Milling,27.0606
 MEGATHERM,Megatherm Induction Limited,stock,Producer Manufacturing,Industrial Machinery,
-MEHTAHITEC,MEHTA HITECH INDUSTRIES L,stock,Producer Manufacturing,Industrial Machinery,
+MEHTAHITEC,Mehta Hitech Industries Limited,stock,Producer Manufacturing,Industrial Machinery,
 MEIL,Mangal Electrical Industries Limited,stock,Electronic Technology,Electronic Components,26.2538
 MELSTAR,Melstar Information Technologies Limited,stock,Technology Services,Information Technology Services,
 MENNPIS,Menon Pistons Limited,stock,Producer Manufacturing,Auto Parts: OEM,71.7615
@@ -2021,7 +2024,7 @@ MIDSMALL,Mirae Asset Nifty MidSmallcap400 Momentum Quality 100 ETF,fund,Miscella
 MIDWESTLTD,Midwest Limited,stock,Non-Energy Minerals,Construction Materials,15.209600000000002
 MIEL,Manglam Infra & Engineering Ltd.,stock,Industrial Services,Engineering & Construction,
 MIIL,Meghna Infracon Infrastructure Limited,stock,Finance,Investment Managers,36.30799999999999
-MILEGEARS,MILESTONE GEARS LTD,stock,Producer Manufacturing,Industrial Machinery,
+MILEGEARS,Milestone Gears Limited,stock,Producer Manufacturing,Industrial Machinery,
 MILKYMIST,Milky Mist Dairy Food Ltd.,stock,Consumer Non-Durables,Food: Meat/Fish/Dairy,14.9119
 MILTON,Milton Industries Ltd.,stock,Non-Energy Minerals,Forest Products,
 MINALIND,Minal Industries Limited,stock,Consumer Durables,Other Consumer Specialties,
@@ -2070,14 +2073,13 @@ MOLBIO,Molbio Diagnostics Limited,stock,Health Technology,Medical Specialties,29
 MOLDTECH,Mold-Tek Technologies Limited,stock,Industrial Services,Engineering & Construction,39.0565
 MOLDTKPAC,Mold Tek Packaging Ltd,stock,Producer Manufacturing,Miscellaneous Manufacturing,56.2921
 MOLOWVOL,Motilal Oswal S&P BSE Low Volatility ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-MOM100,Motilal Oswal Midcap 100 ETF Units Exchange Traded Fund - Growth,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOM30IETF,ICICI Prudential Nifty 200 Momentum 30 ETF Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-MOM50,Motilal Oswal M50 ETF Units Growth - Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMENTUM,Aditya Birla Sun Life Nifty 200 Momentum 30 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMENTUM30,Kotak Mahindra Asset Management Company Limited,fund,Finance,Investment Managers,
 MOMENTUM50,Motilal Oswal Nifty 500 Momentum 50 ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMETAL,Motilal Oswal Nifty Metal ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMGF,Motilal Oswal Nifty India Manufacturing ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
+MOMID100,Motilal Oswal Midcap 100 ETF Units Exchange Traded Fund - Growth,fund,,,
 MOMIDMTM,Motilal Oswal Nifty Midcap150 Momentum 50 Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMMIDCAP,Mirae Asset BSE Midcap 150 Momentum 30 ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMNC,Motilal Oswal Nifty MNC ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -2089,6 +2091,7 @@ MONARCH,Monarch Networth Capital Limited,stock,Finance,Investment Banks/Brokers,
 MONEXT50,Motilal Oswal Nifty Next 50 ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MONEYBOXX,MoneyBoxx Finance Ltd.,stock,Finance,Regional Banks,99.99660000000002
 MONEYVIEW,Moneyview Limited,stock,Finance,Finance/Rental/Leasing,69.50699999999999
+MONIFTY,Motilal Oswal M50 ETF Units Growth - Exchange Traded Fund,fund,,,
 MONIFTY100,Motilal Oswal Mutual Fund - Motilal Oswal Nifty 100 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MONIFTY500,Motilal Oswal Nifty 500 ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MONOLITH,Monolithisch India Limited,stock,Non-Energy Minerals,Construction Materials,26.3896
@@ -3246,6 +3249,7 @@ TECHNVISN,TechNVision Ventures Ltd.,stock,Technology Services,Data Processing Se
 TECILCHEM,TECIL Chemicals & Hydro Power Ltd,stock,Process Industries,Chemicals: Major Diversified,
 TEGA,Tega Industries Ltd.,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,32.793
 TEJA,Teja Engineering Industries Limited,stock,Industrial Services,Engineering & Construction,26.8502
+TEJASCARGO,Tejas Cargo India Limited,stock,Transportation,Air Freight/Couriers,
 TEJASNET,Tejas Networks Ltd.,stock,Electronic Technology,Telecommunications Equipment,45.1844
 TEMBO,Tembo Global Industries Ltd.,stock,Producer Manufacturing,Metal Fabrication,
 TEMPSENS,Tempsens Instruments (India) Limited,stock,Electronic Technology,Electronic Equipment/Instruments,28.2615
@@ -3454,6 +3458,7 @@ VENUSREM,Venus Remedies Limited,stock,Health Technology,Pharmaceuticals: Major,5
 VERA,Vera Synthetic Ltd.,stock,Process Industries,Textiles,
 VERANDA,Veranda Learning Solutions Ltd.,stock,Commercial Services,Miscellaneous Commercial Services,38.76720000000001
 VERITAAS,Veritaas Advertising Ltd.,stock,Commercial Services,Advertising/Marketing Services,27.9497
+VERITASFIN,Veritas Finance Limited,stock,,,
 VERTIS,Vertis Infrastructure Trust Units,stock,Miscellaneous,Investment Trusts/Mutual Funds,
 VERTOZ,Vertoz Ltd,stock,Commercial Services,Advertising/Marketing Services,62.39169999999999
 VESUVIUS,Vesuvius India Ltd,stock,Non-Energy Minerals,Construction Materials,43.947
