@@ -64,7 +64,7 @@ ACGL,Automobile Corporation of Goa Limited,stock,Producer Manufacturing,Auto Par
 ACI,Archean Chemical Industries Ltd.,stock,Process Industries,Chemicals: Major Diversified,45.412099999999995
 ACL,Andhra Cements Limited,stock,Non-Energy Minerals,Construction Materials,25.0
 ACMESOLAR,ACME Solar Holdings Ltd.,stock,Industrial Services,Engineering & Construction,28.5964
-ACOL,ADITYA CREATIVE ORNAMNT L,stock,,,
+ACOL,ADITYA CREATIVE ORNAMNT L,stock,Consumer Durables,Other Consumer Specialties,
 ACSTECH,ACS Technologies Ltd,stock,Process Industries,Textiles,
 ACUTAAS,Acutaas Chemicals Ltd,stock,Health Technology,Pharmaceuticals: Major,62.855700000000006
 ADANIENSOL,Adani Energy Solutions Ltd,stock,Utilities,Electric Utilities,27.2773
@@ -247,7 +247,7 @@ ARCHIES,Archies Limited,stock,Retail Trade,Specialty Stores,
 ARCIIL,ARC Insulation & Insulators Limited,stock,Non-Energy Minerals,Steel,35.8858
 ARCIL,Asset Reconstruction Company (India) Limited,stock,Commercial Services,Miscellaneous Commercial Services,16.8662
 ARCL,ARCL Organics Ltd.,stock,Process Industries,Chemicals: Specialty,
-ARCOTECH,Arcotech Limited,stock,,,34.9308
+ARCOTECH,Arcotech Limited,stock,Producer Manufacturing,Metal Fabrication,34.9308
 ARDEE,Ardee Industries Limited,stock,Non-Energy Minerals,Other Metals/Minerals,32.637699999999995
 ARE&M,Amara Raja Energy & Mobility Ltd,stock,Producer Manufacturing,Electrical Products,57.9433
 ARENTERP,Rajdarshan Industries Limited,stock,Non-Energy Minerals,Construction Materials,
@@ -1434,7 +1434,7 @@ IMFA,Indian Metals & Ferro Alloys Ltd.,stock,Non-Energy Minerals,Other Metals/Mi
 IMPAL,India Motor Parts & Accessories Limited,stock,Distribution Services,Wholesale Distributors,42.782999999999994
 IMPEXFERRO,Impex Ferro Tech Ltd,stock,Non-Energy Minerals,Other Metals/Minerals,
 INA,Insolation Energy Ltd.,stock,Electronic Technology,Semiconductors,29.9502
-INCRDFIN,INCRED HOLDINGS LTD,stock,,,
+INCRDFIN,INCRED HOLDINGS LTD,stock,Finance,Investment Managers,
 INCREDIBLE,Incredible Industries Limited,stock,Non-Energy Minerals,Steel,6.8199
 INDBANK,Indbank Merchant Banking Services Limited,stock,Finance,Investment Banks/Brokers,32.7613
 INDGN,Indegene Limited,stock,Health Technology,Pharmaceuticals: Major,38.2146
@@ -2079,7 +2079,7 @@ MOMENTUM30,Kotak Mahindra Asset Management Company Limited,fund,Finance,Investme
 MOMENTUM50,Motilal Oswal Nifty 500 Momentum 50 ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMETAL,Motilal Oswal Nifty Metal ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMGF,Motilal Oswal Nifty India Manufacturing ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-MOMID100,Motilal Oswal Midcap 100 ETF Units Exchange Traded Fund - Growth,fund,,,
+MOMID100,Motilal Oswal Midcap 100 ETF Units Exchange Traded Fund - Growth,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMIDMTM,Motilal Oswal Nifty Midcap150 Momentum 50 Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMMIDCAP,Mirae Asset BSE Midcap 150 Momentum 30 ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MOMNC,Motilal Oswal Nifty MNC ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -2091,7 +2091,7 @@ MONARCH,Monarch Networth Capital Limited,stock,Finance,Investment Banks/Brokers,
 MONEXT50,Motilal Oswal Nifty Next 50 ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MONEYBOXX,MoneyBoxx Finance Ltd.,stock,Finance,Regional Banks,99.99660000000002
 MONEYVIEW,Moneyview Limited,stock,Finance,Finance/Rental/Leasing,69.50699999999999
-MONIFTY,Motilal Oswal M50 ETF Units Growth - Exchange Traded Fund,fund,,,
+MONIFTY,Motilal Oswal M50 ETF Units Growth - Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MONIFTY100,Motilal Oswal Mutual Fund - Motilal Oswal Nifty 100 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MONIFTY500,Motilal Oswal Nifty 500 ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 MONOLITH,Monolithisch India Limited,stock,Non-Energy Minerals,Construction Materials,26.3896
@@ -3458,7 +3458,7 @@ VENUSREM,Venus Remedies Limited,stock,Health Technology,Pharmaceuticals: Major,5
 VERA,Vera Synthetic Ltd.,stock,Process Industries,Textiles,
 VERANDA,Veranda Learning Solutions Ltd.,stock,Commercial Services,Miscellaneous Commercial Services,38.76720000000001
 VERITAAS,Veritaas Advertising Ltd.,stock,Commercial Services,Advertising/Marketing Services,27.9497
-VERITASFIN,Veritas Finance Limited,stock,,,
+VERITASFIN,Veritas Finance Limited,stock,Finance,Finance/Rental/Leasing,
 VERTIS,Vertis Infrastructure Trust Units,stock,Miscellaneous,Investment Trusts/Mutual Funds,
 VERTOZ,Vertoz Ltd,stock,Commercial Services,Advertising/Marketing Services,62.39169999999999
 VESUVIUS,Vesuvius India Ltd,stock,Non-Energy Minerals,Construction Materials,43.947
