@@ -292,7 +292,7 @@ ASHUTOSH,Ashutosh Fibre Limited,stock,Process Industries,Textiles,
 ASHWINI,Ashwini Container Movers Limited,stock,Transportation,Trucking,
 ASIANENE,Asian Energy Services Limited,stock,Energy Minerals,Oil & Gas Production,36.9202
 ASIANHOTNR,Asian Hotels (North) Limited,stock,Consumer Services,Hotels/Resorts/Cruise lines,15.128900000000002
-ASIANPAINT,Asian Paints Ltd.,stock,Process Industries,Industrial Specialties,45.6951
+ASIANPAINT,Asian Paints Ltd.,stock,Process Industries,Industrial Specialties,45.438199999999995
 ASIANTILES,Asian Granito India Limited,stock,Producer Manufacturing,Building Products,47.8497
 ASIANTNE,Asian Tea & Exports Ltd.,stock,Non-Energy Minerals,Forest Products,
 ASKAUTOLTD,ASK Automotive Limited,stock,Producer Manufacturing,Auto Parts: OEM,25.05
@@ -381,7 +381,7 @@ BAJAJNIV,Bajaj Nivesh Limited,stock,Finance,Financial Conglomerates,37.820500000
 BAJAJST,Bajaj Steel Industries Limited,stock,Process Industries,Agricultural Commodities/Milling,36.176100000000005
 BAJAJ_AUTO,Bajaj Auto Limited,stock,Consumer Durables,Motor Vehicles,39.1175
 BAJEL,Bajel Projects Limited,stock,Industrial Services,Engineering & Construction,40.4856
-BAJFINANCE,Bajaj Finance Limited,stock,Finance,Finance/Rental/Leasing,43.735
+BAJFINANCE,Bajaj Finance Limited,stock,Finance,Finance/Rental/Leasing,44.748
 BALAJEE,Shree Tirupati Balajee Agro Trading Company Limited,stock,Process Industries,Containers/Packaging,
 BALAJIPHOS,Balaji Phosphates Ltd.,stock,Process Industries,Chemicals: Agricultural,27.589600000000004
 BALAJITELE,Balaji Telefilms Limited,stock,Consumer Services,Movies/Entertainment,30.5753
@@ -397,7 +397,7 @@ BALUFORGE,Balu Forge Industries Ltd,stock,Producer Manufacturing,Trucks/Construc
 BANARBEADS,Banaras Beads Limited,stock,Consumer Durables,Other Consumer Specialties,
 BANARISUG,Bannari Amman Sugars Limited,stock,Process Industries,Agricultural Commodities/Milling,17.6759
 BANCOINDIA,Banco Products (India) Limited,stock,Producer Manufacturing,Industrial Machinery,30.0355
-BANDHANBNK,Bandhan Bank Ltd.,stock,Finance,Major Banks,60.4028
+BANDHANBNK,Bandhan Bank Ltd.,stock,Finance,Major Banks,61.7432
 BANG,Bang Overseas Limited,stock,Consumer Non-Durables,Apparel/Footwear,21.9798
 BANK10ADD,DSP BSE Top 10 Banks ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 BANK10BETF,Bajaj Finserv BSE Top 10 Banks ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -532,7 +532,7 @@ BOROSCI,Borosil Scientific Limited,stock,Process Industries,Containers/Packaging
 BOSCHLTD,Bosch Limited,stock,Producer Manufacturing,Auto Parts: OEM,29.464499999999994
 BOSCH_HCIL,Bosch Home Comfort India Ltd,stock,Consumer Durables,Electronics/Appliances,17.327599999999997
 BOSS,Boss Packaging Solutions Limited,stock,Producer Manufacturing,Industrial Machinery,28.659999999999997
-BPCL,Bharat Petroleum Corporation Limited,stock,Energy Minerals,Oil Refining/Marketing,45.5012
+BPCL,Bharat Petroleum Corporation Limited,stock,Energy Minerals,Oil Refining/Marketing,45.5009
 BPL,BPL Limited,stock,Electronic Technology,Telecommunications Equipment,81.49879999999999
 BPLPHARMA,Bharat Parenterals Ltd.,stock,Health Technology,Pharmaceuticals: Major,20.3188
 BRACEPORT,Brace Port Logistics Limited,stock,Transportation,Air Freight/Couriers,
@@ -569,7 +569,7 @@ CAMLINFINE,Camlin Fine Sciences Limited,stock,Process Industries,Chemicals: Spec
 CAMPUS,Campus Activewear Ltd.,stock,Consumer Non-Durables,Apparel/Footwear,27.921399999999995
 CAMS,Computer Age Management Services Ltd,stock,Technology Services,Information Technology Services,96.86930000000001
 CANARYS,Canarys Automations Ltd.,stock,Technology Services,Information Technology Services,
-CANBK,Canara Bank,stock,Finance,Major Banks,35.5212
+CANBK,Canara Bank,stock,Finance,Major Banks,35.5655
 CANFINHOME,Can Fin Homes Ltd.,stock,Finance,Finance/Rental/Leasing,56.51199999999999
 CANHLIFE,Canara HSBC Life Insurance Company Limited,stock,Finance,Life/Health Insurance,49.5
 CANTABIL,Cantabil Retail India Limited,stock,Consumer Non-Durables,Apparel/Footwear,23.8634
@@ -608,7 +608,7 @@ CENTEXTPP.E1,Century Extrusions Ltd TEMP,stock,Producer Manufacturing,Metal Fabr
 CENTRALBK,Central Bank of India,stock,Finance,Major Banks,18.8106
 CENTRUM,Centrum Capital Limited,stock,Finance,Investment Managers,30.9889
 CENTUM,Centum Electronics Limited,stock,Electronic Technology,Electronic Components,37.9712
-CENTURYPLY,Century Plyboards (India) Ltd.,stock,Producer Manufacturing,Building Products,27.397899999999996
+CENTURYPLY,Century Plyboards (India) Ltd.,stock,Producer Manufacturing,Building Products,26.235599999999998
 CERA,Cera Sanitaryware Limited,stock,Consumer Durables,Home Furnishings,31.984599999999997
 CEREBRAINT,Cerebra Integrated Technologies Limited,stock,Electronic Technology,Computer Peripherals,74.5322
 CESC,CESC Ltd,stock,Utilities,Electric Utilities,49.60849999999999
@@ -659,7 +659,7 @@ CMRGREEN,CMR Green Technologies Limited,stock,Producer Manufacturing,Metal Fabri
 CMRSL,Cyber Media Research & Services Ltd.,stock,Technology Services,Data Processing Services,27.390700000000002
 CMSINFO,CMS Info Systems Ltd.,stock,Finance,Investment Managers,93.3909
 CNL,Creative Newtech Limited,stock,Distribution Services,Electronics Distributors,27.107999999999997
-COALINDIA,Coal India Ltd.,stock,Energy Minerals,Coal,36.8605
+COALINDIA,Coal India Ltd.,stock,Energy Minerals,Coal,36.8604
 COASTCORP,Coastal Corporation Limited,stock,Transportation,Marine Shipping,65.2886
 COCHINSHIP,Cochin Shipyard Limited,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,36.6651
 COCKERILL,John Cockerill India Limited,stock,Non-Energy Minerals,Steel,26.1581
@@ -821,7 +821,7 @@ DISHTV,Dish TV India Limited,stock,Communications,Specialty Telecommunications,6
 DIVGIITTS,Divgi TorqTransfer Systems Ltd.,stock,Producer Manufacturing,Auto Parts: OEM,24.5586
 DIVIDEND,Mirae Asset BSE 500 Dividend Leaders 50 ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 DIVINEHIRA,Divine Hira Jewellers Limited,stock,Consumer Durables,Other Consumer Specialties,56.079100000000004
-DIVISLAB,Divi's Laboratories Limited,stock,Health Technology,Pharmaceuticals: Major,47.979699999999994
+DIVISLAB,Divi's Laboratories Limited,stock,Health Technology,Pharmaceuticals: Major,48.0728
 DIVOPPBEES,Nippon India ETF Nifty Dividend Opportunities 50,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 DIVYADHAN,Divyadhan Recycling Industries Ltd.,stock,Process Industries,Textiles,30.7625
 DIXON,Dixon Technologies (India) Ltd.,stock,Electronic Technology,Electronic Production Equipment,62.1345
@@ -1399,8 +1399,8 @@ ICEMAKE,Ice Make Refrigeration Ltd.,stock,Producer Manufacturing,Industrial Mach
 ICICIAMC,ICICI Prudential Asset Management Company Ltd.,stock,Finance,Investment Managers,11.29610000000002
 ICICIB22,BHARAT 22 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 ICICIBANK,ICICI Bank Limited,stock,Finance,Regional Banks,97.1736
-ICICIGI,ICICI Lombard General Insurance Co. Ltd.,stock,Finance,Specialty Insurance,48.84460000000001
-ICICILIFE,ICICI Life Insurance Ltd,stock,Finance,Life/Health Insurance,20.3322
+ICICIGI,ICICI Lombard General Insurance Co. Ltd.,stock,Finance,Specialty Insurance,48.8446
+ICICILIFE,ICICI Life Insurance Ltd,stock,Finance,Life/Health Insurance,20.332200000000004
 ICIL,Indo Count Industries Limited,stock,Process Industries,Textiles,33.2335
 ICRA,ICRA Limited,stock,Commercial Services,Financial Publishing/Services,46.2093
 IDBI,IDBI Bank Limited,stock,Finance,Major Banks,54.522999999999996
@@ -1481,7 +1481,7 @@ INFOMEDIA,Infomedia Press Ltd.,stock,Consumer Services,Publishing: Books/Magazin
 INFRA,Mirae Asset Nifty India Infrastructure & Logistics ETF Units Exchange Traded Fund,fund,,,
 INFRABEES,Nippon India ETF Nifty Infrastructure BeES,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 INFRAIETF,ICICI Prudential Nifty Infrastructure ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-INFY,Infosys Limited,stock,Technology Services,Information Technology Services,89.07310000000001
+INFY,Infosys Limited,stock,Technology Services,Information Technology Services,86.5362
 INGERRAND,Ingersoll-Rand (India) Limited,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,23.691000000000003
 INM,Interiors & More Ltd.,stock,Producer Manufacturing,Industrial Conglomerates,
 INNOMET,Innomet Advanced Materials Limited,stock,Non-Energy Minerals,Steel,22.605299999999996
@@ -1807,7 +1807,7 @@ LEXUS,Lexus Granito (India) Ltd.,stock,Producer Manufacturing,Building Products,
 LFIC,Lakshmi Finance & Industrial Corp. Ltd.,stock,Finance,Financial Conglomerates,
 LGBBROSLTD,L.G. Balakrishnan & Bros Ltd.,stock,Producer Manufacturing,Electrical Products,61.02369999999999
 LGEINDIA,LG Electronics India Limited,stock,Consumer Durables,Electronics/Appliances,15.0
-LGHL,Laxmi Goldorna House Ltd.,stock,Consumer Durables,Other Consumer Specialties,4.836599999999979
+LGHL,Laxmi Goldorna House Ltd.,stock,Consumer Durables,Other Consumer Specialties,18.328500000000002
 LIBAS,Libas Consumer Products Ltd.,stock,Consumer Non-Durables,Apparel/Footwear,26.667999999999996
 LIBERTSHOE,Liberty Shoes Limited,stock,Consumer Non-Durables,Apparel/Footwear,87.61949999999999
 LICHSGFIN,LIC Housing Finance Ltd,stock,Finance,Finance/Rental/Leasing,99.7444
@@ -1855,7 +1855,7 @@ LOWVOLIETF,ICICI Prudential Nifty 100 Low Volatility 30 ETF,fund,Miscellaneous,I
 LOYALTEX,Loyal Textile Mills Limited,stock,Process Industries,Textiles,19.6044
 LPDC,Landmark Property Development Co. Ltd.,stock,Finance,Real Estate Development,94.3414
 LRRPL,Lead Reclaim & Rubber Products Ltd.,stock,Process Industries,Chemicals: Specialty,
-LT,Larsen & Toubro Limited,stock,Industrial Services,Engineering & Construction,84.8473
+LT,Larsen & Toubro Limited,stock,Industrial Services,Engineering & Construction,84.84779999999999
 LTF,L&T Finance Ltd,stock,Finance,Finance/Rental/Leasing,34.069
 LTFOODS,LT Foods Limited,stock,Process Industries,Agricultural Commodities/Milling,38.5064
 LTGILTBEES,Nippon India ETF Nifty 8-13 Yr G-Sec Long Term Gilt,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -2172,7 +2172,7 @@ NAHARPOLY,Nahar Poly Films Limited,stock,Process Industries,Textiles,21.00590000
 NAHARSPING,Nahar Spinning Mills Ltd,stock,Process Industries,Textiles,23.4545
 NAMAN,Naman Industries Proxima Limited,stock,Producer Manufacturing,Office Equipment/Supplies,
 NAMOEWASTE,Namo eWaste Management Ltd.,stock,Industrial Services,Environmental Services,
-NAM_INDIA,Nippon Life India Asset Management Ltd.,stock,Finance,Investment Managers,27.943800000000003
+NAM_INDIA,Nippon Life India Asset Management Ltd.,stock,Finance,Investment Managers,28.077999999999996
 NARMADA,Narmada Agrobase Limited,stock,Process Industries,Agricultural Commodities/Milling,
 NATCAPSUQ,Natural Capsules Limited,stock,Health Technology,Pharmaceuticals: Other,43.2961
 NATCOPHARM,NATCO Pharma Limited,stock,Health Technology,Pharmaceuticals: Major,49.2203
@@ -2185,7 +2185,7 @@ NAVINFLUOR,Navin Fluorine International Limited,stock,Process Industries,Chemica
 NAVKARCORP,Navkar Corporation Ltd,stock,Transportation,Other Transportation,28.3082
 NAVKARURB,Navkar Urbanstructure Limited,stock,Non-Energy Minerals,Construction Materials,
 NAVNETEDUL,Navneet Education Limited,stock,Producer Manufacturing,Office Equipment/Supplies,40.6279
-NAZARA,Nazara Technologies Ltd.,stock,Technology Services,Packaged Software,65.4326
+NAZARA,Nazara Technologies Ltd.,stock,Technology Services,Packaged Software,65.43260000000001
 NBCC,NBCC (INDIA) LIMITED,stock,Industrial Services,Engineering & Construction,38.242399999999996
 NBIFIN,N.B.I. Industrial Finance Company Ltd,stock,Finance,Financial Conglomerates,100.0
 NCC,NCC Limited,stock,Consumer Durables,Homebuilding,64.4045
@@ -2308,7 +2308,7 @@ OBSCP,OBSC Perfection Ltd.,stock,Producer Manufacturing,Metal Fabrication,
 OCCLLTD,OCCL Limited,stock,Process Industries,Chemicals: Specialty,
 ODIGMA,Odigma Consultancy Solutions Limited,stock,Technology Services,Internet Software/Services,
 ODYCORP,Odyssey Corporation Limited,stock,Consumer Services,Movies/Entertainment,40.768899999999995
-OFSS,Oracle Financial Services Software Limited,stock,Technology Services,Packaged Software,27.5723
+OFSS,Oracle Financial Services Software Limited,stock,Technology Services,Packaged Software,27.6188
 OIL,Oil India Limited,stock,Energy Minerals,Integrated Oil,33.4346
 OILCOUNTUB,Oil Country Tubular Limited,stock,Industrial Services,Oilfield Services/Equipment,98.2815
 OILIETF,ICICI Prudential Nifty Oil & Gas ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -2328,7 +2328,7 @@ ONEGLOBAL,One Global Service Provider Ltd.,stock,Commercial Services,Miscellaneo
 ONELIFECAP,Onelife Capital Advisors Limited,stock,Finance,Investment Managers,21.7182
 ONEPOINT,One Point One Solutions Ltd.,stock,Commercial Services,Miscellaneous Commercial Services,64.1792
 ONESOURCE,OneSource Specialty Pharma Limited,stock,Health Technology,Pharmaceuticals: Major,63.15590000000001
-ONGC,Oil & Natural Gas Corp. Ltd.,stock,Energy Minerals,Integrated Oil,30.789200000000005
+ONGC,Oil & Natural Gas Corp. Ltd.,stock,Energy Minerals,Integrated Oil,30.788700000000002
 ONIDA,Onida Electronics Ltd,stock,Electronic Technology,Telecommunications Equipment,49.401
 ONIXSOLAR,Onix Solar Energy Ltd.,stock,Producer Manufacturing,Industrial Machinery,29.513300000000005
 ONMOBILE,OnMobile Global Limited,stock,Communications,Specialty Telecommunications,50.18939999999999
@@ -2368,7 +2368,7 @@ OWAIS,Owais Metal & Mineral Processing Ltd.,stock,Process Industries,Chemicals: 
 PACEDIGITK,Pace Digitek Limited,stock,Utilities,Electric Utilities,28.886200000000002
 PACIFICI,Pacific Industries Ltd.,stock,Non-Energy Minerals,Construction Materials,
 PAGEIND,Page Industries Limited,stock,Consumer Non-Durables,Apparel/Footwear,51.757299999999994
-PAISALO,Paisalo Digital Ltd.,stock,Finance,Finance/Rental/Leasing,45.6329
+PAISALO,Paisalo Digital Ltd.,stock,Finance,Finance/Rental/Leasing,45.63290000000001
 PAKKA,Pakka Ltd,stock,Process Industries,Pulp & Paper,57.6981
 PALASHSECU,Palash Securities Ltd.,stock,Consumer Non-Durables,Food: Specialty/Candy,
 PALREDTEC,Palred Technologies Limited,stock,Distribution Services,Electronics Distributors,57.7071
@@ -2752,7 +2752,7 @@ SAHLIBHFI,Shalibhadra Finance Limited,stock,Finance,Finance/Rental/Leasing,96.61
 SAHYADRI,Sahyadri Industries Limited.,stock,Non-Energy Minerals,Construction Materials,24.4785
 SAICAPI,Sai Capital Ltd.,stock,Finance,Investment Banks/Brokers,
 SAIFL,Sameera Agro and Infra Limited,stock,Finance,Financial Conglomerates,
-SAIL,Steel Authority of India Limited,stock,Non-Energy Minerals,Steel,34.897800000000004
+SAIL,Steel Authority of India Limited,stock,Non-Energy Minerals,Steel,40.944100000000006
 SAILIFE,SAI Life Sciences Ltd.,stock,Commercial Services,Miscellaneous Commercial Services,59.6406
 SAIPARENT,Sai Parenterals Limited,stock,Health Technology,Pharmaceuticals: Major,18.5527
 SAJHOTELS,Saj Hotels Limited,stock,Consumer Services,Hotels/Resorts/Cruise lines,
@@ -2831,7 +2831,7 @@ SBISMLETF,SBI Nifty Smallcap 250 ETF Exchange Traded Fund Units,fund,,,
 SBIVALETF,SBI Nifty200 Value 30 ETF Exchange Traded Fund Units,fund,,,
 SBTAPES,Shree Balajee Tapes and Packaging Limited,stock,Process Industries,Containers/Packaging,
 SCANSTL,Scan Steels Ltd,stock,Non-Energy Minerals,Steel,47.520599999999995
-SCHAEFFLER,Schaeffler India Ltd,stock,Producer Manufacturing,Metal Fabrication,25.705900000000003
+SCHAEFFLER,Schaeffler India Ltd,stock,Producer Manufacturing,Metal Fabrication,32.2059
 SCHAND,S Chand And Company Limited,stock,Consumer Services,Publishing: Books/Magazines,34.1704
 SCHNEIDER,Schneider Electric Infrastructure Limited,stock,Producer Manufacturing,Electrical Products,23.0568
 SCI,Shipping Corporation of India Limited,stock,Transportation,Air Freight/Couriers,36.2049
@@ -3216,12 +3216,12 @@ TASTYBITE,Tasty Bite Eatables Ltd,stock,Consumer Non-Durables,Food: Specialty/Ca
 TATACAP,Tata Capital Ltd.,stock,Finance,Finance/Rental/Leasing,11.420499999999977
 TATACHEM,Tata Chemicals Limited,stock,Process Industries,Chemicals: Agricultural,61.254999999999995
 TATACOMM,Tata Communications Limited,stock,Communications,Major Telecommunications,39.5182
-TATACONSUM,Tata Consumer Products Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,65.6323
+TATACONSUM,Tata Consumer Products Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,65.63319999999999
 TATAELXSI,Tata Elxsi Limited,stock,Technology Services,Information Technology Services,54.3524
 TATAGOLD,Tata Gold Exchange Traded Fund Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 TATAINVEST,Tata Investment Corporation Limited,stock,Finance,Investment Banks/Brokers,26.1922
-TATAPOWER,Tata Power Company Limited,stock,Utilities,Electric Utilities,52.7335
-TATASTEEL,Tata Steel Limited,stock,Non-Energy Minerals,Steel,66.2301
+TATAPOWER,Tata Power Company Limited,stock,Utilities,Electric Utilities,52.727000000000004
+TATASTEEL,Tata Steel Limited,stock,Non-Energy Minerals,Steel,66.49000000000001
 TATATECH,Tata Technologies Limited,stock,Technology Services,Information Technology Services,39.7555
 TATSILV,Tata Silver Exchange Traded Fund Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 TATVA,Tatva Chintan Pharma Chem Limited,stock,Process Industries,Chemicals: Specialty,25.8425
@@ -3618,7 +3618,7 @@ ZENTEC,Zen Technologies Limited,stock,Technology Services,Information Technology
 ZETWERK,Zetwerk Manufacturing Businesses Limited,stock,Producer Manufacturing,Metal Fabrication,
 ZFCVINDIA,ZF Commercial Vehicle Control Systems India Limited,stock,Producer Manufacturing,Auto Parts: OEM,39.7325
 ZFSTEERING,Z F Steering Gear (India) Limited,stock,Producer Manufacturing,Auto Parts: OEM,25.2613
-ZIMLAB,Zim Laboratories Ltd.,stock,Health Technology,Pharmaceuticals: Generic,33.497499999999995
+ZIMLAB,Zim Laboratories Ltd.,stock,Health Technology,Pharmaceuticals: Generic,28.2007
 ZODIAC,Zodiac Energy Ltd.,stock,Producer Manufacturing,Building Products,28.486099999999997
 ZODIACLOTH,Zodiac Clothing Company Limited,stock,Consumer Non-Durables,Apparel/Footwear,27.4611
 ZOTA,Zota Health Care Ltd.,stock,Health Technology,Pharmaceuticals: Major,38.0909
