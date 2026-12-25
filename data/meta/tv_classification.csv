@@ -323,7 +323,7 @@ ATMASTCO,Atmastco Limited,stock,Producer Manufacturing,Metal Fabrication,
 ATOMBERG,Atomberg Technologies Limited,stock,Consumer Durables,Electronics/Appliances,
 ATUL,Atul Limited,stock,Process Industries,Chemicals: Agricultural,47.823499999999996
 ATULAUTO,Atul Auto Ltd,stock,Consumer Durables,Motor Vehicles,37.8816
-AUBANK,AU Small Finance Bank Limited,stock,Finance,Regional Banks,64.4647
+AUBANK,AU Small Finance Bank Limited,stock,Finance,Regional Banks,64.46470000000001
 AUGMONT,Augmont Enterprises Limited,stock,Retail Trade,Specialty Stores,11.728499999999999
 AURIONPRO,Aurionpro Solutions Limited,stock,Technology Services,Information Technology Services,49.063300000000005
 AUROIMPEX,Auro Impex and Power Ltd,stock,Producer Manufacturing,Industrial Machinery,
@@ -1403,7 +1403,7 @@ ICELCO,IC Electricals Company Limited,stock,Electronic Technology,Semiconductors
 ICEMAKE,Ice Make Refrigeration Ltd.,stock,Producer Manufacturing,Industrial Machinery,22.0119
 ICICIAMC,ICICI Prudential Asset Management Company Ltd.,stock,Finance,Investment Managers,11.29610000000002
 ICICIB22,BHARAT 22 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-ICICIBANK,ICICI Bank Limited,stock,Finance,Regional Banks,99.7954
+ICICIBANK,ICICI Bank Limited,stock,Finance,Regional Banks,99.79539999999999
 ICICIGI,ICICI Lombard General Insurance Co. Ltd.,stock,Finance,Specialty Insurance,48.8615
 ICICILIFE,ICICI Life Insurance Ltd,stock,Finance,Life/Health Insurance,20.334899999999998
 ICIL,Indo Count Industries Limited,stock,Process Industries,Textiles,33.2335
@@ -1443,7 +1443,7 @@ INA,Insolation Energy Ltd.,stock,Electronic Technology,Semiconductors,32.4771
 INCRDFIN,InCred Holdings Limited,stock,Finance,Investment Managers,56.129200000000004
 INCREDIBLE,Incredible Industries Limited,stock,Non-Energy Minerals,Steel,6.8199
 INDBANK,Indbank Merchant Banking Services Limited,stock,Finance,Investment Banks/Brokers,32.7613
-INDGN,Indegene Limited,stock,Commercial Services,Miscellaneous Commercial Services,38.2187
+INDGN,Indegene Limited,stock,Commercial Services,Miscellaneous Commercial Services,38.21869999999999
 INDHOTEL,Indian Hotels Co. Ltd.,stock,Consumer Services,Hotels/Resorts/Cruise lines,60.859300000000005
 INDIACEM,India Cements Ltd.,stock,Non-Energy Minerals,Construction Materials,24.7711
 INDIAGLYCO,India Glycols Limited,stock,Process Industries,Chemicals: Specialty,37.1946
@@ -1541,7 +1541,7 @@ ITALIANE,Italian Edibles Limited,stock,Consumer Non-Durables,Food: Specialty/Can
 ITAXIS,Axis NIFTY IT ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 ITBEES,Nippon India ETF Nifty IT,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 ITBETA,UTI Nifty IT ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-ITC,ITC Limited,stock,Consumer Non-Durables,Tobacco,69.0143
+ITC,ITC Limited,stock,Consumer Non-Durables,Tobacco,69.01429999999999
 ITCHOTELS,ITC Hotels Ltd,stock,Consumer Services,Hotels/Resorts/Cruise lines,52.8881
 ITDC,India Tourism Development Corp. Ltd.,stock,Consumer Services,Hotels/Resorts/Cruise lines,5.1004000000000005
 ITETF,Mirae Asset Nifty IT ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -1560,7 +1560,7 @@ IVZSENSEX,Invesco India BSE Sensex ETF Exchange Traded Fund Units,fund,Miscellan
 IVZSILVER,Invesco India Silver ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 IWARE,Iware Supplychain Services Limited,stock,Transportation,Other Transportation,
 IWP,Indian Wood Products Co. Ltd.,stock,Consumer Non-Durables,Food: Specialty/Candy,27.639100000000006
-IXIGO,Le Travenues Technology Limited,stock,Technology Services,Internet Software/Services,35.9599
+IXIGO,Le Travenues Technology Limited,stock,Technology Services,Internet Software/Services,35.959900000000005
 IZMO,IZMO Limited,stock,Technology Services,Packaged Software,50.2926
 J&KBANK,Jammu & Kashmir Bank Ltd.,stock,Finance,Regional Banks,35.6816
 JAGRAN,Jagran Prakashan Limited,stock,Consumer Services,Publishing: Newspapers,31.200599999999994
@@ -1921,7 +1921,7 @@ MANAKSTEEL,Manaksia Steels Ltd,stock,Non-Energy Minerals,Steel,30.53839999999999
 MANALIPETC,Manali Petrochemicals Limited,stock,Process Industries,Chemicals: Specialty,47.6591
 MANAPPURAM,Manappuram Finance Limited,stock,Finance,Finance/Rental/Leasing,68.1582
 MANAV,Manav Infra Projects Ltd.,stock,Industrial Services,Engineering & Construction,
-MANBA,Manba Finance Limited,stock,Finance,Finance/Rental/Leasing,23.3488
+MANBA,Manba Finance Limited,stock,Finance,Finance/Rental/Leasing,23.348799999999997
 MANCREDIT,Mangal Credit & Fincorp Ltd.,stock,Finance,Finance/Rental/Leasing,
 MANDEEP,Mandeep Auto Industries Limited,stock,Producer Manufacturing,Building Products,
 MANGALAM,Mangalam Drugs & Organics Ltd.,stock,Health Technology,Pharmaceuticals: Major,93.7923
@@ -2004,7 +2004,7 @@ MERCURYEV,Mercury Ev-Tech Limited,stock,Distribution Services,Wholesale Distribu
 METAL,Mirae Asset Nifty Metal ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 METALIC,Metalic TechnoForge Limited,stock,Producer Manufacturing,Metal Fabrication,30.3964
 METALIETF,ICICI Prudential Nifty Metal ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
-METROBRAND,Metro Brands Ltd.,stock,Retail Trade,Apparel/Footwear Retail,13.962900000000001
+METROBRAND,Metro Brands Ltd.,stock,Retail Trade,Apparel/Footwear Retail,13.962899999999998
 METROGLOBL,Metroglobal Ltd.,stock,Distribution Services,Wholesale Distributors,
 METROPOLIS,Metropolis Healthcare Ltd.,stock,Health Services,Medical/Nursing Services,52.1937
 MFML,Mahalaxmi Fabric Mills Limited,stock,Process Industries,Textiles,
@@ -2299,7 +2299,7 @@ NTPC,NTPC Limited,stock,Utilities,Electric Utilities,48.8755
 NTPCGREEN,NTPC Green Energy Limited,stock,Utilities,Alternative Power Generation,10.9933
 NUCLEUS,Nucleus Software Exports Limited,stock,Technology Services,Information Technology Services,26.298
 NURECA,Nureca Ltd.,stock,Health Technology,Medical Specialties,29.8446
-NUVAMA,Nuvama Wealth Management Limited,stock,Finance,Investment Managers,42.888200000000005
+NUVAMA,Nuvama Wealth Management Limited,stock,Finance,Investment Managers,42.88819999999999
 NUVOCO,Nuvoco Vistas Corporation Limited,stock,Non-Energy Minerals,Construction Materials,28.1529
 NV20,Kotak Nifty 50 value 20 ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 NV20BEES,Nippon India ETF Nifty 50 Value 20,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -2584,7 +2584,7 @@ QUESS,Quess Corp. Ltd.,stock,Commercial Services,Personnel Services,34.1944
 QUESTLAB,Quest Laboratories Ltd.,stock,Health Technology,Pharmaceuticals: Major,30.777899999999995
 QUICKHEAL,Quick Heal Technologies Ltd.,stock,Technology Services,Packaged Software,28.540300000000002
 QUICKTOUCH,Quicktouch Technologies Limited,stock,Technology Services,Information Technology Services,34.256099999999996
-QUINT,Quint Digital Ltd,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,92.56060000000001
+QUINT,Quint Digital Ltd,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,92.5606
 QUINTEGRA,Quintegra Solutions Limited,stock,Technology Services,Information Technology Services,50.9081
 QVCEL,QVC Exports Limited,stock,Distribution Services,Wholesale Distributors,
 RACE,Race Eco Chain Ltd.,stock,Process Industries,Textiles,41.296800000000005
