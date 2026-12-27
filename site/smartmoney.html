@@ -66,8 +66,10 @@ main{padding:14px 18px 40px;max-width:1760px;margin:0 auto}
 .cb{padding:12px 16px}
 .controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;box-shadow:var(--shadow)}
 .controls label.f{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
-select,input[type=text],input[type=number],input[type=search],textarea{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel);min-width:0}
+select,input[type=text],input[type=number],input[type=search],input[type=date],textarea{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel);min-width:0}
 input[type=number]{width:74px}
+input[type=date]{padding:5px 6px} :root[data-theme="dark"] input[type=date]{color-scheme:dark}
+select:disabled{opacity:.5}
 select:focus,input:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:var(--panel);padding:5px 10px;cursor:pointer;font-size:12.5px}
@@ -118,6 +120,7 @@ tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--accent-soft
 .bar{height:8px;border-radius:4px;background:var(--soft);position:relative;min-width:80px}
 .bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}
 /* SMF sheet */
+#shInfo:empty{display:none}
 .sheet td{padding:3px 6px;font-size:12px}
 .sheet td.v{min-width:46px;text-align:center;font-weight:500}
 .sheet td.v.b::after{content:"▲";font-size:8px;margin-left:2px;color:var(--pos)}
@@ -213,14 +216,18 @@ pre.code{background:var(--soft);padding:10px;border-radius:8px;overflow:auto;fon
 <section class="view" id="v-sheet">
   <div class="controls" id="shUni"></div>
   <div class="controls">
-    <label class="f">Sessions <select id="shN"><option>10</option><option selected>20</option><option>40</option><option>60</option></select></label>
-    <label class="f">Sort <select id="shSort"><option value="d0">Latest SMF</option><option value="smf5">5-day average</option><option value="streak">Streak ≥ 3.5</option><option value="n35">Days ≥ 3.5 (20)</option><option value="smfmax20">Max (20)</option><option value="sym">Symbol</option><option value="mcap">Market cap</option></select></label>
-    <label class="f">Latest SMF ≥ <input type="number" id="shMin" step="0.5" placeholder="any"></label>
+    <label class="f" title="How many sessions to show, counted back from the To date (or from the latest session)">Sessions <select id="shN"><option>10</option><option selected>20</option><option>40</option><option>60</option></select></label>
+    <label class="f" title="First session to show. When set, it replaces the Sessions count.">From <input type="date" id="shFrom"></label>
+    <label class="f" title="Last session to show. Blank = the latest session.">To <input type="date" id="shTo"></label>
+    <button class="btn sm" id="shClr" style="display:none" title="Back to the latest sessions">Clear dates</button>
+    <label class="f">Sort <select id="shSort"><option value="d0">Latest SMF</option><option value="smf5">5-day average</option><option value="streak">Streak ≥ 3.5</option><option value="n35">Days ≥ 3.5 (20)</option><option value="smfmax20">Max (20)</option><option value="wn35">Days ≥ 3.5 (shown sessions)</option><option value="wavg">Average (shown sessions)</option><option value="wmax">Max (shown sessions)</option><option value="sym">Symbol</option><option value="mcap">Market cap</option></select></label>
+    <label class="f"><span id="shMinL">Latest SMF ≥</span> <input type="number" id="shMin" step="0.5" placeholder="any"></label>
     <label class="check"><input type="checkbox" id="shBias" checked> Bias arrows (▲ buy-side, ▼ sell-side)</label>
     <span class="spacer"></span>
     <div class="legend" id="shLegend"></div>
     <button class="btn sm" id="shCsv">Export CSV</button>
   </div>
+  <div class="note" id="shInfo" style="margin:-6px 2px 8px"></div>
   <div class="card"><div class="tablewrap sheet" id="shTable" style="max-height:calc(100vh - 260px)"></div><div class="more" id="shMore"></div></div>
 </section>
 
@@ -250,13 +257,18 @@ pre.code{background:var(--soft);padding:10px;border-radius:8px;overflow:auto;fon
 <section class="view" id="v-setups">
   <div class="controls">
     <label class="f">Show signals from the last <select id="stDays"><option value="0">session</option><option value="4">5 sessions</option><option value="9" selected>10 sessions</option><option value="19">20 sessions</option><option value="39">40 sessions</option></select></label>
+    <span id="stRange" style="display:none;gap:10px 14px;align-items:center;flex-wrap:wrap">
+      <label class="f" title="First signal date to show. When set, it replaces the sessions count.">From <input type="date" id="stFrom"></label>
+      <label class="f" title="Last signal date to show. Blank = the latest session.">To <input type="date" id="stTo"></label>
+      <button class="btn sm" id="stClr" style="display:none" title="Back to the latest sessions">Clear dates</button>
+    </span>
     <label class="check"><input type="checkbox" id="stLiq" checked> Liquid only (avg value ≥ ₹1 Cr)</label>
     <div class="seg" id="stSide"><button data-v="all" class="on">All</button><button data-v="bull">Bullish</button><button data-v="bear">Bearish</button></div>
     <span class="sub">Historical numbers: liquid stocks, outcome after 10 sessions vs the all-stock baseline.</span>
   </div>
   <div class="scards" id="stCards"></div>
   <div style="height:14px"></div>
-  <div class="card"><div class="ch" id="stListH">Signals</div><div class="tablewrap" id="stList" style="max-height:620px"></div></div>
+  <div class="card"><div class="ch" id="stListH">Signals</div><div class="tablewrap" id="stList" style="max-height:620px"></div><div class="more" id="stMore"></div></div>
 </section>
 
 <!-- ============ POST-MOVE ============ -->
@@ -272,7 +284,7 @@ pre.code{background:var(--soft);padding:10px;border-radius:8px;overflow:auto;fon
     <div class="card"><div class="ch">Streak length → outcome <span class="sub">consecutive sessions with SMF ≥ 3.5</span></div><div class="tablewrap free" id="pmRuns"></div>
       <div class="cb note" id="pmNote"></div></div>
   </div>
-  <div class="card"><div class="ch">Recent signals and what happened since <span class="sub">last 40 sessions; return to the latest price, best and worst move after the signal</span><span class="spacer"></span>
+  <div class="card"><div class="ch">Recent signals and what happened since <span class="sub"><span id="pmRecSpan">last 40 sessions</span>; return to the latest price, best and worst move after the signal</span><span class="spacer"></span>
     <select id="pmSetup"></select><label class="check"><input type="checkbox" id="pmLiq" checked> Liquid only</label></div>
     <div class="cb" id="pmCohort"></div><div class="tablewrap" id="pmRecent" style="max-height:560px"></div><div class="more" id="pmMore"></div></div>
 </section>
@@ -402,15 +414,43 @@ function initData() {
   D.sheetIdx = {}; D.sheet.syms.forEach((s, i) => { D.sheetIdx[s] = i; });
   LISTS = LSR.get("lists", {});
   D.live = D.meta.live;
+  IXB = {}; (D.meta.index_bits || []).forEach(([k], i) => { IXB[k] = 1 << i; });
+  if (!SIZES.some(([, o]) => o.some(([v]) => v === U.cap && sizeAvail(v)))) U.cap = "all";
 }
 const liquid = s => !s.sme && isNum(s.val20) && s.val20 >= (D.meta.liq_value_cr || 1);
 
 /* ---- universe filter shared by the Sheet, Screener and Institutional tabs */
 const U = Object.assign({ q: "", cap: "all", seg: "all", sector: "", liq: 1, sme: false, wl: "" }, LS.get("uni", {}));
+/* Size choices: NSE's broad-index lists (bit flags in the "ix" column, named in meta.index_bits) next to the cap buckets.
+   With a data file from before the flags existed, Nifty 500 / Total Market fall back to the cap buckets they are made of. */
+let IXB = {};
+const SIZES = [
+  ["", [["all", "All"]]],
+  ["Broad indices", [["N50", "Nifty 50"], ["NN50", "Nifty Next 50"], ["L", "Large (Nifty 100)"], ["N200", "Nifty 200"], ["N500", "Nifty 500"], ["NTM", "Nifty Total Market (750)"]]],
+  ["Size segments", [["LM", "LargeMidcap 250"], ["M", "Midcap 150"], ["MS", "MidSmallcap 400"], ["S", "Smallcap 250"], ["U", "Microcap 250"]]],
+  ["Outside the indices", [["X500", "Outside Nifty 500"], ["O", "Outside Nifty indices"]]],
+];
+const sizeAvail = v => !["N50", "NN50", "N200"].includes(v) || !!IXB[v];
+const inIx = (s, k) => !!(IXB[k] && (s.ix & IXB[k]));
+const inN500 = s => IXB.N500 ? inIx(s, "N500") : (s.cap === "L" || s.cap === "M" || s.cap === "S");
+function inSize(s, v) {
+  switch (v) {
+    case "all": return true;
+    case "L": case "M": case "S": case "U": return s.cap === v;
+    case "O": return s.cap === "";
+    case "LM": return s.cap === "L" || s.cap === "M";
+    case "MS": return s.cap === "M" || s.cap === "S";
+    case "N500": return inN500(s);
+    case "X500": return !inN500(s);
+    case "NTM": return IXB.NTM ? inIx(s, "NTM") : s.cap !== "";
+    default: return inIx(s, v);
+  }
+}
+const sizeOptions = (groups, cur, ok) => groups.map(([g, o]) => { const h = o.filter(([v]) => ok(v)).map(([v, l]) => `<option value="${v}"${cur === v ? " selected" : ""}>${l}</option>`).join(""); return g && h ? `<optgroup label="${g}">${h}</optgroup>` : h; }).join("");
 function inUni(s) {
   if (!U.sme && s.sme) return false;
   if (U.liq && !(isNum(s.val20) && s.val20 >= U.liq)) return false;
-  if (U.cap !== "all" && s.cap !== (U.cap === "O" ? "" : U.cap)) return false;
+  if (!inSize(s, U.cap)) return false;
   if (U.seg === "fo" && !s.fo) return false;
   if (U.seg === "eq" && s.fo) return false;
   if (U.sector && s.sector !== U.sector) return false;
@@ -424,7 +464,7 @@ function uniBar(id) {
   const wl = Object.keys(LISTS);
   el.innerHTML = `
     <input type="search" data-u="q" placeholder="Search stock" value="${esc(U.q)}" style="width:150px">
-    <label class="f">Size <select data-u="cap">${[["all", "All"], ["L", "Large (Nifty 100)"], ["M", "Midcap 150"], ["S", "Smallcap 250"], ["U", "Microcap 250"], ["O", "Outside Nifty indices"]].map(([v, l]) => `<option value="${v}"${U.cap === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+    <label class="f" title="NSE index membership (current constituents)">Size <select data-u="cap">${sizeOptions(SIZES, U.cap, sizeAvail)}</select></label>
     <label class="f">Segment <select data-u="seg"><option value="all">All</option><option value="fo"${U.seg === "fo" ? " selected" : ""}>F&amp;O</option><option value="eq"${U.seg === "eq" ? " selected" : ""}>Equity (non-F&amp;O)</option></select></label>
     <label class="f">Sector <select data-u="sector"><option value="">All sectors</option>${sectors.map(x => `<option${U.sector === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
     <label class="f" title="20-day average traded value">Avg value ≥ ₹ <input type="number" data-u="liq" value="${U.liq || ""}" step="0.5" min="0" placeholder="0" style="width:60px"> Cr</label>
@@ -640,48 +680,134 @@ function drawBreadth() {
 }
 
 /* ============================================================ SMF SHEET */
+/* The data file carries the last 60 sessions. A longer window or an older date range uses smartmoney-sheet.js (the same
+   sheet for every stored session, written by the same build), fetched the first time it is needed. */
+const SHX = { state: "none", dates: null, idx: null, smf: null, bias: null, cache: {} };
+const shHistAvail = () => { const h = D.meta.sheet_hist; return !!(h && h.sessions > D.sheet.dates.length); };
+function loadScript(src, done) { const sc = document.createElement("script"); sc.src = src; sc.onload = () => done(true); sc.onerror = () => done(false); document.body.appendChild(sc); }
+function shLoadHist() {
+  if (SHX.state !== "none") return;
+  SHX.state = "loading";
+  loadScript("smartmoney-sheet.js?v=" + encodeURIComponent(D.meta.generated), ok => {
+    const X = window.SM_SHEET, base = D.sheet.dates;
+    if (ok && X && X.meta && X.meta.nse_date === D.meta.nse_date && Array.isArray(X.dates) && X.dates.length >= base.length
+        && X.dates.slice(-base.length).join() === base.join()) {
+      SHX.dates = X.dates; SHX.idx = {}; X.syms.forEach((s, i) => { SHX.idx[s] = i; }); SHX.smf = X.smf; SHX.bias = X.bias; SHX.state = "ok";
+    } else SHX.state = "bad";
+    if (App.tab === "sheet") renderSheet();
+  });
+}
+function shVals(sym) {   // [SMF per session, bias per session] on the date list in use
+  const ix = D.sheetIdx[sym];
+  if (SHX.state !== "ok") return [D.sheet.smf[ix], D.sheet.bias[ix]];
+  let c = SHX.cache[sym];
+  if (!c) {
+    const i = SHX.idx[sym];
+    if (i == null) { const pad = new Array(SHX.dates.length - D.sheet.dates.length).fill(null); c = [pad.concat(D.sheet.smf[ix]), pad.concat(D.sheet.bias[ix])]; }
+    else c = [SHX.smf[i].split(",").map(x => x === "" ? null : +x / 100), Array.from(SHX.bias[i], ch => ch === "-" ? null : ch.charCodeAt(0) - 106)];
+    SHX.cache[sym] = c;
+  }
+  return c;
+}
+/* the sessions on screen: [a .. e] of the date list in use. "To" sets the last one, "From" the first; without "From"
+   the Sessions count is taken back from the last one. */
+function shWindow() {
+  const base = D.sheet.dates, nv = $("#shN").value, from = $("#shFrom").value, to = $("#shTo").value;
+  const n = nv === "all" ? Infinity : +nv;
+  const lastLE = (d, x) => { for (let j = d.length - 1; j >= 0; j--) if (d[j] <= x) return j; return -1; };
+  let need = false;   // does the request reach beyond the 60 sessions of the data file?
+  if (shHistAvail()) need = from ? from < base[0] : n > (to ? lastLE(base, to) : base.length - 1) + 1;
+  if (need) shLoadHist();
+  const dts = SHX.state === "ok" ? SHX.dates : base;
+  const e = to ? lastLE(dts, to) : dts.length - 1;
+  let a = Math.max(0, e - n + 1);
+  if (from) { a = dts.length; for (let j = 0; j < dts.length; j++) if (dts[j] >= from) { a = j; break; } }
+  return { dts, a, e, cols: Math.max(0, e - a + 1), latest: e === dts.length - 1, from, to,
+    plain: !from && !to && n <= base.length, pending: need && SHX.state === "loading", failed: need && SHX.state === "bad" };
+}
+function shControls() {
+  const sel = $("#shN"), h = D.meta.sheet_hist, base = D.sheet.dates, more = shHistAvail();
+  if (!sel.dataset.built) {
+    sel.dataset.built = "1";
+    if (more) {
+      [[120, "120"], [250, "250 (1 year)"]].forEach(([n, l]) => { if (h.sessions > n) sel.add(new Option(l, n)); });
+      sel.add(new Option(`All stored (${h.sessions})`, "all"));
+    }
+    ["shFrom", "shTo"].forEach(id => { $("#" + id).min = more ? h.from : base[0]; $("#" + id).max = base[base.length - 1]; });
+  }
+  const from = $("#shFrom").value, to = $("#shTo").value;
+  $("#shClr").style.display = from || to ? "" : "none";
+  sel.disabled = !!from; sel.title = from ? "The From date sets the first session. Clear it to use a session count." : "";
+}
 function renderSheet() {
-  uniBar("shUni");
-  const n = +$("#shN").value, sortK = $("#shSort").value, mn = parseFloat($("#shMin").value), showB = $("#shBias").checked;
-  const dts = D.sheet.dates, L = dts.length - 1, cols = Math.min(n, dts.length);
+  uniBar("shUni"); shControls();
+  const sortK = $("#shSort").value, mn = parseFloat($("#shMin").value), showB = $("#shBias").checked;
+  const W = shWindow(), dts = W.dts, e = W.e, cols = W.cols;
+  const V = s => shVals(s.sym)[0];
   let rows = S.filter(inUni).filter(s => D.sheetIdx[s.sym] != null);
-  if (isFinite(mn)) rows = rows.filter(s => isNum(s.smf) && s.smf >= mn);
+  if (isFinite(mn)) rows = W.latest ? rows.filter(s => isNum(s.smf) && s.smf >= mn) : rows.filter(s => { const x = V(s)[e]; return isNum(x) && x >= mn; });
   setUniCount("shUni", rows.length);
-  const sv = { d0: s => s.smf, smf5: s => s.smf5, streak: s => s.streak * 100 + (s.smf || 0), n35: s => s.n35 * 100 + (s.smf || 0), smfmax20: s => s.smfmax20, sym: s => s.sym, mcap: s => s.mcap };
+  // sort keys. Latest session on screen: the published per-stock figures (as before). An earlier "To" date: the same
+  // measures taken from the sheet as of that session. The "(shown sessions)" keys always use the sessions on screen.
+  const each = (v, i0, i1, f) => { for (let j = Math.max(0, i0); j <= i1; j++) f(v[j]); };
+  const cnt35 = (v, i0) => { let c = 0; each(v, i0, e, x => { if (isNum(x) && x >= 3.5) c++; }); return c; };
+  const avgOf = (v, i0) => { let t = 0, c = 0; each(v, i0, e, x => { if (isNum(x)) { t += x; c++; } }); return c ? t / c : null; };
+  const maxOf = (v, i0) => { let m = null; each(v, i0, e, x => { if (isNum(x) && (m == null || x > m)) m = x; }); return m; };
+  const sv = W.latest
+    ? { d0: s => s.smf, smf5: s => s.smf5, streak: s => s.streak * 100 + (s.smf || 0), n35: s => s.n35 * 100 + (s.smf || 0), smfmax20: s => s.smfmax20 }
+    : { d0: s => V(s)[e], smf5: s => avgOf(V(s), e - 4),
+        streak: s => { const v = V(s); let k = 0; while (k < 30 && e - k >= 0 && isNum(v[e - k]) && v[e - k] >= 3.5) k++; return k * 100 + (v[e] || 0); },
+        n35: s => cnt35(V(s), e - 19) * 100 + (V(s)[e] || 0), smfmax20: s => maxOf(V(s), e - 19) };
+  Object.assign(sv, { sym: s => s.sym, mcap: s => s.mcap,
+    wn35: s => cnt35(V(s), W.a) * 100 + (avgOf(V(s), W.a) || 0), wavg: s => avgOf(V(s), W.a), wmax: s => maxOf(V(s), W.a) });
   const st = TBL.sheet || (TBL.sheet = { sort: null, dir: -1, limit: 150, base: 150 });
-  const key = st.sort != null ? (s => D.sheet.smf[D.sheetIdx[s.sym]][st.sort]) : sv[sortK];
-  const dir = st.sort != null ? st.dir : (sortK === "sym" ? 1 : -1);
-  rows.sort((a, b) => { const x = key(a), y = key(b); if (x == null || y == null) return cmp(x, y); return cmp(x, y) * dir; });
-  st.data = rows;
+  const sj = st.sort != null ? dts.indexOf(st.sort) : -1;   // a clicked date column
+  const key = sj >= 0 ? (s => V(s)[sj]) : sv[sortK];
+  const dir = sj >= 0 ? st.dir : (sortK === "sym" ? 1 : -1);
+  const kv = new Map(); rows.forEach(s => kv.set(s.sym, key(s)));
+  rows.sort((a, b) => { const x = kv.get(a.sym), y = kv.get(b.sym); if (x == null || y == null) return cmp(x, y); return cmp(x, y) * dir; });
+  st.data = rows; st.win = W;
   const lab = d => { const [y, m, dd] = d.split("-"); return `${dd}-${m}<br><span class="sub">${y.slice(2)}</span>`; };
   let h = `<table><thead><tr><th class="l stick">Symbol</th><th class="l">Index</th><th class="l">Sector</th><th class="l">Industry</th><th class="l">Segment</th>`;
-  for (let k = 0; k < cols; k++) { const j = L - k; h += `<th class="d s${st.sort === j ? " sorted" : ""}" data-j="${j}">${lab(dts[j])}</th>`; }
+  for (let k = 0; k < cols; k++) { const j = e - k; h += `<th class="d s${st.sort === dts[j] ? " sorted" : ""}" data-j="${j}">${lab(dts[j])}</th>`; }
   h += "</tr></thead><tbody>";
   for (const s of rows.slice(0, st.limit)) {
-    const ix = D.sheetIdx[s.sym], v = D.sheet.smf[ix], b = D.sheet.bias[ix];
+    const [v, b] = shVals(s.sym);
     h += `<tr class="click" data-sym="${esc(s.sym)}"><td class="l stick"><span class="symb">${esc(s.sym)}</span></td><td class="l sub">${CAPX[s.cap || ""]}</td><td class="l"><span class="nm" style="max-width:130px">${esc(s.sector || "")}</span></td><td class="l"><span class="nm" style="max-width:150px">${esc(s.industry || "")}</span></td><td class="l sub">${s.fo ? "F&amp;O" : "Equity"}</td>`;
     for (let k = 0; k < cols; k++) {
-      const j = L - k, x = v[j], bb = b[j];
+      const j = e - k, x = v[j], bb = b[j];
       const cls = showB && isNum(x) && x >= 3.5 && isNum(bb) ? (bb >= 3 ? " b" : bb <= -3 ? " s" : "") : "";
       h += `<td class="v${cls}" style="background:${smfBg(x)}${x >= 8 ? ";font-weight:800" : ""}">${isNum(x) ? x.toFixed(2) : ""}</td>`;
     }
     h += "</tr>";
   }
-  $("#shTable").innerHTML = rows.length ? h + "</tbody></table>" : '<div class="empty">Nothing matches the current filters.</div>';
-  $$("#shTable th.d").forEach(th => th.onclick = () => { const j = +th.dataset.j; if (st.sort === j) st.dir = -st.dir; else { st.sort = j; st.dir = -1; } renderSheet(); });
+  $("#shTable").innerHTML = !cols ? '<div class="empty">No NSE session in this date range.</div>' : rows.length ? h + "</tbody></table>" : '<div class="empty">Nothing matches the current filters.</div>';
+  $$("#shTable th.d").forEach(th => th.onclick = () => { const d = dts[+th.dataset.j]; if (st.sort === d) st.dir = -st.dir; else { st.sort = d; st.dir = -1; } renderSheet(); });
   $$("#shTable tbody tr").forEach(tr => tr.onclick = () => openStock(tr.dataset.sym));
   const m = $("#shMore");
   m.innerHTML = rows.length > st.limit ? `<span class="sub">Showing ${st.limit} of ${rows.length.toLocaleString("en-IN")}</span> <button class="btn sm">Show 150 more</button>` : `<span class="sub">${rows.length.toLocaleString("en-IN")} stocks</span>`;
   const b = $("button", m); if (b) b.onclick = () => { st.limit += 150; renderSheet(); };
   $("#shLegend").innerHTML = [1.5, 2.5, 3, 3.5, 5, 8].map(v => `<span class="sw" style="background:${smfBg(v)}"></span>${v}`).join(" ");
+  // what is on screen, when it is not simply the latest sessions of the data file
+  $("#shMinL").textContent = W.latest || !cols ? "Latest SMF ≥" : `SMF on ${fmtDate(dts[e])} ≥`;
+  const info = [];
+  if (cols && !(W.plain && !W.pending && !W.failed)) info.push(`<b>${cols}</b> session${cols === 1 ? "" : "s"}: ${fmtDate(dts[W.a])}${cols > 1 ? " – " + fmtDate(dts[e]) : ""}`);
+  if (cols && !W.latest) info.push(`sorting, the SMF filter and the “latest” measures are as of ${fmtDate(dts[e])}`);
+  if (W.pending) info.push("loading the older sessions (one download of about 3 MB)…");
+  if (W.failed) info.push(`<span style="color:var(--warn)">the SMF history file (smartmoney-sheet.js) was not found, so only the last ${D.sheet.dates.length} sessions are available. It is published with the next data update; reload after that.</span>`);
+  $("#shInfo").innerHTML = info.join(" · ");
 }
 function sheetCsv() {
-  const dts = D.sheet.dates, rows = (TBL.sheet && TBL.sheet.data) || [];
-  const head = ["SYMBOL", "Index", "Sector", "Industry", "Segment"].concat(dts.slice().reverse().map(d => d.slice(8, 10) + d.slice(5, 7) + d.slice(2, 4)));
+  // Default view (no dates, 60 sessions or fewer): the whole 60-session sheet of the data file, as before.
+  // A longer window or a date range: exactly the sessions shown.
+  const st = TBL.sheet || {}, W = st.win, rows = st.data || [], plain = !W || W.plain;
+  const idx = []; if (!plain) for (let j = W.e; j >= W.a; j--) idx.push(j);
+  const dl = plain ? D.sheet.dates.slice().reverse() : idx.map(j => W.dts[j]);
+  const head = ["SYMBOL", "Index", "Sector", "Industry", "Segment"].concat(dl.map(d => d.slice(8, 10) + d.slice(5, 7) + d.slice(2, 4)));
   const lines = [head.join(",")];
-  rows.forEach(s => { const v = D.sheet.smf[D.sheetIdx[s.sym]].slice().reverse(); lines.push([s.sym, CAPX[s.cap || ""], `"${(s.sector || "").replace(/"/g, "")}"`, `"${(s.industry || "").replace(/"/g, "")}"`, s.fo ? "F&O" : "Equity"].concat(v.map(x => isNum(x) ? x : "")).join(",")); });
+  rows.forEach(s => { const v = plain ? D.sheet.smf[D.sheetIdx[s.sym]].slice().reverse() : (x => idx.map(j => x[j]))(shVals(s.sym)[0]); lines.push([s.sym, CAPX[s.cap || ""], `"${(s.sector || "").replace(/"/g, "")}"`, `"${(s.industry || "").replace(/"/g, "")}"`, s.fo ? "F&O" : "Equity"].concat(v.map(x => isNum(x) ? x : "")).join(",")); });
   const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `smf-sheet-${D.meta.nse_date}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = plain || !dl.length ? `smf-sheet-${D.meta.nse_date}.csv` : `smf-sheet-${dl[dl.length - 1]}_to_${dl[0]}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
 
 /* ============================================================ SCREENER */
@@ -780,9 +906,76 @@ function renderInst() {
 }
 
 /* ============================================================ SETUPS */
+/* The data file's "recent" list holds the newest 6,000 signals. A longer window or a date range uses
+   smartmoney-signals.js: every signal of the stored sessions with the same fields (written by the same build),
+   fetched the first time it is needed. */
 const ST = { sel: LS.get("stSel", null), side: "all" };
+const SGX = { state: "none", dates: null, rows: null };
+const sgAvail = () => !!(D.meta.signals_hist && D.meta.signals_hist.rows);
+function sgLoad() {
+  if (SGX.state !== "none") return;
+  SGX.state = "loading";
+  loadScript("smartmoney-signals.js?v=" + encodeURIComponent(D.meta.generated), ok => {
+    const X = window.SM_SIGNALS;
+    if (ok && X && X.meta && X.meta.nse_date === D.meta.nse_date && Array.isArray(X.d) && Array.isArray(X.dates) && X.dates[X.dates.length - 1] === D.meta.nse_date) {
+      const k = X.scale || 100, te = X.dates.length - 1, f = v => v == null ? null : v / k, n = X.d.length, rows = new Array(n);
+      for (let i = 0; i < n; i++) { const d = X.d[i]; rows[i] = { date: X.dates[d], sym: X.syms[X.s[i]], setup: X.setups[X.c[i]], px: f(X.px[i]), smf: f(X.smf[i]), bias: f(X.bias[i]),
+        ret: f(X.ret[i]), mfe: f(X.mfe[i]), mae: f(X.mae[i]), age: te - d, liq: X.liq[i], live: 0 }; }
+      SGX.dates = X.dates; SGX.rows = rows; SGX.state = "ok"; window.SM_SIGNALS = null;
+    } else SGX.state = "bad";
+    if (App.tab === "setups") renderSetups();
+  });
+}
+function recCover() {   // sessions back (age 0..n) that the recent list holds completely
+  let mx = -1; for (const r of RECENT) if (!r.live && r.age > mx) mx = r.age;
+  return RECENT.length >= 6000 ? mx - 1 : 40;
+}
+function sgLive(rows) {   // live prices: the same "since" re-pricing lvWrite gives the recent list
+  if (!LV.applied || !LV.res) return rows;
+  const R = LV.res, rc = (LV.H && LV.H.rc) || {};
+  return rows.filter(r => !R.out.has(r.sym)).map(r => { const px = R.px[r.sym], c0 = rc[r.date] && isNum(rc[r.date][r.sym]) ? rc[r.date][r.sym] : r.px;
+    return isNum(px) && isNum(c0) && c0 ? Object.assign({}, r, { ret: rr((px / c0 - 1) * 100) }) : r; });
+}
+function stControls() {
+  const sel = $("#stDays"), h = D.meta.signals_hist;
+  if (!sel.dataset.built) {
+    sel.dataset.built = "1";
+    if (sgAvail()) {
+      [[60, "60 sessions"], [120, "120 sessions"], [250, "250 sessions (1 year)"]].forEach(([n, l]) => { if (h.sessions > n) sel.add(new Option(l, n - 1)); });
+      sel.add(new Option(`all stored sessions (${h.sessions})`, "all"));
+      $("#stRange").style.display = "inline-flex";
+      ["stFrom", "stTo"].forEach(id => { $("#" + id).min = h.from; });
+    }
+  }
+  const from = $("#stFrom").value, to = $("#stTo").value;
+  $("#stClr").style.display = from || to ? "" : "none";
+  sel.disabled = !!from; sel.title = from ? "The From date sets the first session. Clear it to use a session count." : "";
+}
+/* which signals the list shows: the recent list by age (as before), or a date span of the signal history */
+function stWindow() {
+  const v = $("#stDays").value, from = $("#stFrom").value, to = $("#stTo").value;
+  const W = { days: v === "all" ? Infinity : +v, hist: false, from, to, note: "", span: "" };
+  if (!sgAvail() || (!from && !to && W.days <= recCover())) return W;
+  sgLoad();
+  if (SGX.state !== "ok") {
+    W.note = SGX.state === "bad" ? '<span style="color:var(--warn)">The signal history file (smartmoney-signals.js) was not found, so only the newest 6,000 signals are listed. It is published with the next data update; reload after that.</span>'
+      : "Loading the older signals (one download of about 2 MB)…";
+    return W;
+  }
+  const d = SGX.dates;
+  let e = d.length - 1;
+  if (to) { e = -1; for (let j = d.length - 1; j >= 0; j--) if (d[j] <= to) { e = j; break; } }
+  let a = Math.max(0, e - W.days);
+  if (from) { a = d.length; for (let j = 0; j < d.length; j++) if (d[j] >= from) { a = j; break; } }
+  W.hist = true; W.ok = e >= 0 && a <= e; W.lo = W.ok ? d[a] : null; W.hi = W.ok ? d[e] : null;
+  const ld = D.live && D.live.date;   // provisional live signals belong to the session after the last NSE date
+  W.live = !!ld && (!to || to >= ld) && (!from || from <= ld);
+  W.span = W.ok ? (a === e ? fmtDate(W.lo) : `${fmtDate(W.lo)} – ${fmtDate(W.hi)}`) + ` (${e - a + 1} session${a === e ? "" : "s"})` : "no NSE session in this date range";
+  return W;
+}
 function renderSetups() {
-  const days = +$("#stDays").value, liqOnly = $("#stLiq").checked, b = D.stats.baseline || {};
+  stControls();
+  const W = stWindow(), days = W.days, liqOnly = $("#stLiq").checked, b = D.stats.baseline || {};
   $$("#stSide button").forEach(x => { x.classList.toggle("on", x.dataset.v === ST.side); x.onclick = () => { ST.side = x.dataset.v; renderSetups(); }; });
   const list = (D.stats.setups || []).filter(u => ST.side === "all" || u.side === ST.side);
   $("#stCards").innerHTML = list.map(u => {
@@ -795,9 +988,12 @@ function renderSetups() {
       <div title="historical signals (liquid stocks)">Signals<b>${(u.n || 0).toLocaleString("en-IN")}</b></div></div></div>`;
   }).join("");
   $$("#stCards .scard").forEach(c => c.onclick = () => { ST.sel = ST.sel === c.dataset.c ? null : c.dataset.c; LS.set("stSel", ST.sel); renderSetups(); });
-  let rows = RECENT.filter(r => r.age <= days && (!liqOnly || r.liq) && (!ST.sel || r.setup === ST.sel) && (ST.side === "all" || (SET[r.setup] || {}).side === ST.side));
+  const pass = r => (!liqOnly || r.liq) && (!ST.sel || r.setup === ST.sel) && (ST.side === "all" || (SET[r.setup] || {}).side === ST.side);
+  let rows;
+  if (W.hist) rows = RECENT.filter(r => r.live && W.live && pass(r)).concat(W.ok ? sgLive(SGX.rows.filter(r => r.date >= W.lo && r.date <= W.hi && pass(r))) : []);
+  else rows = RECENT.filter(r => (W.from ? r.date >= W.from : r.age <= days) && (!W.to || r.date <= W.to) && pass(r));
   rows = rows.map(r => Object.assign({}, r, { s: BY[r.sym] || {} }));
-  $("#stListH").innerHTML = `${ST.sel ? esc(SET[ST.sel].label) : "All setups"} <span class="sub">${rows.length.toLocaleString("en-IN")} signals${ST.sel ? " · click the card again to clear" : ""}</span>`;
+  $("#stListH").innerHTML = `${ST.sel ? esc(SET[ST.sel].label) : "All setups"} <span class="sub">${rows.length.toLocaleString("en-IN")} signals${ST.sel ? " · click the card again to clear" : ""}${W.span ? " · " + W.span : ""}</span>${W.note ? ` <span class="sub">${W.note}</span>` : ""}`;
   table("stList", rows, [
     { k: "date", l: "Signal date", cls: "l", f: r => fmtDate(r.date) + (r.live ? ' <span class="flag live">live</span>' : "") },
     { k: "sym", l: "Stock", cls: "l", asc: true, f: r => `<span class="symb">${esc(r.sym)}</span><span class="nm">${esc(r.s.name || "")}</span>` },
@@ -807,7 +1003,7 @@ function renderSetups() {
     { k: "ret", l: "Since", title: "return from the signal close to the latest price", f: r => pct(r.ret) },
     { k: "mfe", l: "Best", title: "highest high after the signal", f: r => pct(r.mfe) }, { k: "mae", l: "Worst", title: "lowest low after the signal", f: r => pct(r.mae) },
     { k: "age", l: "Sessions ago", asc: true }, { k: "inst", l: "Inst now", sv: r => r.s.inst, f: r => scoreB(r.s.inst) }, { k: "phase", l: "Phase", cls: "l", sv: r => r.s.phase, f: r => phaseC(r.s.phase) },
-  ], { sort: "date", limit: 400, empty: "No signals in this window." });
+  ], { sort: "date", limit: 400, more: "stMore", empty: "No signals in this window." });
 }
 
 /* ============================================================ POST-MOVE */
@@ -818,8 +1014,20 @@ function cellRet(v, base) {
   const bg = better > 0 ? `rgba(${HM.pos},${Math.min(0.45, Math.abs(better) / 4)})` : `rgba(${HM.neg},${Math.min(0.4, Math.abs(better) / 4)})`;
   return `<span class="bdg" style="background:${bg}">${v > 0 ? "+" : ""}${v.toFixed(2)}%</span>`;
 }
+const PM_SIZES = [
+  ["", [["all", "All"]]],
+  ["Broad indices", [["N50", "Nifty 50"], ["NN50", "Nifty Next 50"], ["L", "Large (Nifty 100)"], ["N200", "Nifty 200"], ["N500", "Nifty 500"], ["NTM", "Nifty Total Market (750)"]]],
+  ["Size segments", [["LM", "LargeMidcap 250"], ["M", "Midcap 150"], ["MS", "MidSmallcap 400"], ["S", "Smallcap 250"], ["U", "Microcap 250"]]],
+  ["Outside the indices", [["X500", "Outside Nifty 500"], ["", "Outside Nifty indices"]]],
+];
 function renderPost() {
-  const cap = $("#pmCap").value, b = D.stats.baseline || {};
+  const pc = $("#pmCap");
+  if (!pc.dataset.built) {   // offer every size group the data file has statistics for
+    pc.dataset.built = "1";
+    const have = ((D.stats.setups || [])[0] || {}).by_cap || {}, cur = pc.value;
+    if (["N50", "N500", "LM", "X500"].some(k => k in have)) { pc.innerHTML = sizeOptions(PM_SIZES, cur, v => v === "all" || v in have); pc.value = cur; }
+  }
+  const cap = pc.value, b = D.stats.baseline || {};
   $("#pmSub").textContent = `History ${fmtDate(D.stats.from)} – ${fmtDate(D.stats.to)} · liquid stocks (avg value ≥ ₹${D.meta.liq_value_cr} Cr) · baseline = every liquid stock-day`;
   const rows = [Object.assign({ code: "BASE", label: "Baseline (all stock-days)", side: "" }, b)].concat((D.stats.setups || []).map(u => cap === "all" ? u : Object.assign({ code: u.code, label: u.label, side: u.side }, (u.by_cap || {})[cap] || { n: 0 })));
   const H = [1, 3, 5, 10, 20];
@@ -865,6 +1073,8 @@ function renderPost() {
   const sel = $("#pmSetup");
   if (!sel.options.length) { sel.innerHTML = `<option value="">All setups</option>` + D.setups.map(u => `<option value="${u.code}">${esc(u.label)}</option>`).join(""); sel.onchange = () => renderPost(); $("#pmLiq").onchange = () => renderPost(); }
   const code = sel.value, liq = $("#pmLiq").checked;
+  { const old = RECENT.filter(r => !r.live), last = old[old.length - 1];   // the list is the newest 6,000 signals, at most 40 sessions
+    $("#pmRecSpan").textContent = last && RECENT.length >= 6000 ? `newest 6,000 signals, since ${fmtDate(last.date)}` : "last 40 sessions"; }
   const rec = RECENT.filter(r => (!code || r.setup === code) && (!liq || r.liq) && !r.live).map(r => Object.assign({}, r, { s: BY[r.sym] || {} }));
   const done = rec.filter(r => r.age >= 1);
   const av = f => { const v = done.map(f).filter(isNum); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; };
@@ -1107,6 +1317,8 @@ function renderMethod() {
   <p><b>Bias.</b> SMF itself does not say buy or sell. Each day gets a bias from −1 to +1: 60% close location in the day's range ((C−L)−(H−C))/(H−L) and 40% close vs the day's VWAP (NSE average price),
   scaled by the stock's usual range. ≥ +0.3 = buy-side footprint (▲), ≤ −0.3 = sell-side (▼).</p>
   <p><b>SMF zones.</b> The high–low of every day with SMF ≥ 5, with its VWAP. Price above a buy-side zone = demand held; back inside after a run-up = retest; below = supply. Export them to TradingView from a stock's panel (Pine Script).</p>
+  <p><b>Looking back on the SMF Sheet.</b> The sheet can show any stored session${m.sheet_hist ? ` (${m.sheet_hist.sessions} sessions, from ${fmtDate(m.sheet_hist.from)})` : ""}: choose a Sessions count up to a year or all stored sessions, or a From / To date range (From replaces the count; To alone counts the sessions back from that date).
+  With a To date in the past, sorting, the SMF filter and the "latest" measures (5-day average, streak, days ≥ 3.5, max) are taken as of that session; the three "(shown sessions)" sorts always use the sessions on screen. The stock list is today's universe throughout. Sessions older than the last 60 are fetched once, on demand.</p>
 
   <h3>Institutional Score (0–100)</h3>
   <table><tr><th>Component</th><th>Weight</th><th>What it measures</th></tr>
@@ -1122,6 +1334,7 @@ function renderMethod() {
   <h3>Market setups</h3>
   <table><tr><th>Setup</th><th>Rule</th></tr>${D.setups.map(u => `<tr><td><b>${esc(u.label)}</b>${u.side === "bear" ? " (bearish)" : ""}</td><td>${esc(u.desc)}</td></tr>`).join("")}</table>
   <p>A setup counts once, then not again for a cool-down of 1–10 sessions. Setups needing delivery or OI run on NSE's end-of-day files; during market hours only price/volume setups are shown, as provisional "live" signals.</p>
+  <p>The signal list on the Market Setups tab covers the last sessions you choose or a From / To date range${m.signals_hist ? `, back to ${fmtDate(m.signals_hist.from)} (${m.signals_hist.rows.toLocaleString("en-IN")} signals stored)` : ""}. "Since" is the return from the signal close to the latest price, "Best" and "Worst" the highest high and lowest low from the signal to the last NSE session. Signals older than the newest 6,000 are fetched once, on demand.</p>
 
   <h3>Post-move analysis</h3>
   <p>For every historical signal on a liquid stock (20-day average traded value ≥ ₹${m.liq_value_cr} Cr, price ≥ ₹10, main board): close-to-close return after 1, 3, 5, 10 and 20 sessions, win rate,
@@ -1141,7 +1354,8 @@ function renderMethod() {
   <tr><td>Futures &amp; options OI</td><td>NSE F&amp;O UDiFF bhavcopy – ${m.fo_sessions} sessions stored</td></tr>
   <tr><td>Participant OI</td><td>NSE <code>fao_participant_oi</code></td></tr>
   <tr><td>Bulk / block deals</td><td>NSE <code>bulk.csv</code>, <code>block.csv</code> (+ report API back-fill) – ${m.deals_rows.toLocaleString("en-IN")} rows</td></tr>
-  <tr><td>Sector / industry, live prices</td><td>TradingView screener feed (~15 min delayed)</td></tr></table>
+  <tr><td>Sector / industry, live prices</td><td>TradingView screener feed (~15 min delayed)</td></tr>
+  <tr><td>Size filter</td><td>NSE's current index constituent lists: Nifty 50, Next 50, 100, 200, 500, Total Market, Midcap 150, Smallcap 250, Microcap 250. LargeMidcap 250 = Nifty 100 + Midcap 150; MidSmallcap 400 = Midcap 150 + Smallcap 250. Only stocks in this page's universe are listed, so an index can show a few fewer names than it has (REITs, for example, are not covered).</td></tr></table>
   <p>Schedule (IST, Mon–Fri): live prices every 30 minutes 09:45–15:15, close at 15:35, NSE end-of-day files (incl. delivery, F&amp;O, deals) at 18:15 with retries at 20:00 and 22:00. NSE publishes delivery data only after the close,
   so <b>SMF scores update in the evening</b>; during the day the page fetches TradingView's prices itself once a minute while it is open (~15 min delayed; click the green <i>Live</i> badge to pause) and shows live price, projected relative volume (time-of-day adjusted: ${m.live_vol_fraction ? Math.round(m.live_vol_fraction * 100) + "% of a normal day's volume is expected by now" : "U-shaped intraday volume curve"}) and provisional price/volume setups.</p>
   <p class="note">Data as of ${esc(m.nse_date)}${m.live ? ` (live ${esc(m.live.time)})` : ""}, generated ${esc(m.generated)}, history from ${esc(m.history_from)}. Educational analytics, not investment advice. Large delivery can also come from block transfers, index rebalancing or promoter deals – check the news and the chart before acting.</p>`;
@@ -1433,10 +1647,13 @@ function boot() {
   $("#overlay").onclick = () => { closeModal(); closeStock(); };
   $("#mClose").onclick = closeModal;
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); closeStock(); } });
-  ["shN", "shSort", "shMin", "shBias"].forEach(id => { $("#" + id).oninput = debounce(() => { if (TBL.sheet) { TBL.sheet.limit = 150; if (id === "shSort") TBL.sheet.sort = null; } renderSheet(); }, 200); });
+  ["shN", "shSort", "shMin", "shBias", "shFrom", "shTo"].forEach(id => { $("#" + id).oninput = debounce(() => { if (TBL.sheet) { TBL.sheet.limit = 150; if (id === "shSort") TBL.sheet.sort = null; } renderSheet(); }, 200); });
+  $("#shClr").onclick = () => { $("#shFrom").value = ""; $("#shTo").value = ""; if (TBL.sheet) TBL.sheet.limit = 150; renderSheet(); };
   $("#shCsv").onclick = sheetCsv;
   $("#scCsv").onclick = () => downloadCsv(`smf-screener-${D.meta.nse_date}.csv`, (TBL.scTable && TBL.scTable.data) || [], SC_COLS());
-  ["stDays", "stLiq"].forEach(id => $("#" + id).onchange = renderSetups);
+  const stGo = () => { if (TBL.stList) TBL.stList.limit = TBL.stList.base; renderSetups(); };
+  ["stDays", "stLiq", "stFrom", "stTo"].forEach(id => $("#" + id).onchange = stGo);
+  $("#stClr").onclick = () => { $("#stFrom").value = ""; $("#stTo").value = ""; stGo(); };
   $("#pmCap").onchange = renderPost;
   ["dlQ", "dlDays", "dlKind", "dlCls", "dlIntra"].forEach(id => { const e = $("#" + id); e.oninput = debounce(renderDeals, 250); e.onchange = renderDeals; });
   document.addEventListener("click", e => { const f = e.target.closest(".flag[data-setup]"); if (f && !e.target.closest("#stCards")) { e.stopPropagation(); ST.sel = f.dataset.setup; LS.set("stSel", ST.sel); closeStock(); setTab("setups"); } }, true);

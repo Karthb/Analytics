@@ -8,6 +8,9 @@ Writes next to the page:
   site/smartmoney-data.js     stock table, SMF sheet (last 60 sessions), setups, post-move statistics,
                               F&O build-up, bulk/block deals, FII/DII positioning, market series
   site/sm-hist/hNN.js         per-stock daily history for the detail chart (64 shards, loaded on demand)
+  site/smartmoney-sheet.js    SMF sheet for every stored session (loaded on demand: Sessions above 60 or a date range)
+  site/smartmoney-signals.js  every setup signal of the stored history with its outcome so far (loaded on demand:
+                              Market Setups windows longer than the "recent" list, or a date range)
 
 Methods (details in the page's Methodology tab):
   * SMF score ("smart money footprint", same scale as the SMF sheet: ~3 normal, >=3.5 favourable, >=8 sharp):
@@ -54,6 +57,7 @@ SMF_A = (3.13, 0.571)       # delivery-per-trade model (calibrated, see docstrin
 SMF_B = (3.05, 0.678)       # volume-per-trade fallback
 SMF_N = 20
 SHEET_SESSIONS = 60
+SHEET_HIST_SESSIONS = 520   # smartmoney-sheet.js: every stored session (the store keeps one to two years)
 HIST_SESSIONS = 250
 MARKET_SESSIONS = 250
 SHARDS = 128
@@ -104,6 +108,10 @@ DEAL_CLASSES = [  # (code, label, regex) - first match wins
     ("CORP", "Corporate", r"PRIVATE LIMITED|PVT\.? LTD|\bLIMITED\b|\bLTD\b|\bLLP\b|\bCORPORATION\b|\bHUF\b|TRUST"),
 ]
 INST_CLASSES = {"MF", "INS", "FPI", "AIF", "BANK"}
+
+# broad NSE indices offered by the page's Size filter next to the cap buckets (bit n of the "ix" stock column)
+INDEX_BITS = [("N50", "Nifty 50"), ("NN50", "Nifty Next 50"), ("N200", "Nifty 200"), ("N500", "Nifty 500"),
+              ("NTM", "Nifty Total Market")]
 
 
 def log(msg: str) -> None:
@@ -184,6 +192,22 @@ def classify_client(name: str) -> str:
         if re.search(rx, n):
             return code
     return "IND"
+
+
+def index_lists(members: dict, meta_dir: Path) -> dict[str, set]:
+    """Current constituents of the broad indices in INDEX_BITS (NSE index files, same lists as the other pages)."""
+    lists = {k: set(v) for k, v in (members or {}).items()}
+    if not lists.get("N500"):
+        lists["N500"] = set().union(*(lists.get(k, set()) for k in ("N100", "MID150", "SML250")))
+    ntm: set = set()
+    p = Path(meta_dir) / "sector_members.json"      # the rotation build keeps NSE's Total Market list here
+    if p.exists():
+        try:
+            ntm = set((json.loads(p.read_text(encoding="utf-8")).get("members") or {}).get("NIFTYTOTALMARKET") or [])
+        except (ValueError, OSError):
+            ntm = set()
+    lists["NTM"] = ntm or (lists.get("N500", set()) | lists.get("MICRO250", set()))
+    return {k: lists.get(k, set()) for k, _ in INDEX_BITS}
 
 
 # --------------------------------------------------------------------------- history
@@ -536,6 +560,16 @@ def main() -> int:
         for s in members.get(code, []):
             cap[s] = lbl
     cap_arr = np.array([cap.get(s, "") for s in syms], dtype=object)
+    # broad-index membership (Size filter) and the extra size groups of the post-move table
+    ixl = index_lists(members, store.meta)
+    ix_bits = [(k, lbl) for k, lbl in INDEX_BITS if ixl[k]]
+    ix_of = {s: sum(1 << b for b, (k, _) in enumerate(ix_bits) if s in ixl[k]) for s in syms}
+    in_ix = {k: np.array([s in ixl[k] for s in syms], dtype=bool) for k, _ in ix_bits}
+    size_groups = dict(in_ix)
+    size_groups["LM"] = np.isin(cap_arr, ["L", "M"])          # Nifty LargeMidcap 250
+    size_groups["MS"] = np.isin(cap_arr, ["M", "S"])          # Nifty MidSmallcap 400
+    if "N500" in in_ix:
+        size_groups["X500"] = ~in_ix["N500"]                  # outside the Nifty 500
 
     def stats_of(mask_t_i):
         tt, ii = np.nonzero(mask_t_i)
@@ -567,6 +601,7 @@ def main() -> int:
         hits = [h for h in hits if h is not None]
         st["hit"] = r(np.mean(hits) * 100, 1) if hits else None
         st["by_cap"] = {c: stats_of(m & (cap_arr == c)[None, :]) for c in ("L", "M", "S", "U", "")}
+        st["by_cap"].update({g: stats_of(m & gm[None, :]) for g, gm in size_groups.items()})
         st.update({"code": code, "label": label, "side": side, "desc": desc,
                    "today": int(SIG[code][t_eod].sum()), "today_liq": int((SIG[code][t_eod] & LIQ[t_eod]).sum()),
                    "live": int(SIG[code][T - 1].sum()) if is_live else None,
@@ -667,7 +702,7 @@ def main() -> int:
                   "inst", "inst5", "inst20", "cd", "cf", "cm", "ct", "ci", "phase", "phase20", "rs", "a50", "a200", "off52",
                   "z_date", "z_lo", "z_hi", "z_vwap", "z_smf", "z_bias", "z_pos", "z_dist",
                   "oi", "oic1", "oic5", "oic20", "bu1", "bu5", "pcr", "dl30", "dl90",
-                  "setups", "setups5", "lchg", "lrvol", "lsetups"]
+                  "setups", "setups5", "lchg", "lrvol", "lsetups", "ix"]
     rows = []
     sector_of = {}
     for i, s in enumerate(syms):
@@ -718,6 +753,7 @@ def main() -> int:
             ",".join(sets) or None, ",".join(sets5) or None,
             r(ret[t_last, i] * 100) if is_live else None, r(VR20[t_last, i]) if is_live else None,
             ",".join(lsets) or None,
+            ix_of.get(s, 0),
         ])
     rows.sort(key=lambda x: -(x[stock_cols.index("mcap")] or 0))
     row_syms = [x[0] for x in rows]
@@ -754,6 +790,53 @@ def main() -> int:
                            int(bool(LIQ[min(t, te), i])), int(t > te)])
     recent.sort(key=lambda x: (x[0], x[1]), reverse=True)
     recent = recent[:6000]
+
+    # ---- signal history: every signal on NSE's sessions with its outcome so far. Same fields, rounding and order
+    #      as "recent" (which keeps only the newest 6,000 rows); written to its own file, loaded on demand ---------
+    e1 = te + 1
+    sufH = np.fmax.accumulate(Hf[:e1][::-1], axis=0)[::-1]      # highest high from a session to the last NSE session
+    sufL = np.fmin.accumulate(Lf[:e1][::-1], axis=0)[::-1]
+    row_ok = nbars[te] >= 20
+
+    def i100(v):                                                 # 2-decimal value as an integer (x 100), None if n/a
+        v = r(v)
+        return None if v is None else int(round(v * 100))
+
+    sig_hist = []
+    for ci, code in enumerate(SETUP_CODES):
+        tt, ii = np.nonzero(SIG[code][:e1] & row_ok[None, :])
+        if not len(tt):
+            continue
+        c0 = Cf[tt, ii]
+        nx = np.minimum(tt + 1, te)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            mx = np.where(tt < te, sufH[nx, ii] / c0 - 1, np.nan) * 100
+            mn = np.where(tt < te, sufL[nx, ii] / c0 - 1, np.nan) * 100
+            rt = (Cf[T - 1, ii] / c0 - 1) * 100
+        for t, i, px, sf, bs, rv, hi, lo, lq in zip(tt.tolist(), ii.tolist(), c0.tolist(), SMF[tt, ii].tolist(),
+                                                    BIAS[tt, ii].tolist(), rt.tolist(), mx.tolist(), mn.tolist(),
+                                                    LIQ[tt, ii].tolist()):
+            sig_hist.append((t, syms[i], ci, i, i100(px), i100(sf), i100(bs), i100(rv), i100(hi), i100(lo), int(lq)))
+    sig_hist.sort(key=lambda x: (x[0], x[1]), reverse=True)
+
+    # ---- SMF sheet history: the sheet for every stored session (the main file keeps the last 60) --------------
+    hcols = [col_of[s] for s in row_syms]
+    any_smf = np.isfinite(SMF[:e1][:, hcols]).any(axis=1) if hcols else np.zeros(e1, dtype=bool)
+    g0 = int(np.argmax(any_smf)) if any_smf.any() else s0
+    g0 = min(max(g0, te - SHEET_HIST_SESSIONS + 1, 0), s0)
+
+    def pack_smf(col):                                           # SMF x 100 per session, empty = no value
+        return ",".join("" if v is None else str(v) for v in map(i100, col))
+
+    def pack_bias(col):                                          # one letter per session: a..s = -9..+9, "-" = none
+        return "".join(chr(106 + int(round(x * 9))) if math.isfinite(x) else "-" for x in col)
+
+    sheet_hist = {
+        "dates": [str(d.date()) for d in dates[g0: e1]],
+        "syms": row_syms,
+        "smf": [pack_smf(SMF[g0: e1, i].tolist()) for i in hcols],
+        "bias": [pack_bias(BIAS[g0: e1, i].tolist()) for i in hcols],
+    }
 
     # ---- market series ----------------------------------------------------------------------------
     m0 = max(0, te - MARKET_SESSIONS + 1)
@@ -830,6 +913,9 @@ def main() -> int:
         "liq_value_cr": LIQ_VALUE / 1e7, "shards": SHARDS, "hist_sessions": HIST_SESSIONS,
         "classes": {c: l for c, l, _ in DEAL_CLASSES} | {"IND": "Individual / other"},
         "inst_classes": sorted(INST_CLASSES),
+        "index_bits": [[k, lbl] for k, lbl in ix_bits],
+        "sheet_hist": {"from": sheet_hist["dates"][0] if sheet_hist["dates"] else None, "sessions": len(sheet_hist["dates"])},
+        "signals_hist": {"from": str(dates[0].date()), "sessions": e1, "rows": len(sig_hist)},
     }
     core = {
         "meta": meta,
@@ -845,6 +931,20 @@ def main() -> int:
     js = "window.SM_DATA=" + json.dumps(br.clean(core), separators=(",", ":"), allow_nan=False) + ";\n"
     (site / "smartmoney-data.js").write_text(js, encoding="utf-8")
     log(f"wrote smartmoney-data.js ({len(js) / 1e6:.2f} MB)")
+
+    # history files the page loads on demand: the SMF sheet and the signals for every stored session
+    hmeta = {"generated": gen, "nse_date": str(nse_date.date())}
+    js = "window.SM_SHEET=" + json.dumps(br.clean({"meta": hmeta, **sheet_hist}), separators=(",", ":"), allow_nan=False) + ";\n"
+    (site / "smartmoney-sheet.js").write_text(js, encoding="utf-8")
+    log(f"wrote smartmoney-sheet.js ({len(js) / 1e6:.2f} MB, {len(sheet_hist['dates'])} sessions)")
+    scols = ["d", "s", "c", "px", "smf", "bias", "ret", "mfe", "mae", "liq"]      # d/s/c index dates/syms/setups
+    sig_out = {"meta": hmeta, "dates": [str(d.date()) for d in dates[:e1]], "syms": syms, "setups": SETUP_CODES,
+               "scale": 100, "cols": scols}
+    for k, j in zip(scols, (0, 3, 2, 4, 5, 6, 7, 8, 9, 10)):
+        sig_out[k] = [x[j] for x in sig_hist]
+    js = "window.SM_SIGNALS=" + json.dumps(br.clean(sig_out), separators=(",", ":"), allow_nan=False) + ";\n"
+    (site / "smartmoney-signals.js").write_text(js, encoding="utf-8")
+    log(f"wrote smartmoney-signals.js ({len(js) / 1e6:.2f} MB, {len(sig_hist)} signals)")
 
     # roll helpers for the page's own live refresh (state after the last NSE session; a provisional row is left out)
     sl = slice(0, te + 1)
