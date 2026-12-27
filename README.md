@@ -251,6 +251,44 @@ Notes
 - In market hours the page reads TradingView's screener feed once a minute (≈15 min delayed); RS Rating and pivots stay
   on the last NSE close.
 
+## 2g. Research Desk page
+
+The seventh page, **`https://<your-github-username>.github.io/<repo>/research.html`** (linked from every header), turns
+an institutional research brief into a report for every liquid NSE stock. The brief asks for nine sections: business
+quality, financial health, management and governance, growth, valuation, competitive positioning, technical structure,
+risks and an investment-committee verdict with a weighted score out of 100 and a veto. The page does everything that
+numbers and exchange filings can settle, by fixed rules, and hands the judgement calls to Claude with a ready brief.
+
+| Tab | What it shows |
+|---|---|
+| **Coverage** | Every covered company with its score out of 100, decision (Buy / Hold / Watchlist / Avoid), type (compounder, growth, cyclical, value, speculative, avoid), the six section scores, price against base-case value and the entry price. Filters for universe, sector, type, decision, score and veto; CSV. |
+| **Company report** | The nine sections for one company: executive summary; compounder tests; 5–8 year financials, cash conversion, debt, working capital and capital allocation; promoter holding, auditor / rating / filing events, three positives and three warnings; bear / base / bull scenarios you can edit; value per share by method with the calculation shown; P/E band; peers; chart with 20/50/100/200-day averages, support and resistance; five risks with early warnings; weighted calculation, final assessment and a four-quarter monitoring list. Print / PDF. |
+| **Compare** | Up to five companies side by side: scores, value, growth the price needs, returns, debt, promoter trend, plus a radar of the six sections. |
+| **Red flags** | Companies under a veto or with a serious finding, and the last 60 days of filings worth reading (auditor resignations, results delays, rating moves, defaults, insolvency, share issues, buybacks). |
+| **Watchlist** | The ★ list shared with the Intraday and Momentum pages: decision, price against entry price, change in score, next results date. |
+| **Methodology** | Every rule, weight, threshold and assumption, the sources with their refresh times, what the page cannot see, and the research brief itself. |
+
+Notes
+- Weights follow the brief: business 20, financial 20, governance 15, growth 15, valuation 20, peers 10. Each section is a
+  weighted average of components scored 0–10; every report lists them with the reading, score and weight.
+- Every figure is tagged **R** (reported by the source), **C** (calculated on the page) or **A** (an assumption of the
+  model). Missing figures stay missing: nothing is estimated to fill a gap.
+- A serious governance, accounting or solvency finding (insolvency list, default, rating D, negative net worth; or two of:
+  results delay, auditor resignation with another warning, forensic audit, restructuring, sub-investment-grade downgrade,
+  enhanced surveillance, uncovered interest) vetoes the investment whatever the score.
+- Valuation, the total, the type and the decision are worked out in the browser from the latest price, so they follow
+  the live price in market hours and your own assumptions (kept in the browser, marked "yours").
+- **Brief for Claude**: each report ends with your research prompt plus the company's data pack and the questions the
+  page could not answer (segments, auditor's report, related parties, pledges, management commentary). Copy it into
+  Claude and attach the annual reports for the written analysis.
+- Banks, lenders and insurers are scored on ROE, ROA and leverage and valued on residual income; asset quality is not in
+  the feed and is listed as an open check.
+- The workflow writes `site/research-data.js` (~0.7 MB) and `site/rd-hist/` (one report file per stock, loaded on
+  demand) in about a minute, and keeps NSE's filings lists in `data/research/` (shareholding patterns ~5 years,
+  announcements ~13 months, credit ratings ~14 months, result filings, surveillance lists). The lists are downloaded a
+  few weeks per run, so a new repository fills in over several runs; the page shows what is stored so far.
+- `python tests/check_research.py` repeats the valuation engine in Python and recomputes every section score.
+
 ---
 
 ## 3. Where the numbers come from
@@ -270,6 +308,8 @@ Notes
 | Participant-wise OI | NSE `/content/nsccl/fao_participant_oi_DDMMYYYY.csv` |
 | Bulk / block deals | NSE `/content/equities/bulk.csv`, `block.csv` (+ report API back-fill) |
 | FII / DII cash | NSE provisional figures (www.nseindia.com API, best effort) |
+| 5–8 year financials, quarterly results, cash flow, analyst estimates (research page) | TradingView screener feed, history fields |
+| Promoter holding, announcements, credit ratings, result filing dates, GSM / ASM lists (research page) | NSE corporate-filings lists (www.nseindia.com API, best effort; stored in `data/research/`) |
 
 **Camarilla formulas** (previous period H, L, C):
 `R1/S1 = C ± 1.1(H−L)/12 · R2/S2 = C ± 1.1(H−L)/6 · R3/S3 = C ± 1.1(H−L)/4 · R4/S4 = C ± 1.1(H−L)/2 ·
@@ -307,7 +347,8 @@ python scripts/build_smartmoney.py    # delivery, F&O, deals + build the smart-m
 python scripts/build_swinglab.py      # swing backtest, radar, charts, research notes
 python scripts/build_intraday.py      # small helper for the intraday page (live prices load in the browser)
 python scripts/build_momentum.py      # momentum ranking inputs, month-end history, chart files
-# then open site/index.html, rotation.html, smartmoney.html, swinglab.html, intraday.html or momentum.html in a browser
+python scripts/build_research.py      # research reports: fundamentals, NSE filings lists, scores, scenarios
+# then open site/index.html, rotation.html, smartmoney.html, swinglab.html, intraday.html, momentum.html or research.html in a browser
 ```
 Useful flags: `--no-download` (rebuild offline), `--no-fundamentals`, `--no-live`, `--start 2025-01-01`.
 
@@ -358,6 +399,12 @@ site/intraday.html             Intraday Pulse page (since-the-open board, sector
 scripts/build_momentum.py      momentum inputs, month-end snapshots, benchmarks → site/momentum-data.js,
                                site/momentum-hist.js, site/mo-hist/ (per-stock chart bars, on demand)
 site/momentum.html             Momentum page (ranking with your weights, near breakout, sectors, backtest, alerts)
+scripts/nse_research.py        NSE filings lists: shareholding, announcements, credit ratings, result filings,
+                               surveillance (data/research/)
+scripts/build_research.py      nine-section research report per stock: scores, scenarios, veto, risks →
+                               site/research-data.js, site/rd-hist/ (per-stock report, on demand)
+site/research.html             Research Desk page (coverage, company report, compare, red flags, Claude brief)
+tests/check_research.py        independent re-run of the valuation engine, section scores and filings parsers
 tests/sm_fixture_server.py     local stand-in for NSE/TradingView to test the smart-money build offline
 site/vendor/echarts.min.js     Apache ECharts 5.6 (charting library used by rotation.html)
 data/                          stored NSE history (kept from 1 Jan four years back, ~5 years; older files pruned)

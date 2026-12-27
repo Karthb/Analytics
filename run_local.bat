@@ -10,12 +10,14 @@ echo Fetching the latest NSE data - the first run downloads about 5 years and ta
 .venv\Scripts\python scripts\build_swinglab.py
 .venv\Scripts\python scripts\build_intraday.py
 .venv\Scripts\python scripts\build_momentum.py
+.venv\Scripts\python scripts\build_research.py
 start "" "%~dp0site\index.html"
 start "" "%~dp0site\rotation.html"
 start "" "%~dp0site\smartmoney.html"
 start "" "%~dp0site\swinglab.html"
 start "" "%~dp0site\intraday.html"
 start "" "%~dp0site\momentum.html"
+start "" "%~dp0site\research.html"
 goto :eof
 
 :setup

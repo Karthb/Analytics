@@ -195,6 +195,7 @@ tbody tr.sum td{font-weight:700;background:var(--soft)}
   <a class="btn" href="smartmoney.html" title="Smart-money footprints, institutional accumulation, setups and post-move analysis">Smart money ↗</a>
   <a class="btn" href="intraday.html" title="Intraday Pulse: every F&amp;O stock since the open, sectors vs Nifty, Camarilla levels and a live event tape">Intraday ↗</a>
   <a class="btn" href="swinglab.html" title="Swing Lab: 25 swing rules backtested on 5 years of NSE data, your systems, a daily radar, charts with smart-money layers and research notes">Swing Lab ↗</a>
+  <a class="btn" href="research.html" title="Research Desk: a nine-section investment report for every liquid stock, with business, financial, governance, growth, valuation, peer and technical scores, risks and a verdict">Research ↗</a>
   <button class="btn" id="btnReload" title="Reload the page">↻</button>
   <button class="btn ghost" id="btnTheme" title="Switch light / dark theme">Dark</button>
 </header>
@@ -1646,7 +1647,7 @@ function drawHeader() {
   const tvs = sym.replace(/[^A-Z0-9&]/gi, "_");
   const links = `<a class="btn sm" target="_blank" rel="noopener" href="https://in.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(tvs)}">TradingView ↗</a>
     <a class="btn sm" target="_blank" rel="noopener" href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(sym)}">NSE ↗</a>
-    ${r && r.k === "S" ? `<a class="btn sm" target="_blank" rel="noopener" href="https://www.screener.in/company/${encodeURIComponent(sym)}/">Screener ↗</a><a class="btn sm" href="swinglab.html#s=${encodeURIComponent(sym)}" title="Same stock in the Swing Lab: rule trades, smart-money layers, research note">Swing Lab ↗</a>` : ""}`;
+    ${r && r.k === "S" ? `<a class="btn sm" target="_blank" rel="noopener" href="https://www.screener.in/company/${encodeURIComponent(sym)}/">Screener ↗</a><a class="btn sm" href="swinglab.html#s=${encodeURIComponent(sym)}" title="Same stock in the Swing Lab: rule trades, smart-money layers, research note">Swing Lab ↗</a><a class="btn sm" href="research.html#s=${encodeURIComponent(sym)}" title="Research Desk report: scores, valuation scenarios, governance filings, risks and a verdict">Research ↗</a>` : ""}`;
   if (!r) { $("#dHead").innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px"><h2>${esc(sym)} ${starH(sym)}</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${links}<button class="x" id="dClose">×</button></div></div>`; $("#dClose").onclick = closeStock; return; }
   const x = r.x, ci = curItem(sym), st = r.stg, stl = { 1: "Stage 1 · Basing", 2: "Stage 2 · Advancing", 3: "Stage 3 · Topping", 4: "Stage 4 · Declining" }[st] || "Stage –";
   const rsd = isNum(r.rs) && isNum(r.rsp) ? r.rs - r.rsp : null;

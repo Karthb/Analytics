@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSE Research Desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b7a5a'/%3E%3Cpath d='M9 7h10l4 4v14H9z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 20.5l3-3.5 2 1.8 2.5-3.3' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+// theme is shared with the other pages (key rot.theme)
+(function(){try{var t=localStorage.getItem("rot.theme");t=t?JSON.parse(t):null;
+if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#f6f7fb; --panel:#fff; --ink:#1d2433; --muted:#667085; --line:#e6e8ef; --soft:#f2f3f8; --th:#fafbfc; --row2:#fbfbfd;
+  --accent:#0b7a5a; --accent-soft:#e3f4ee; --warn:#b45309; --warn-soft:#fff7e6;
+  --r:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --c-surface:#fcfcfb; --c-text:#0b0b0b; --c-text2:#52514e; --c-muted:#898781; --c-grid:#e1e0d9; --c-axis:#c3c2b7;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948;
+  --pos:#0b7a2f; --neg:#c62828; --pos-bg:#e3f4e8; --neg-bg:#fde8e8; --blue-bg:rgba(42,120,214,.12);
+  --hm-pos:12,140,60; --hm-neg:208,59,59;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --panel:#1a1a19; --ink:#f0efec; --muted:#a3a29b; --line:#2c2c2a; --soft:#242423; --th:#20201f; --row2:#1d1d1c;
+  --accent:#3fcf9a; --accent-soft:#123326; --warn:#f2b54b; --warn-soft:#2d2414;
+  --shadow:none;
+  --c-surface:#1a1a19; --c-text:#f0efec; --c-text2:#c3c2b7; --c-muted:#898781; --c-grid:#2c2c2a; --c-axis:#383835;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
+  --pos:#3fcf6b; --neg:#ff7b7b; --pos-bg:#123321; --neg-bg:#3a1717; --blue-bg:rgba(57,135,229,.16);
+  --hm-pos:34,185,90; --hm-neg:230,103,103;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:#0b7a5a;display:grid;place-items:center}
+.status{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill b{color:var(--ink);font-weight:600}
+.pill.live{background:var(--pos-bg);color:var(--pos)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--neg-bg);color:var(--neg)}
+button.pill{border:0;cursor:pointer;font:inherit;font-size:12px} button.pill:hover{filter:brightness(.96)}
+.pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+.pill.live .dot.on{animation:lvpulse 2s ease-in-out infinite}
+@keyframes lvpulse{0%,100%{opacity:1}50%{opacity:.25}}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:8px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:4px 9px;font-size:12.5px}.btn.ghost{border-color:transparent;background:transparent}
+nav.tabs{display:flex;gap:2px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center;position:sticky;top:53px;z-index:25}
+nav.tabs button{border:0;background:transparent;padding:11px 13px;cursor:pointer;color:var(--muted);font-weight:600;font-size:13.5px;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+main{padding:14px 18px 40px;max-width:1760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;min-width:0}
+.card>h2,.card .ch{margin:0;padding:12px 16px;font-size:14px;font-weight:700;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card .ch .sub{font-weight:400}
+.cb{padding:12px 16px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;box-shadow:var(--shadow)}
+.controls label.f{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+select,input[type=text],input[type=number],input[type=search],textarea{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel);min-width:0}
+input[type=number]{width:74px}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:5px 10px;cursor:pointer;font-size:12.5px}
+.seg button.on{background:var(--accent);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:var(--c-text2)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.chip i{font-style:normal;opacity:.7;margin-left:4px;font-size:11.5px}
+.check{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.grid2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.tile .k{font-size:12px;color:var(--muted)} .tile .v{font-size:21px;font-weight:700;margin-top:3px;letter-spacing:-.01em}
+.tile .s{font-size:12px;color:var(--muted);margin-top:2px}
+.chart{width:100%;height:420px}.chart.mid{height:320px}.chart.small{height:250px}
+.tablewrap{overflow:auto;max-height:720px}.tablewrap.free{max-height:none}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+th{position:sticky;top:0;background:var(--th);z-index:2;font-weight:600;color:var(--muted);font-size:12px;user-select:none}
+th.s{cursor:pointer} th.s:hover,th.sorted{color:var(--accent)}
+th.l,td.l{text-align:left} th.c,td.c{text-align:center}
+th.dim,td.dim{opacity:.42}
+tbody tr{background:var(--panel)} tbody tr:nth-child(even){background:var(--row2)}
+tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--accent-soft)}
+tbody tr.sum td{font-weight:700;background:var(--soft)}
+.symb{font-weight:700} .nm{color:var(--muted);font-size:11.5px;max-width:210px;overflow:hidden;text-overflow:ellipsis;display:block}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .na{color:var(--muted);opacity:.7}
+.sub{font-size:12px;color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.5}
+.banner{padding:9px 14px;border-radius:9px;background:var(--warn-soft);color:var(--warn);font-size:13px;margin-bottom:12px}
+.banner:empty{display:none}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.more{padding:10px;text-align:center}
+.loading{padding:30px;text-align:center;color:var(--muted)}
+.disc{font-size:11.5px;color:var(--muted);text-align:center;padding:10px 0 0}
+.bar{height:8px;border-radius:4px;background:var(--soft);position:relative;min-width:80px}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}
+.star{cursor:pointer;color:var(--muted);font-size:15px;line-height:1;user-select:none;margin-left:3px} .star.on{color:#e0a100}
+.searchbox{position:relative} .searchbox input{width:170px}
+.sugg{position:absolute;top:100%;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;z-index:35;max-height:300px;overflow:auto;box-shadow:var(--shadow);display:none;min-width:260px}
+.sugg div{padding:6px 10px;cursor:pointer;font-size:12.5px} .sugg div:hover,.sugg div.on{background:var(--accent-soft)}
+/* ---- research desk */
+.method h3{margin:18px 0 6px;font-size:15px} .method p,.method li{line-height:1.6;font-size:13.5px} .method code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.method table{width:auto;margin:6px 0 10px} .method td,.method th{text-align:left;white-space:normal}
+.kvl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:13px}
+.kvl span:nth-child(odd){color:var(--muted)} .kvl span:nth-child(even){font-weight:600;text-align:right}
+.chk{list-style:none;margin:0;padding:0;font-size:13px}
+.chk li{padding:3px 0;display:flex;gap:7px;align-items:baseline}
+.chk li::before{content:"✗";color:var(--muted);font-weight:700;width:12px}
+.chk li.y::before{content:"✓";color:var(--pos)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.tg{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:4px 9px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.tg.on{border-color:var(--s1);color:var(--s1);background:rgba(42,120,214,.08);font-weight:600}
+.stage{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--muted)}
+.stage.s2{background:var(--pos);color:#fff} .stage.s4{background:var(--neg);color:#fff} .stage.s3{background:var(--warn-soft);color:var(--warn)}
+
+.tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.tag.R{background:var(--blue-bg);color:var(--s1)} .tag.C{background:var(--accent-soft);color:var(--accent)} .tag.A{background:var(--warn-soft);color:var(--warn)}
+.dec{display:inline-block;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.dec.Buy{background:var(--pos);color:#fff} .dec.Hold{background:var(--blue-bg);color:var(--s1)} .dec.Watchlist{background:var(--warn-soft);color:var(--warn)} .dec.Avoid{background:var(--neg-bg);color:var(--neg)}
+.dec.big{font-size:15px;padding:5px 16px}
+.cls{font-size:12px;color:var(--c-text2)}
+.veto{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;background:var(--neg);color:#fff;margin-left:4px;vertical-align:1px}
+.veto.m{background:var(--warn-soft);color:var(--warn)}
+.sc{display:inline-block;min-width:30px;text-align:center;font-weight:700;border-radius:6px;padding:1px 6px;font-size:12px}
+.tot{display:flex;align-items:center;gap:7px;justify-content:flex-end} .tot b{min-width:24px;text-align:right}
+.tot .bar{width:64px;min-width:64px}
+.rhead{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.rhead h2{margin:0;font-size:22px;letter-spacing:-.01em;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rhead .px{font-size:16px;font-weight:700}
+.rline{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin-top:6px;color:var(--muted)} .rline b{color:var(--ink)}
+.rnav{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:96px;z-index:20;background:var(--bg);padding:6px 0 8px;margin-bottom:6px}
+.dial{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--soft) 0)}
+.dial>div{width:72px;height:72px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center;line-height:1.05}
+.dial b{font-size:26px;letter-spacing:-.02em} .dial span{font-size:10.5px;color:var(--muted);display:block}
+.dial.bad{background:conic-gradient(var(--neg) calc(var(--p)*1%),var(--soft) 0)} .dial.mid{background:conic-gradient(var(--warn) calc(var(--p)*1%),var(--soft) 0)}
+.vetobar{padding:11px 14px;border-radius:9px;background:var(--neg-bg);color:var(--neg);font-size:13.5px;margin-bottom:12px;line-height:1.55;border:1px solid var(--neg)}
+.vetobar.m{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.vetobar b{display:block;margin-bottom:2px}
+.sec>h2{scroll-margin-top:150px}
+.sech{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sech .n{width:24px;height:24px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:700;flex:none}
+.sech .ss{margin-left:auto;display:flex;gap:8px;align-items:center;font-weight:400;font-size:12.5px;color:var(--muted)}
+.lead{font-size:13.5px;line-height:1.6;margin:0 0 10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bl{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6} .bl li{margin:2px 0}
+.bl.g li::marker{color:var(--pos)} .bl.r li::marker{color:var(--neg)} .bl.q li::marker{color:var(--muted)}
+.box{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--soft)}
+.box h5{margin:0 0 6px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.box.g{background:var(--pos-bg);border-color:transparent} .box.r{background:var(--neg-bg);border-color:transparent} .box.g h5{color:var(--pos)} .box.r h5{color:var(--neg)}
+table.fin td,table.fin th{padding:5px 9px} table.fin td.l{color:var(--c-text2)} table.fin tr.b td{font-weight:700}
+table.fin tr.g td{color:var(--muted);font-size:12px}
+table.cmp td{white-space:normal} table.cmp td.v{white-space:nowrap}
+.why{font-size:11.5px;color:var(--muted);display:block;white-space:normal;font-weight:400}
+table.asm td.l,table.calcw td{white-space:normal} table.asm td.l{min-width:190px} table.calcw td:first-child{white-space:nowrap;font-weight:600} table.calcw td:last-child{white-space:nowrap;font-weight:700}
+.asm input[type=number]{width:66px;text-align:right;padding:4px 6px}
+.asm td,.asm th{padding:5px 8px}
+.asm .chg input{border-color:var(--warn);background:var(--warn-soft)}
+.ff{position:relative;height:26px;background:var(--soft);border-radius:6px;margin:6px 0 2px}
+.ff i{position:absolute;top:5px;bottom:5px;border-radius:4px;background:var(--s1);opacity:.55}
+.ff b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.ff u{position:absolute;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--accent)}
+.ffl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.risk{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:10px;background:var(--panel)}
+.risk h4{margin:0 0 6px;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.risk dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:0;font-size:13px;line-height:1.5} .risk dt{color:var(--muted)} .risk dd{margin:0}
+.sev{font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px} .sev.h{background:var(--neg);color:#fff} .sev.m{background:var(--warn-soft);color:var(--warn)} .sev.l{background:var(--soft);color:var(--muted)}
+.qa{display:grid;grid-template-columns:minmax(180px,280px) 1fr;gap:8px 16px;font-size:13.5px;line-height:1.55} .qa dt{color:var(--muted)} .qa dd{margin:0}
+.calcw td.f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--c-text2)}
+.evt{font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;background:var(--soft);color:var(--c-text2);white-space:nowrap}
+.evt.bad{background:var(--neg-bg);color:var(--neg)} .evt.good{background:var(--pos-bg);color:var(--pos)}
+.brief{width:100%;height:280px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;white-space:pre}
+.prompt{white-space:pre-wrap;font-size:12.5px;line-height:1.55;background:var(--soft);border-radius:9px;padding:12px 14px;max-height:420px;overflow:auto}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.cmpgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.pick{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 11px;font-size:12.5px;background:var(--panel);font-weight:600}
+.pick button{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:15px;line-height:1}
+td.wrap{white-space:normal;min-width:260px;line-height:1.45}
+@media (max-width:1100px){.grid2,.grid2e,.two,.three,.cmpgrid{grid-template-columns:1fr}.rnav{top:90px}}
+@media (max-width:700px){
+  header{padding:8px 10px;gap:6px;position:relative} .brand{font-size:15px} .status .pill.opt{display:none}
+  header .btn{padding:5px 9px;font-size:12.5px}
+  nav.tabs{top:0 !important;padding:0 6px;overflow-x:auto} main{padding:10px}
+  .chart{height:340px} .searchbox input{width:120px} .rnav{top:42px;overflow-x:auto;flex-wrap:nowrap}
+  .risk dl,.qa{grid-template-columns:1fr} .risk dt,.qa dt{font-weight:600}
+}
+@media print{
+  header,nav.tabs,.rnav,.controls,.noprint,.banner{display:none !important} body,html{background:#fff} main{padding:0;max-width:none}
+  .card,.rhead{box-shadow:none;break-inside:avoid} .view{display:none !important} #v-report{display:block !important} .chart{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5h5.5L12 5v8.5H4z" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.8 10.6l1.7-2 1.2 1 1.5-2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>NSE Research Desk</div>
+  <div class="status" id="status"><span class="pill">Loading…</span></div>
+  <div class="spacer"></div>
+  <a class="btn" href="index.html" title="Open the Camarilla screener">Screener ↗</a>
+  <a class="btn" href="rotation.html" title="Sector rotation, RRG, relative strength and market breadth">Rotation ↗</a>
+  <a class="btn" href="smartmoney.html" title="Smart-money footprints, institutional accumulation, setups and post-move analysis">Smart money ↗</a>
+  <a class="btn" href="intraday.html" title="Intraday Pulse: every F&amp;O stock since the open, sectors vs Nifty, Camarilla levels and a live event tape">Intraday ↗</a>
+  <a class="btn" href="swinglab.html" title="Swing Lab: 25 swing rules backtested on 5 years of NSE data, your systems, a daily radar, charts with smart-money layers and research notes">Swing Lab ↗</a>
+  <a class="btn" href="momentum.html" title="Momentum ranking with your own 1Y / 6M / 3M / 1M weights, near-breakout pivots, month-end history and a momentum backtest after tax">Momentum ↗</a>
+  <button class="btn" id="btnReload" title="Reload the page">↻</button>
+  <button class="btn ghost" id="btnTheme" title="Switch light / dark theme">Dark</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-t="cov">Coverage</button>
+  <button data-t="report">Company report</button>
+  <button data-t="cmp">Compare</button>
+  <button data-t="flags">Red flags</button>
+  <button data-t="watch">Watchlist</button>
+  <button data-t="method">Methodology</button>
+  <span class="spacer"></span>
+  <div class="searchbox" style="align-self:center"><input type="search" id="q" placeholder="Open a company…" autocomplete="off"><div class="sugg" id="sugg"></div></div>
+</nav>
+<main>
+<div class="banner" id="banner"></div>
+
+<section class="view" id="v-cov">
+  <div class="tiles" id="covTiles"></div>
+  <div class="controls">
+    <label class="f">Universe <select id="fUni"></select></label>
+    <label class="f">Sector <select id="fSec"></select></label>
+    <label class="f">Type <select id="fCls"></select></label>
+    <label class="f">Score ≥ <input type="number" id="fMin" min="0" max="100" step="5" value="0"></label>
+    <div class="chips" id="fDec"></div>
+    <label class="check"><input type="checkbox" id="fNoVeto"> Hide vetoed</label>
+    <label class="check"><input type="checkbox" id="fBelow"> Price below fair value</label>
+    <span class="spacer"></span>
+    <button class="btn sm" id="covCsv">Download CSV</button>
+  </div>
+  <div class="card"><div class="ch" id="covHead">Coverage</div><div class="tablewrap" id="covTable" style="max-height:none"></div><div class="more" id="covMore"></div></div>
+  <div class="disc">Scores and decisions come from fixed rules applied to public data. They are a starting point for your own work, not advice.</div>
+</section>
+
+<section class="view" id="v-report"><div id="rep"><div class="empty">Pick a company from Coverage, or type a name in the search box.</div></div></section>
+
+<section class="view" id="v-cmp">
+  <div class="controls">
+    <div class="searchbox"><input type="search" id="cmpAdd" placeholder="Add a company…" autocomplete="off"><div class="sugg" id="cmpSugg"></div></div>
+    <div class="chips" id="cmpPicks"></div>
+    <span class="spacer"></span>
+    <button class="btn sm" id="cmpPeers" title="Replace the list with the first company and its peers">Use peers of the first</button>
+    <button class="btn sm" id="cmpClear">Clear</button>
+  </div>
+  <div class="cmpgrid">
+    <div class="card"><div class="ch">Side by side <span class="sub">higher score = better on that section; valuation at the latest price</span></div><div class="tablewrap free" id="cmpTable"></div></div>
+    <div class="card"><div class="ch">Section scores</div><div class="cb"><div class="chart mid" id="cmpRadar"></div></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-flags">
+  <div class="tiles" id="flagTiles"></div>
+  <div class="card"><div class="ch">Vetoes and serious findings <span class="sub">a veto overrides the score: the decision is Avoid</span><span class="spacer"></span><label class="check"><input type="checkbox" id="flagAll"> include single serious findings</label></div><div class="tablewrap free" id="flagTable"></div></div>
+  <div class="card"><div class="ch">Recent filings worth reading <span class="sub">last 60 days, covered stocks only</span><span class="spacer"></span><select id="evCode"></select></div><div class="tablewrap" id="evTable"></div><div class="more" id="evMore"></div></div>
+</section>
+
+<section class="view" id="v-watch">
+  <div class="controls"><div class="searchbox"><input type="search" id="wAdd" placeholder="Add a company to ★…" autocomplete="off"><div class="sugg" id="wSugg"></div></div><span class="sub" id="wSub"></span><span class="spacer"></span><button class="btn sm" id="wCsv">Download CSV</button></div>
+  <div class="card"><div class="ch">★ Watchlist <span class="sub">shared with the Intraday and Momentum pages</span></div><div class="tablewrap free" id="wTable"></div></div>
+</section>
+
+<section class="view" id="v-method"><div class="card"><div class="cb method" id="method"></div></div></section>
+</main>
+<script src="echarts.min.js"></script>
+<script>window.echarts || document.write('<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"><\/script>');</script>
+<script>
+"use strict";
+/* ============================================================ utilities (same helpers as the other pages) */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const mkLS = p => ({
+  get(k, d) { try { const v = localStorage.getItem(p + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(p + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+});
+const LS = mkLS("rd."), LSR = mkLS("rot."), LSI = mkLS("ip.");   // rot.theme and ip.watch are shared with the other pages
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isNum = v => typeof v === "number" && isFinite(v);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function fmt(v, d = 2) { return isNum(v) ? v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }) : "–"; }
+function fmtPx(v) { return isNum(v) ? fmt(v, v >= 1000 ? 1 : 2) : '<span class="na">–</span>'; }
+function pct(v, d = 1, sign = true) {
+  if (!isNum(v)) return '<span class="na">–</span>';
+  return `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${sign && v > 0 ? "+" : ""}${v.toFixed(d)}%</span>`;
+}
+const pctT = (v, d = 1) => isNum(v) ? `${v > 0 ? "+" : ""}${v.toFixed(d)}%` : "–";
+function num(v, d = 1) { return isNum(v) ? v.toFixed(d) : '<span class="na">–</span>'; }
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function debounce(fn, ms = 200) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDate = d => { if (!d) return "–"; const [y, m, dd] = d.split("-"); return `${dd} ${MON[+m - 1]} ${y.slice(2)}`; };
+const fmtMon = d => { if (!d) return "–"; const [y, m] = d.split("-"); return `${MON[+m - 1]} ${y}`; };
+const inr = v => isNum(v) ? "₹" + Math.round(v).toLocaleString("en-IN") : "–";
+const crs = v => isNum(v) ? "₹" + (v >= 100 ? Math.round(v).toLocaleString("en-IN") : v.toFixed(1)) + " cr" : "–";
+const clone = o => JSON.parse(JSON.stringify(o));
+let HM = { pos: "12,140,60", neg: "208,59,59" };
+function readTheme() { HM = { pos: css("--hm-pos"), neg: css("--hm-neg") }; }
+const CH = {};
+function chart(id) {
+  const el = $("#" + id); if (!el || !window.echarts) return null;
+  if (CH[id] && CH[id].getDom() !== el) { CH[id].dispose(); delete CH[id]; }
+  if (!CH[id]) CH[id] = echarts.init(el, null, { renderer: "canvas" });
+  return CH[id];
+}
+function disposeCharts() { Object.values(CH).forEach(c => c.dispose()); Object.keys(CH).forEach(k => delete CH[k]); }
+window.addEventListener("resize", debounce(() => Object.values(CH).forEach(c => c.resize()), 150));
+function T() {
+  return { text: css("--c-text"), text2: css("--c-text2"), muted: css("--c-muted"), grid: css("--c-grid"), axis: css("--c-axis"), surface: css("--c-surface"),
+    s: [1, 2, 3, 4, 5, 6, 7, 8].map(i => css("--s" + i)), pos: css("--pos"), neg: css("--neg"), accent: css("--accent"), warn: css("--warn"), line: css("--line") };
+}
+function axisStyle(t, extra = {}) {
+  return Object.assign({ axisLine: { lineStyle: { color: t.axis } }, axisTick: { show: false }, axisLabel: { color: t.muted, fontSize: 11 },
+    splitLine: { lineStyle: { color: t.grid } } }, extra);
+}
+function tip(t) { return { trigger: "axis", axisPointer: { type: "line", lineStyle: { color: t.axis } }, backgroundColor: t.surface, borderColor: t.grid, textStyle: { color: t.text, fontSize: 12 } }; }
+const TBL = {};
+function cmp(a, b) {
+  if (a == null && b == null) return 0; if (a == null) return 1; if (b == null) return -1;
+  if (typeof a === "string" || typeof b === "string") return String(a).localeCompare(String(b));
+  return a - b;
+}
+/* generic sortable table: cols [{k, l, cls, f(row), sv(row) sort value, asc, nosort, title}] */
+function table(id, rows, cols, opts = {}) {
+  const el = $("#" + id);
+  const st = TBL[id] || (TBL[id] = { sort: opts.sort || null, dir: opts.dir || -1, limit: opts.limit || 200, base: opts.limit || 200 });
+  if (opts.resetSort) { st.sort = opts.sort || null; st.dir = opts.dir || -1; }
+  st.args = [rows, cols, opts];
+  let data = rows.slice();
+  if (st.sort) {
+    const c = cols.find(c => c.k === st.sort);
+    if (c) { const key = c.sv || (r => r[c.k]); data.sort((a, b) => { const x = key(a), y = key(b); if (x == null || y == null) return cmp(x, y); return cmp(x, y) * st.dir; }); }
+  }
+  st.data = data;
+  if (!data.length) { el.innerHTML = `<div class="empty">${opts.empty || "Nothing matches the current filters."}</div>`; if (opts.more) $("#" + opts.more).innerHTML = ""; return data; }
+  const shown = data.slice(0, st.limit);
+  let h = "<table><thead><tr>" + cols.map(c => `<th class="${c.cls || ""}${c.nosort ? "" : " s"}${st.sort === c.k ? " sorted" : ""}" data-k="${c.k}"${c.title ? ` title="${esc(c.title)}"` : ""}>${c.l}${st.sort === c.k ? (st.dir < 0 ? " ↓" : " ↑") : ""}</th>`).join("") + "</tr></thead><tbody>";
+  for (const r of shown) h += `<tr class="${opts.click === false ? "" : "click"}${opts.rowCls ? " " + opts.rowCls(r) : ""}" data-sym="${esc(r.sym || "")}">` + cols.map(c => `<td class="${c.cls || ""}">${c.f ? c.f(r) : esc(r[c.k])}</td>`).join("") + "</tr>";
+  el.innerHTML = h + "</tbody></table>";
+  $$("th.s", el).forEach(th => th.onclick = () => { const k = th.dataset.k; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = (cols.find(c => c.k === k) || {}).asc ? 1 : -1; } table(id, ...st.args); });
+  if (opts.click !== false) $$("tbody tr", el).forEach(tr => tr.onclick = e => { if (e.target.closest("[data-star],a,button,input,select")) return; if (opts.onRow) opts.onRow(tr.dataset.sym, st.data); else if (tr.dataset.sym) openStock(tr.dataset.sym, st.data.map(x => x.sym)); });
+  if (opts.more) {
+    const m = $("#" + opts.more);
+    m.innerHTML = data.length > st.limit ? `<span class="sub">Showing ${st.limit.toLocaleString("en-IN")} of ${data.length.toLocaleString("en-IN")}</span> <button class="btn sm">Show ${Math.min(st.base, data.length - st.limit)} more</button>` : `<span class="sub">${data.length.toLocaleString("en-IN")} rows</span>`;
+    const b = $("button", m); if (b) b.onclick = () => { st.limit += st.base; table(id, ...st.args); };
+  }
+  return data;
+}
+function downloadCsv(name, rows, cols) {
+  const q = v => { if (v == null) return ""; const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [cols.map(c => q(c.csvh || String(c.l).replace(/<[^>]+>/g, ""))).join(",")].concat(rows.map(r => cols.map(c => q(c.csv ? c.csv(r) : r[c.k])).join(",")));
+  const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const r1 = v => isNum(v) ? Math.round(v * 10) / 10 : null;
+const r2 = v => isNum(v) ? Math.round(v * 100) / 100 : null;
+
+
+const mean = a => { const x = a.filter(isNum); return x.length ? x.reduce((s, v) => s + v, 0) / x.length : null; };
+const lin = (v, lo, hi) => isNum(v) ? clamp((v - lo) / (hi - lo) * 10, 0, 10) : null;
+const rs = v => isNum(v) ? "₹" + fmt(v, v >= 1000 ? 0 : v >= 100 ? 1 : 2) : "–";
+const crL = v => !isNum(v) ? "–" : Math.abs(v) >= 1e5 ? "₹" + fmt(v / 1e5, 2) + " lakh cr" : "₹" + fmt(v, Math.abs(v) >= 100 ? 0 : 1) + " cr";
+const pT = (v, d = 1, sign = false) => isNum(v) ? (sign && v > 0 ? "+" : "") + v.toFixed(d) + "%" : "n/a";
+const xT = (v, d = 1) => isNum(v) ? v.toFixed(d) + "x" : "n/a";
+function scBadge(v) { if (!isNum(v)) return '<span class="na">–</span>'; const a = clamp(Math.abs(v - 5) / 5, 0, 1) * 0.5 + 0.06; return `<span class="sc" style="background:rgba(${v >= 5 ? HM.pos : HM.neg},${a.toFixed(2)})">${v.toFixed(1)}</span>`; }
+
+/* ============================================================ data */
+let D = null, ROWS = [], BY = {}, DATES = [], WT = {};
+const App = { tab: "cov", sym: null };
+let OV = LS.get("ov", {});                       // your own scenario assumptions, per stock
+let WATCH = new Set(LSI.get("watch", []));
+function toggleWatch(sym) { WATCH.has(sym) ? WATCH.delete(sym) : WATCH.add(sym); LSI.set("watch", [...WATCH]); refreshStars(); if (App.tab === "watch") renderWatch(); }
+window.addEventListener("storage", e => { if (e.key === "ip.watch") { WATCH = new Set(LSI.get("watch", [])); refreshStars(); } });
+const starH = sym => `<span class="star${WATCH.has(sym) ? " on" : ""}" data-star="${esc(sym)}" title="Add to / remove from your watchlist (shared with Intraday Pulse and Momentum)">${WATCH.has(sym) ? "★" : "☆"}</span>`;
+document.addEventListener("click", e => { const s = e.target.closest("[data-star]"); if (!s) return; e.stopPropagation(); e.preventDefault(); toggleWatch(s.dataset.star); }, true);
+function refreshStars() { $$("[data-star]").forEach(el => { const on = WATCH.has(el.dataset.star); el.classList.toggle("on", on); el.textContent = on ? "★" : "☆"; }); }
+const CYC = { s: "structural", m: "mixed", c: "cyclical" };
+function initData() {
+  D = window.RD_DATA; WT = D.meta.weights; DATES = D.meta.dates;
+  const C = D.cols;
+  ROWS = D.rows.map(a => { const r = {}; C.forEach((k, i) => { r[k] = a[i]; }); r.s = r.sym; r.n = r.name; r.tv = r.sym.replace(/[^A-Z0-9&]/g, "_"); r.px0 = r.px; return r; });
+  BY = {}; ROWS.forEach(r => { BY[r.sym] = r; });
+  recalcAll();
+}
+
+/* ============================================================ valuation engine
+   Everything that depends on the price is worked out here, so it follows the live price and your own assumptions.
+   tests/check_research.py repeats these formulas in Python. */
+const RDV = {
+  OMEGA: 0.6,       // share of excess return that survives each year after year 5 (residual-income fade)
+  mosDefault(r) { return !isNum(r.qual) ? 40 : r.qual >= 7.5 ? 20 : r.qual >= 6 ? 30 : 40; },
+  asm(r, ov) {
+    const o = ov || {}, pick = (a, b) => (a || b).map((x, i) => isNum(a && a[i]) ? a[i] : b[i]);
+    return { g: pick(o.g, [r.g0, r.g1, r.g2]), m: pick(o.m, [r.m1, r.m2, r.m3]), ex: pick(o.ex, r.evx || [null, null, null]), roe: pick(o.roe, [r.roe0, r.roe1, r.roe2]),
+      r: isNum(o.r) ? o.r : r.r, mos: isNum(o.mos) ? o.mos : RDV.mosDefault(r), tg: isNum(o.tg) ? o.tg : D.meta.terminal_g, pay: isNum(r.pay) ? r.pay : 0 };
+  },
+  epsCagr(r, A, k) {            // 5-year EPS growth (fraction) from sales growth and the margin path
+    if (r.loss || !isNum(r.m0) || r.m0 <= 0 || !isNum(A.m[k]) || !isNum(A.g[k])) return null;
+    return Math.pow(Math.pow(1 + A.g[k] / 100, 5) * clamp(A.m[k] / r.m0, 0.3, 2.5), 0.2) - 1;
+  },
+  vEarn(eps0, c, exit, rr, pay) { let v = eps0 * Math.pow(1 + c, 5) * exit / Math.pow(1 + rr, 5); for (let t = 1; t <= 5; t++) v += eps0 * Math.pow(1 + c, t) * pay / Math.pow(1 + rr, t); return v; },
+  vDcf(fcf0, c, rr, tg, nd, sh) {
+    if (rr <= tg + 0.01) return null;
+    let ev = 0, f = fcf0; for (let t = 1; t <= 5; t++) { f *= 1 + c; ev += f / Math.pow(1 + rr, t); }
+    ev += f * (1 + tg) / (rr - tg) / Math.pow(1 + rr, 5);
+    return (ev - (nd || 0)) * 1e7 / sh;
+  },
+  vResid(bv, roe, rr, pay) {
+    let b = bv, v = bv, ri = 0; for (let t = 1; t <= 5; t++) { ri = (roe - rr) * b; v += ri / Math.pow(1 + rr, t); b *= 1 + roe * (1 - pay); }
+    v += ri * RDV.OMEGA / (1 + rr - RDV.OMEGA) / Math.pow(1 + rr, 5); return v;
+  },
+  implied(r, A, px) {           // EPS growth the price needs, at the base exit multiple and discount rate
+    if (!(r.eps > 0) || !isNum(A.ex[1]) || !(px > 0)) return null;
+    let lo = -0.5, hi = 1.0; const f = c => RDV.vEarn(r.eps, c, A.ex[1], A.r / 100, A.pay) - px;
+    if (f(lo) > 0) return lo; if (f(hi) < 0) return hi;
+    for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (f(mid) > 0) hi = mid; else lo = mid; }
+    return (lo + hi) / 2;
+  },
+  pctile(pq, pe) {              // where today's P/E sits in its own five-year range (0-100)
+    if (!pq || !isNum(pe) || pe <= 0) return null;
+    const xs = pq.slice(0, 7), ps = [0, 10, 25, 50, 75, 90, 100];
+    if (pe <= xs[0]) return 0; if (pe >= xs[6]) return 100;
+    for (let i = 1; i < 7; i++) if (pe <= xs[i]) return xs[i] === xs[i - 1] ? ps[i] : ps[i - 1] + (ps[i] - ps[i - 1]) * (pe - xs[i - 1]) / (xs[i] - xs[i - 1]);
+    return 100;
+  },
+  value(r, px, ov) {
+    const A = RDV.asm(r, ov), rr = A.r / 100, tg = A.tg / 100;
+    const M = { E: [null, null, null], D: [null, null, null], H: [null, null, null], B: [null, null, null] }, cg = [0, 1, 2].map(k => RDV.epsCagr(r, A, k));
+    for (let k = 0; k < 3; k++) {
+      const c = cg[k];
+      if (c != null && r.eps > 0 && isNum(A.ex[k])) M.E[k] = RDV.vEarn(r.eps, c, A.ex[k], rr, A.pay);
+      if (!r.fin && isNum(r.fcf0) && r.fcf0 > 0 && r.sh > 0) M.D[k] = RDV.vDcf(r.fcf0, c != null ? c : (isNum(A.g[k]) ? A.g[k] / 100 : 0), rr, tg, r.nd, r.sh);
+      if (c != null && r.eps > 0 && r.pq && r.hq) M.H[k] = r.eps * (1 + c) * r.pq[2 + k];
+      if (r.fin && r.bv > 0 && isNum(A.roe[k])) M.B[k] = RDV.vResid(r.bv, A.roe[k] / 100, rr, A.pay);
+    }
+    // a method counts only if its base case gives a positive value; then a negative bear case is floored at zero, so each scenario averages the same methods
+    for (const m of ["D", "B"]) M[m] = M[m][1] > 0 ? M[m].map(v => v == null ? null : Math.max(0, v)) : [null, null, null];
+    const val = [0, 1, 2].map(k => mean(["E", "D", "H", "B"].map(m => M[m][k])));
+    const fair = val[1], up = val.map(v => isNum(v) && px > 0 ? (v / px - 1) * 100 : null);
+    const pe = r.eps > 0 && px > 0 ? px / r.eps : null, pb = r.bv > 0 && px > 0 ? px / r.bv : null, mcap = isNum(r.mcap) && r.px0 > 0 ? r.mcap * px / r.px0 : r.mcap;
+    const imp = RDV.implied(r, A, px), pc = RDV.pctile(r.pq, pe), gsec = D.meta.gsec;
+    const fy = !r.fin && isNum(r.fcfy) && mcap > 0 ? r.fcfy / mcap * 100 : null, ey = pe ? 100 / pe : null;
+    const P = [];
+    const add = (k, v, s, w, n) => P.push({ k, v, s, w, n });
+    add("Upside to base-case value", isNum(up[1]) ? pctT(up[1], 0) : "no value", lin(up[1], -40, 40), 3, "0 at 40% above fair value, 10 at 40% below");
+    add("Bear-case value vs price", isNum(up[0]) ? pctT(up[0], 0) : "no value", lin(up[0], -60, -10), 1.5, "how far the price would be above a disappointing outcome");
+    add("P/E vs its own 5-year range", isNum(pc) ? `${pe.toFixed(1)}x · ${pc.toFixed(0)}th percentile` : "no history", lin(pc, 90, 20), 1.5, "month-end P/E on trailing earnings as known at the time");
+    const rel = pe && r.pei > 0 ? pe / r.pei : null;
+    add("P/E vs industry median", rel ? `${pe.toFixed(1)}x vs ${r.pei.toFixed(1)}x` : "n/a", lin(rel, 1.8, 0.6), 1, "companies above ₹500 cr in the same industry");
+    if (r.fin) add("Earnings yield vs 10-year G-sec", isNum(ey) ? `${ey.toFixed(1)}% vs ${gsec.toFixed(1)}%` : "n/a", lin(ey, 0.5 * gsec, 1.6 * gsec), 1, "profit per ₹100 of price against the risk-free yield");
+    else add("Free-cash-flow yield vs 10-year G-sec", isNum(fy) ? `${fy.toFixed(1)}% vs ${gsec.toFixed(1)}%` : "n/a", lin(fy, 0, 1.2 * gsec), 1, "last year's free cash flow ÷ market value");
+    const gap = imp != null && cg[1] != null ? (imp - cg[1]) * 100 : null;
+    add("Growth the price needs vs base case", gap != null ? `${(imp * 100).toFixed(0)}% vs ${(cg[1] * 100).toFixed(0)}% a year` : "n/a", lin(gap, 10, -5), 2, "EPS growth for five years that justifies today's price at the base exit multiple");
+    const have = P.filter(p => p.s != null), wsum = have.reduce((s, p) => s + p.w, 0);
+    let vs = wsum >= 4 ? have.reduce((s, p) => s + p.s * p.w, 0) / wsum : null;
+    if (!isNum(fair)) vs = 2;                         // nothing to value: treated as expensive, said plainly on the page
+    vs = isNum(vs) ? Math.round(vs * 10) / 10 : null;
+    const ratio = isNum(fair) && fair > 0 ? px / fair : null;
+    const label = ratio == null ? "No reliable value" : ratio <= 0.8 ? "Undervalued" : ratio <= 1.1 ? "Fairly valued" : ratio <= 1.4 ? "Expensive" : "Very expensive";
+    return { A, M, cg, val, up, fair, entry: isNum(fair) ? fair * (1 - A.mos / 100) : null, pe, pb, mcap, imp, pc, fy, ey, P, vs, label, ratio, gap, px };
+  },
+  total(r, vs) {
+    const S = { biz: r.biz, fin: r.fq, gov: r.gov, gro: r.gro, val: vs, comp: r.cmp };
+    let w = 0, t = 0; for (const k in WT) if (isNum(S[k])) { w += WT[k]; t += WT[k] * S[k]; }
+    return { S, total: w ? Math.round(t / w * 10) : null, cover: w };
+  },
+  classify(r, V, tot) {
+    if (r.veto === 2) return ["Avoid", "a veto is in force"];
+    if (!isNum(tot) || tot < 40) return ["Avoid", "the overall score is below 40"];
+    if (r.loss || (isNum(r.fq) && r.fq < 3.5) || (r.mcap < 1000 && isNum(r.qual) && r.qual < 5)) return ["Speculative investment", r.oneoff ? "the last twelve months' profit did not come from operations" : r.loss ? "there was no profit over the last twelve months" : "financial quality is weak"];
+    if (r.biz >= 7.5 && r.fq >= 7 && r.gov >= 6.5 && r.comp5 >= 4) return ["High-quality compounder", `it passes ${r.comp5} of 5 compounder tests with strong business, financial and governance scores`];
+    if (r.cyc === "c") return ["Cyclical opportunity", "earnings follow an industry cycle"];
+    if (r.gro >= 6.5 && r.gro >= (V.vs || 0)) return ["Growth opportunity", "the growth score leads"];
+    if (V.vs >= 6) return ["Value opportunity", "the valuation score leads"];
+    if ((r.gro || 0) < 5 && (V.vs || 0) < 5 && !(isNum(r.qual) && r.qual >= 6)) return ["Avoid", "neither growth nor valuation offers an opportunity at this price, and quality is not high enough to wait for"];
+    const weak = (r.gro || 0) < 5 && (V.vs || 0) < 5 ? ", though neither stands out at today's price" : "";
+    return (r.gro || 0) >= (V.vs || 0) ? ["Growth opportunity", "growth scores above valuation" + weak] : ["Value opportunity", "valuation scores above growth" + weak];
+  },
+  decide(r, V, tot, cls) {
+    if (r.veto === 2) return ["Avoid", "A serious governance, accounting or solvency finding acts as a veto, whatever the score."];
+    if (!isNum(tot)) return ["Avoid", "Too little data to score."];
+    if (tot < 45 || (isNum(r.qual) && r.qual < 4.5)) return ["Avoid", tot < 45 ? `Overall score ${tot}/100 is below 45.` : `Business, financial and governance quality average only ${r.qual}/10.`];
+    if (cls === "Avoid") return ["Avoid", "Neither growth nor valuation offers an opportunity at this price, and quality is not high enough to wait for."];
+    const px = V.px;
+    if (tot >= 68 && r.veto === 0 && r.gov >= 6 && V.vs >= 6 && isNum(V.entry) && px <= V.entry * 1.08) return ["Buy", `Score ${tot}/100, no serious finding, and the price is at or near the level that leaves a ${V.A.mos}% margin of safety.`];
+    if (tot >= 60 && isNum(V.fair) && px <= V.fair * 1.15) return ["Hold", `Score ${tot}/100 and the price is within 15% of base-case value: fine to own, not cheap enough for a margin of safety.`];
+    if ((isNum(r.qual) && r.qual >= 6) || tot >= 55) return ["Watchlist", isNum(V.entry) ? `A business worth following, but the price is above the range that protects the downside. Wait for about ${rs(V.entry)}.` : "A business worth following, but there is no reliable value to anchor a purchase yet."];
+    return ["Avoid", `Score ${tot}/100 with average quality ${isNum(r.qual) ? r.qual : "n/a"}/10 does not justify the risk.`];
+  },
+};
+window.RDV = RDV;
+const pxOf = r => r.px;
+function recalc(r) {
+  const V = RDV.value(r, pxOf(r), OV[r.sym]), T = RDV.total(r, V.vs), c = RDV.classify(r, V, T.total), d = RDV.decide(r, V, T.total, c[0]);
+  r.V = V; r.T = T; r.tot = T.total; r.vs = V.vs; r.cls = c[0]; r.clsWhy = c[1]; r.dec = d[0]; r.decWhy = d[1]; r.up = V.up[1]; r.fair = V.fair; r.entry = V.entry; r.pen = V.pe; r.ov = !!OV[r.sym];
+  return r;
+}
+function recalcAll() { ROWS.forEach(recalc); }
+
+/* ============================================================ COVERAGE */
+const ST = Object.assign({ uni: "ALL", sec: "", cls: "", min: 0, dec: [], noVeto: false, below: false }, LS.get("st", {}));
+const saveST = () => LS.set("st", ST);
+const DECS = ["Buy", "Hold", "Watchlist", "Avoid"];
+const CLASSES = ["High-quality compounder", "Growth opportunity", "Cyclical opportunity", "Value opportunity", "Speculative investment", "Avoid"];
+function inUni(r, u) { if (u === "ALL") return true; if (u === "WATCH") return WATCH.has(r.sym); const b = D.meta.index_bits.indexOf(u); return b >= 0 && (r.idx >> b) & 1; }
+function covRows() {
+  return ROWS.filter(r => inUni(r, ST.uni) && (!ST.sec || r.sector === ST.sec) && (!ST.cls || r.cls === ST.cls) && (!ST.min || (r.tot || 0) >= ST.min)
+    && (!ST.dec.length || ST.dec.includes(r.dec)) && (!ST.noVeto || r.veto < 2) && (!ST.below || (isNum(r.up) && r.up > 0)));
+}
+const decH = (d, big) => `<span class="dec ${d}${big ? " big" : ""}">${d}</span>`;
+const vetoH = r => r.veto === 2 ? '<span class="veto" title="Serious governance, accounting or solvency finding: the decision is Avoid whatever the score">VETO</span>' : r.veto === 1 ? '<span class="veto m" title="One serious finding: governance score capped, one more triggers the veto">FLAG</span>' : "";
+const COV_COLS = [
+  { k: "sym", l: "Company", cls: "l", asc: true, f: r => `${starH(r.sym)} <span class="symb">${esc(r.sym)}</span>${vetoH(r)}${r.ov ? '<span class="tag A" title="Uses your own scenario assumptions">yours</span>' : ""}<span class="nm">${esc(r.name)}</span>`, csv: r => r.sym },
+  { k: "name", l: "Name", cls: "l", hide: true, csv: r => r.name },
+  { k: "sector", l: "Sector", cls: "l", asc: true, f: r => `<span class="sub">${esc(r.sector)}</span>` },
+  { k: "tot", l: "Score /100", title: "Business 20 · Financial 20 · Governance 15 · Growth 15 · Valuation 20 · Peers 10", f: r => isNum(r.tot) ? `<div class="tot"><b>${r.tot}</b><div class="bar"><i style="width:${r.tot}%;background:${r.veto === 2 ? "var(--neg)" : "var(--accent)"}"></i></div></div>` : "–" },
+  { k: "dec", l: "Decision", cls: "c", sv: r => DECS.indexOf(r.dec), asc: true, f: r => decH(r.dec), csv: r => r.dec },
+  { k: "cls", l: "Type", cls: "l", asc: true, f: r => `<span class="cls">${esc(r.cls)}</span>` },
+  { k: "biz", l: "Business", cls: "c", f: r => scBadge(r.biz) }, { k: "fq", l: "Financial", cls: "c", f: r => scBadge(r.fq) }, { k: "gov", l: "Governance", cls: "c", f: r => scBadge(r.gov) },
+  { k: "gro", l: "Growth", cls: "c", f: r => scBadge(r.gro) }, { k: "vs", l: "Valuation", cls: "c", f: r => scBadge(r.vs) }, { k: "cmp", l: "Peers", cls: "c", f: r => scBadge(r.cmp) },
+  { k: "px", l: "Price", f: r => fmtPx(r.px) }, { k: "fair", l: "Base value", title: "Base-case value per share (see the company report for the method and assumptions)", f: r => isNum(r.fair) ? fmtPx(r.fair) : '<span class="na">–</span>', csv: r => r2(r.fair) },
+  { k: "up", l: "Upside", f: r => pct(r.up, 0), csv: r => r1(r.up) }, { k: "entry", l: "Entry price", title: "Base value less the margin of safety", f: r => isNum(r.entry) ? fmtPx(r.entry) : '<span class="na">–</span>', csv: r => r2(r.entry) },
+  { k: "pen", l: "P/E", f: r => num(r.pen, 1), csv: r => r1(r.pen) }, { k: "roe", l: "ROE %", f: r => num(r.roe, 1) }, { k: "g5", l: "Sales CAGR %", title: "5-year (3-year if shorter) sales growth", f: r => num(r.g5, 1) },
+  { k: "ts", l: "Tech", title: "Technical structure 0-10 (not part of the score)", cls: "c", f: r => scBadge(r.ts) },
+  { k: "mcap", l: "M-cap ₹ cr", f: r => isNum(r.V.mcap) ? Math.round(r.V.mcap).toLocaleString("en-IN") : "–", sv: r => r.V.mcap, csv: r => Math.round(r.V.mcap) },
+];
+function renderCov() {
+  const rows = covRows(), n = rows.length, by = d => rows.filter(r => r.dec === d).length;
+  const tots = rows.map(r => r.tot).filter(isNum).sort((a, b) => a - b);
+  $("#covTiles").innerHTML = [["Companies", n.toLocaleString("en-IN"), ST.uni === "ALL" ? "all liquid NSE stocks" : uniLabel(ST.uni)], ["Buy", by("Buy"), "quality with a margin of safety"], ["Hold", by("Hold"), "fairly priced quality"],
+    ["Watchlist", by("Watchlist"), "good business, wait for price"], ["Avoid", by("Avoid"), `${rows.filter(r => r.veto === 2).length} by veto`], ["Median score", tots.length ? tots[tots.length >> 1] : "–", "out of 100"]]
+    .map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("#covHead").innerHTML = `Coverage <span class="sub">${n.toLocaleString("en-IN")} companies · click a row for the full report · prices ${LV.state === "live" || LV.state === "after" ? "live " + esc(LV.time || "") + " IST (~15 min delayed)" : "at the NSE close of " + fmtDate(D.meta.nse_date)}</span>`;
+  table("covTable", rows, COV_COLS.filter(c => !c.hide), { sort: "tot", dir: -1, more: "covMore", limit: 100 });
+}
+const uniLabel = u => u === "ALL" ? "All liquid NSE stocks" : u === "WATCH" ? "★ My watchlist" : u;
+function wireCov() {
+  $("#fUni").innerHTML = [["ALL", "All liquid NSE stocks"]].concat(D.meta.index_bits.map(b => [b, b]), [["WATCH", "★ My watchlist"]]).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+  $("#fSec").innerHTML = '<option value="">All sectors</option>' + [...new Set(ROWS.map(r => r.sector))].sort().map(s => `<option>${esc(s)}</option>`).join("");
+  $("#fCls").innerHTML = '<option value="">All types</option>' + CLASSES.map(s => `<option>${esc(s)}</option>`).join("");
+  $("#fUni").value = ST.uni; $("#fSec").value = ST.sec; $("#fCls").value = ST.cls; $("#fMin").value = ST.min; $("#fNoVeto").checked = ST.noVeto; $("#fBelow").checked = ST.below;
+  if ($("#fUni").value !== ST.uni) { ST.uni = "ALL"; $("#fUni").value = "ALL"; }
+  const chips = () => { $("#fDec").innerHTML = DECS.map(d => `<button class="chip${ST.dec.includes(d) ? " on" : ""}" data-d="${d}">${d}</button>`).join(""); $$("#fDec .chip").forEach(b => b.onclick = () => { const d = b.dataset.d; ST.dec = ST.dec.includes(d) ? ST.dec.filter(x => x !== d) : ST.dec.concat(d); saveST(); chips(); renderCov(); }); };
+  chips();
+  const on = (id, key, get) => { $("#" + id).onchange = e => { ST[key] = get(e.target); saveST(); renderCov(); }; };
+  on("fUni", "uni", t => t.value); on("fSec", "sec", t => t.value); on("fCls", "cls", t => t.value); on("fMin", "min", t => clamp(+t.value || 0, 0, 100)); on("fNoVeto", "noVeto", t => t.checked); on("fBelow", "below", t => t.checked);
+  $("#covCsv").onclick = () => downloadCsv(`research-coverage-${D.meta.nse_date}.csv`, (TBL.covTable && TBL.covTable.data) || covRows(), COV_COLS);
+}
+
+/* ============================================================ report files and chart bars */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(str) { const b = new TextEncoder().encode(str); let c = 0xFFFFFFFF; for (const x of b) c = CRC_T[(c ^ x) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+const RSH = {}, RWAIT = {}, SHARD = {}, SWAIT = {};
+function shardLoad(store, wait, k, src, done) {
+  if (store[k]) return done();
+  const first = !wait[k]; (wait[k] = wait[k] || []).push(done);
+  if (!first) return;
+  const sc = document.createElement("script"); sc.src = src;
+  sc.onerror = () => { const w = wait[k] || []; wait[k] = null; w.forEach(f => f()); };
+  document.body.appendChild(sc);
+}
+window.RD_HIST_CB = (k, obj) => { RSH[k] = obj; (RWAIT[k] || []).splice(0).forEach(f => f()); };
+window.MO_HIST_CB = (k, obj) => { SHARD[k] = obj; (SWAIT[k] || []).splice(0).forEach(f => f()); };
+function loadDetail(sym, cb) { const n = D.meta.shards || 128, k = crc32(sym) % n; shardLoad(RSH, RWAIT, k, `rd-hist/h${String(k).padStart(3, "0")}.js?v=${encodeURIComponent(D.meta.generated)}`, () => cb(RSH[k] ? RSH[k].s[sym] || null : null)); }
+function loadBars(sym, cb) { const k = crc32(sym) % 128; shardLoad(SHARD, SWAIT, k, `mo-hist/h${String(k).padStart(3, "0")}.js?v=${encodeURIComponent(D.meta.nse_date)}`, () => cb(SHARD[k] ? SHARD[k].s[sym] || null : null)); }
+function decodeBars(p, i0, tIdx) {   // closes as running paise deltas, o/h/l relative, volume = round(20 ln(1+v))
+  const B = { t: [], d: [], o: [], h: [], l: [], c: [], v: [] };
+  let c = null;
+  p.c.forEach((dc, k) => {
+    if (dc == null) return;
+    c = c == null ? dc : c + dc;
+    const t = tIdx ? tIdx[k] : i0 + k;
+    B.t.push(t); B.d.push(DATES[t]); B.c.push(c / 100); B.o.push((c + p.o[k]) / 100); B.h.push((c + p.h[k]) / 100); B.l.push((c + p.l[k]) / 100); B.v.push(Math.expm1((p.v[k] || 0) / 20));
+  });
+  return B;
+}
+function weeklyT(w) { const out = []; let t = 0; (w.t || []).forEach((x, k) => { t = k === 0 ? x : t + x; out.push(t); }); return out; }
+function smaArr(c, n) { const out = []; let s = 0; for (let i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; out.push(i >= n - 1 ? s / n : null); } return out; }
+
+/* ============================================================ COMPANY REPORT */
+const REP = { sym: null, d: null, bars: null, tf: LS.get("tf", "D"), rng: LS.get("rng", "1Y") };
+function openStock(sym) { if (!sym) return; App.sym = sym; LS.set("sym", sym); setTab("report"); window.scrollTo(0, 0); }
+const li = a => a.map(t => `<li>${esc(t)}</li>`).join("");
+const tagB = b => b ? `<span class="tag ${b}" title="${{ R: "Reported by the source", C: "Calculated on this page from reported figures", A: "An assumption of this model" }[b]}">${b}</span>` : "";
+function compTable(parts, extra) {
+  const rows = parts.concat(extra || []);
+  return `<div class="tablewrap free"><table class="cmp"><thead><tr><th class="l">What is measured</th><th class="l">Reading</th><th class="c">Score</th><th>Weight</th></tr></thead><tbody>` +
+    rows.map(p => `<tr><td class="l">${esc(p.k)}${tagB(p.b)}${p.n ? `<span class="why">${esc(p.n)}</span>` : ""}</td><td class="l v">${esc(p.v)}</td><td class="c">${scBadge(p.s)}</td><td>${p.w}</td></tr>`).join("") + "</tbody></table></div>";
+}
+const secH = (n, id, title, score, extra) => `<h2 class="sech" id="s-${id}"><span class="n">${n}</span>${title}<span class="ss">${extra || ""}${score !== undefined ? `score ${scBadge(score)} / 10` : ""}</span></h2>`;
+function renderReport() {
+  const sym = App.sym || LS.get("sym", null), r = sym && BY[sym];
+  if (!r) { $("#rep").innerHTML = `<div class="empty">${sym ? esc(sym) + " is not covered (not liquid enough, not traded recently, or no fundamentals in the feed). " : ""}Pick a company from Coverage, or type a name in the search box.</div>`; return; }
+  App.sym = sym;
+  if (location.hash !== "#s=" + encodeURIComponent(sym)) history.replaceState(null, "", "#s=" + encodeURIComponent(sym));
+  if (REP.sym === sym && REP.d) return drawReport();
+  REP.sym = sym; REP.d = null; REP.bars = null;
+  $("#rep").innerHTML = '<div class="loading">Loading the report…</div>';
+  loadDetail(sym, d => { if (App.sym !== sym) return; if (!d) { $("#rep").innerHTML = '<div class="empty">The report file for this company could not be loaded. Reload the page; if it stays missing, the last data build did not finish.</div>'; return; } REP.d = d; drawReport(); });
+}
+function priceLine(r) {
+  const live = LV.state === "live" || LV.state === "after";
+  return live && r.px !== r.px0 ? `live ${esc(LV.time || "")} IST on ${fmtDate(LV.date)}, about 15 min delayed` : `NSE close of ${fmtDate(REP.d ? REP.d.tech.d : D.meta.nse_date)}`;
+}
+function thesis(r, d) {          // three reasons for, three against, each from a number or a filing
+  const V = r.V, pro = [], con = [];
+  d.hard.concat(d.major).forEach(t => con.push(t));
+  if (isNum(V.up[1]) && V.up[1] >= 15) pro.push(`The price is ${Math.round(V.up[1])}% below the base-case value of ${rs(V.fair)}.`);
+  if (r.comp5 >= 4) pro.push(`Passes ${r.comp5} of the 5 compounder tests (returns, growth, cash, debt, stability).`);
+  d.strong.forEach(t => pro.push(t)); d.pos.forEach(t => pro.push(t));
+  if (d.gs.drivers.length) pro.push(d.gs.drivers[0]);
+  if (isNum(V.up[1]) && V.up[1] <= -15) con.push(`The price is ${Math.round(-V.up[1])}% above the base-case value of ${rs(V.fair)}.`);
+  if (V.gap != null && V.gap > 5) con.push(`Today's price needs EPS to grow about ${(V.imp * 100).toFixed(0)}% a year for five years; the base case is ${(V.cg[1] * 100).toFixed(0)}%.`);
+  d.red.forEach(t => con.push(t)); d.warn.forEach(t => con.push(t));
+  if (!isNum(V.fair)) con.push("No reliable value can be calculated from current earnings or cash flow.");
+  if (!con.length && d.risks.length) con.push(d.risks[0].what);
+  const uniq = a => [...new Set(a)];
+  return { pro: uniq(pro).slice(0, 3), con: uniq(con).slice(0, 3), proAll: uniq(pro), conAll: uniq(con) };
+}
+function techView(r, d) {
+  const t = d.tech, st = t.stage, ph = { 1: "accumulation (basing)", 2: "markup (uptrend)", 3: "distribution (topping)", 4: "markdown (downtrend)" }[st] || "not enough history";
+  const up = t.score >= 6.5 && st === 2, dn = t.score <= 3.5 || st === 4;
+  let msg;
+  if (r.dec === "Buy" || r.dec === "Hold") msg = up ? "Price action confirms the fundamental view." : dn ? "Price action contradicts the fundamental view: the market is not yet agreeing. Entry timing argues for patience." : "Price action is neutral: it neither confirms nor contradicts the fundamental view.";
+  else if (r.dec === "Avoid") msg = dn ? "Price action confirms the cautious view." : up ? "Price action is strong despite the weak fundamental score: momentum, not value, is driving it." : "Price action is neutral.";
+  else msg = up ? "The share is in an uptrend while the price is above the entry range: attractive business, poor entry timing for a value buyer." : dn ? "The share is falling towards the entry range: watch for a base before acting." : "Price action is neutral while you wait for the entry price.";
+  return { ph, msg, up, dn };
+}
+function allRisks(r, d) {
+  const V = r.V, R = d.risks.slice();
+  if (isNum(V.fair)) {
+    const sev = V.ratio <= 1 ? 2.5 : clamp(3.5 + (V.ratio - 1) * 8, 3.5, 9.5), med = r.pq ? r.pq[3] : null;
+    R.push({ sev, cat: "Valuation", t: "Valuation leaves little room for error",
+      what: `At ${rs(V.px)} the share trades at ${V.pe ? V.pe.toFixed(1) + "x earnings" : "no P/E (no profit)"}${isNum(V.pc) ? `, the ${V.pc.toFixed(0)}th percentile of its own five-year range` : ""}; base-case value is ${rs(V.fair)}.`,
+      impact: `Bear-case value is ${rs(V.val[0])} (${pctT(V.up[0], 0)})` + (med && V.pe ? `; a return to its own median P/E of ${med.toFixed(1)}x alone would move the price ${pctT((med / V.pe - 1) * 100, 0)}.` : "."),
+      watch: "P/E against its own band, analysts' estimate revisions, the growth the price needs against delivered growth.", inval: "Two quarters of growth below the base case while the multiple stays above its five-year median." });
+  } else R.push({ sev: 7, cat: "Valuation", t: "No earnings-based anchor for value", what: "With no profit and no dependable free cash flow there is no calculated value: the price rests on expectations.", impact: "Prices without an anchor can fall a long way when sentiment turns.", watch: "The first profitable quarters, cash burn, fund raising.", inval: "Losses continuing with more dilution." });
+  return R.sort((a, b) => b.sev - a.sev).slice(0, 5);
+}
+function drawReport() {
+  const r = BY[REP.sym], d = REP.d; if (!r || !d) return;
+  recalc(r);
+  const V = r.V, T = r.T, id = d.id, th = thesis(r, d), tv = techView(r, d), k = d.k, fin = !!r.fin;
+  const dialCls = r.veto === 2 || r.tot < 45 ? "bad" : r.tot < 60 ? "mid" : "";
+  const tvs = id.tv || r.tv;
+  const links = `<a class="btn sm" target="_blank" rel="noopener" href="https://in.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(tvs)}">TradingView ↗</a>
+    <a class="btn sm" target="_blank" rel="noopener" href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(r.sym)}">NSE filings ↗</a>
+    <a class="btn sm" target="_blank" rel="noopener" href="https://www.screener.in/company/${encodeURIComponent(r.sym)}/consolidated/">Screener ↗</a>
+    <a class="btn sm" href="swinglab.html#s=${encodeURIComponent(r.sym)}">Swing Lab ↗</a><a class="btn sm" href="momentum.html#s=${encodeURIComponent(r.sym)}">Momentum ↗</a>`;
+  let h = `<div class="rhead">
+    <div class="dial ${dialCls}" style="--p:${r.tot || 0}"><div><b>${isNum(r.tot) ? r.tot : "–"}</b><span>out of 100</span></div></div>
+    <div style="flex:1;min-width:260px">
+      <h2>${esc(id.name)} <span class="sub">NSE: ${esc(r.sym)}</span> ${starH(r.sym)} ${decH(r.dec, true)} ${vetoH(r)}</h2>
+      <div class="rline"><span class="px" style="color:var(--ink)">${rs(V.px)}</span><span>${priceLine(r)}</span><span>Type <b>${esc(r.cls)}</b></span><span>M-cap <b>${crL(V.mcap)}</b></span><span>${esc(id.sector)} · ${esc(id.industry)}</span></div>
+      <div class="rline"><span>Base value <b>${rs(V.fair)}</b> ${isNum(V.up[1]) ? "(" + pct(V.up[1], 0) + ")" : ""}</span><span>Bear <b>${rs(V.val[0])}</b></span><span>Bull <b>${rs(V.val[2])}</b></span><span>Entry price <b>${rs(V.entry)}</b> <span class="sub">(${V.A.mos}% margin of safety)</span></span><span><b>${esc(V.label)}</b></span>${r.ov ? '<span class="tag A">your assumptions</span>' : ""}</div>
+      <div class="rline noprint">${links}<span class="spacer"></span><button class="btn sm" id="rBrief" title="Copy your research prompt with this company's data pack, ready to paste into Claude">Copy brief for Claude</button><button class="btn sm" id="rPrint">Print / PDF</button></div>
+    </div></div>`;
+  h += `<div class="rnav noprint">` + [["sum", "Summary"], ["biz", "1 Business"], ["fin", "2 Financials"], ["gov", "3 Governance"], ["gro", "4 Growth"], ["val", "5 Valuation"], ["peer", "6 Peers"], ["tech", "7 Technicals"], ["risk", "8 Risks"], ["ver", "9 Verdict"], ["brief", "Claude brief"]]
+    .map(([a, b]) => `<button class="chip" data-go="${a}">${b}</button>`).join("") + "</div>";
+  if (r.veto) h += `<div class="vetobar${r.veto === 1 ? " m" : ""}"><b>${r.veto === 2 ? "Investment veto: the decision is Avoid, whatever the score." : "Serious finding: one more of this kind triggers the veto."}</b>${d.hard.concat(d.major).map(esc).join("<br>")}</div>`;
+
+  /* ---- executive summary */
+  const wrows = [["biz", "Business quality", r.biz], ["fin", "Financial health", r.fq], ["gov", "Management & governance", r.gov], ["gro", "Growth opportunity", r.gro], ["val", "Valuation", r.vs], ["comp", "Competitive positioning", r.cmp]];
+  const ffLo = Math.min(...[V.val[0], V.px, V.entry].filter(isNum)) * 0.9, ffHi = Math.max(...[V.val[2], V.px].filter(isNum)) * 1.08, ffp = x => clamp((x - ffLo) / (ffHi - ffLo) * 100, 0, 100);
+  h += `<div class="card sec"><h2 class="sech" id="s-sum">Executive summary <span class="ss">${fmtDate(D.meta.nse_date)} data · rule-based, see Methodology</span></h2><div class="cb">
+    <p class="lead"><b>${decH(r.dec)} ${esc(r.cls)}.</b> ${esc(r.decWhy)} ${esc(id.what)} ${esc(tv.msg)}</p>
+    <div class="two"><div class="box g"><h5>Biggest reasons to invest</h5><ul class="bl g">${li(th.pro.length ? th.pro : ["Nothing stands out in the numbers."])}</ul></div>
+      <div class="box r"><h5>Biggest reasons to avoid</h5><ul class="bl r">${li(th.con.length ? th.con : ["No serious weakness shows in the numbers; valuation and the open checks below still matter."])}</ul></div></div>
+    <div class="two" style="margin-top:12px"><div>
+      <div class="tablewrap free"><table class="fin"><thead><tr><th class="l">Section</th><th>Score /10</th><th>Weight</th><th>Points</th></tr></thead><tbody>
+      ${wrows.map(([kk, lab, s]) => `<tr><td class="l">${lab}</td><td>${scBadge(s)}</td><td>${WT[kk]}</td><td>${isNum(s) ? (s * WT[kk] / 10).toFixed(1) : "–"}</td></tr>`).join("")}
+      <tr class="b"><td class="l">Overall${T.cover < 100 ? ` <span class="sub">(scaled from ${T.cover} of 100 weight)</span>` : ""}</td><td></td><td>100</td><td>${isNum(r.tot) ? r.tot : "–"}</td></tr></tbody></table></div></div>
+      <div>${isNum(V.fair) ? `<div class="sub">Value range per share against the price</div><div class="ff"><i style="left:${ffp(V.val[0])}%;width:${Math.max(1, ffp(V.val[2]) - ffp(V.val[0]))}%"></i><u style="left:${ffp(V.fair)}%" title="Base value"></u><b style="left:${ffp(V.px)}%" title="Price"></b></div>
+        <div class="ffl"><span>Bear ${rs(V.val[0])}</span><span>Base ${rs(V.fair)}</span><span>Bull ${rs(V.val[2])}</span></div>
+        <div class="legend" style="margin-top:6px"><span><b style="display:inline-block;width:2px;height:11px;background:var(--ink);vertical-align:-1px"></b> price ${rs(V.px)}</span><span><b style="display:inline-block;width:3px;height:11px;background:var(--accent);vertical-align:-1px"></b> base value</span><span>entry ${rs(V.entry)}</span></div>` : '<div class="box"><h5>Value</h5>No earnings or dependable free cash flow to value. The valuation score is set to 2 of 10.</div>'}
+        <div class="kvl" style="margin-top:10px"><span>Technical structure <span class="sub">(not in the score)</span></span><span>${scBadge(r.ts)} · ${esc(tv.ph)}</span><span>Next results</span><span>${id.next_res ? fmtDate(id.next_res) : "–"}</span><span>Latest quarter in the numbers</span><span>${esc(id.last_q || "–")}</span></div></div></div>
+  </div></div>`;
+
+  /* ---- 1 business */
+  const tests = d.tests, nT = Object.values(tests).filter(Boolean).length;
+  const bizVerdict = r.biz >= 7.5 && nT >= 4 ? "On the numbers this looks like a potential long-term compounder: high returns that have lasted, growth, cash generation and a sound balance sheet." : r.biz >= 6 ? "A good business on the numbers, but not yet proven as a compounder: at least one of the tests below fails." : "An ordinary business on the numbers: returns, margins or consistency do not show a durable advantage.";
+  h += `<div class="card sec">${secH(1, "biz", "Business quality", r.biz)}<div class="cb">
+    <p class="lead">${esc(id.what)} ${bizVerdict}</p>
+    <div class="two"><div><div class="kvl"><span>Industry</span><span>${esc(id.industry)}</span><span>Industry structure</span><span>${CYC[r.cyc]}</span><span>Sales, last 12 months</span><span>${crL(k.rev_ttm)}</span>
+      <span>Share of listed-industry sales</span><span>${isNum(d.ind.share) ? d.ind.share.toFixed(1) + "% · #" + d.ind.rank + " of " + d.ind.n_all : "–"}</span><span>Employees</span><span>${isNum(id.emp) ? Math.round(id.emp).toLocaleString("en-IN") : "–"}</span>
+      <span>Indices</span><span>${esc((id.idx || []).slice(0, 3).join(", ") || "–")}</span></div>
+      <div class="box" style="margin-top:10px"><h5>What moves this industry</h5><ul class="bl q">${id.drivers.length ? id.drivers.map(x => `<li><b>${esc(x.name)}</b> ${x.eff > 0 ? "▲ helps when it rises / eases" : x.eff < 0 ? "▼ hurts" : "↕ cuts both ways"}: ${esc(x.why)}</li>`).join("") : "<li>No specific driver on file for this industry.</li>"}</ul></div></div>
+      <div><div class="box"><h5>Compounder tests · ${nT} of 5 passed</h5><ul class="chk">${Object.entries(tests).map(([t, ok]) => `<li class="${ok ? "y" : ""}">${esc(t)}</li>`).join("")}</ul></div>
+      <div class="box" style="margin-top:10px"><h5>Not in the numbers</h5><span class="note">Segment mix, customer retention, pricing power in contracts and what could disrupt the business over 5–10 years need the annual report and management commentary. The Claude brief below asks for exactly these.</span></div></div></div>
+    <h4 style="margin:14px 0 6px;font-size:13px">How the score is built</h4>${compTable(d.sc.biz.c)}
+  </div></div>`;
+
+  /* ---- 2 financial health */
+  const an = d.an, ny = an.fy.length, yrs = an.fy;
+  const g = a => a.map((x, i) => i && isNum(x) && isNum(a[i - 1]) && a[i - 1] > 0 ? (x / a[i - 1] - 1) * 100 : null);
+  const frow = (lab, a, f, cls) => `<tr class="${cls || ""}"><td class="l">${lab}</td>${a.map(x => `<td>${f(x)}</td>`).join("")}</tr>`;
+  const f0 = x => isNum(x) ? fmt(x, Math.abs(x) >= 100 ? 0 : 1) : '<span class="na">–</span>', f1 = x => num(x, 1), f2 = x => num(x, 2), fp = x => pct(x, 0);
+  const cagrCell = (a, b) => `<td>${pct(a, 1)}</td><td>${pct(b, 1)}</td>`;
+  h += `<div class="card sec">${secH(2, "fin", "Financial health", r.fq)}<div class="cb">
+    ${ny ? `<div class="tablewrap free"><table class="fin"><thead><tr><th class="l">₹ crore, consolidated where filed <span class="tag R">R</span></th>${yrs.map(y => `<th>${esc(y)}</th>`).join("")}</tr></thead><tbody>
+      ${frow("Sales", an.rev, f0, "b")}${frow("growth %", g(an.rev), fp, "g")}
+      ${fin ? "" : frow("EBITDA", an.ebitda, f0) + frow("EBITDA margin % <span class='tag C'>C</span>", an.em, f1, "g")}
+      ${frow("Net profit", an.pat, f0, "b")}${frow("net margin % <span class='tag C'>C</span>", an.nm, f1, "g")}${frow("EPS ₹", an.eps, f2)}${frow("Dividend per share ₹", an.dps, f2)}
+      ${fin ? "" : frow("Operating cash flow <span class='tag C'>C</span>", an.cfo, f0) + frow("Capex", an.capex, f0) + frow("Free cash flow", an.fcf, f0, "b")}
+      ${frow("Total debt", an.debt, f0)}${frow("Total assets", an.assets, f0)}${frow("Return on assets % <span class='tag C'>C</span>", an.roa, f1, "g")}
+      </tbody></table></div><div class="note" style="margin:6px 0 12px">Source: TradingView's feed of company filings, fiscal years ending ${MON[(id.fy_month || 3) - 1]}. Operating cash flow in the table is free cash flow plus capex (an approximation); the latest year's reported figure is in the ratios below.</div>` : '<div class="empty">No annual history in the feed for this company.</div>'}
+    <div class="two"><div class="chart mid" id="cAnn"></div><div class="chart mid" id="cQtr"></div></div>
+    <div class="three" style="margin-top:12px">
+      <div class="box"><h5>Growth (CAGR) <span class="tag C">C</span></h5><div class="tablewrap free"><table class="fin"><thead><tr><th class="l"></th><th>3 yrs</th><th>5 yrs</th></tr></thead><tbody>
+        <tr><td class="l">Sales</td>${cagrCell(k.rev_c3, k.rev_c5)}</tr>${fin ? "" : `<tr><td class="l">EBITDA</td>${cagrCell(k.ebitda_c3, k.ebitda_c5)}</tr>`}<tr><td class="l">Net profit</td>${cagrCell(k.pat_c3, k.pat_c5)}</tr><tr><td class="l">EPS</td>${cagrCell(k.eps_c3, k.eps_c5)}</tr></tbody></table></div>
+        <div class="kvl" style="margin-top:8px"><span>Sales, last 12 months</span><span>${pct(k.g_rev_ttm)}</span><span>Profit, last 12 months</span><span>${pct(k.g_pat_ttm)}</span><span>Latest quarter sales (yoy)</span><span>${pct(k.g_rev_q)}</span></div></div>
+      <div class="box"><h5>Returns and margins <span class="tag R">R</span></h5><div class="kvl"><span>ROE: last year / latest quarter</span><span>${pT(k.roe)} / ${pT(k.roe_q)}</span>${fin ? "" : `<span>ROCE: last year / latest quarter</span><span>${pT(k.roce)} / ${pT(k.roce_q)}</span>`}
+        <span>Return on assets, 5-yr avg <span class="tag C">C</span></span><span>${pT(k.roa_avg5, fin ? 2 : 1)}</span>${fin ? "" : `<span>EBITDA margin: now / 5-yr avg</span><span>${pT(k.em_ttm)} / ${pT(k.em_avg5)}</span>`}<span>Net margin: now / 5-yr avg</span><span>${pT(k.nm_ttm)} / ${pT(k.nm_avg5)}</span>
+        <span>Piotroski F-score</span><span>${isNum(k.pio) ? k.pio + " / 9" : "–"}</span>${isNum(k.altman) ? `<span>Altman Z-score</span><span>${k.altman.toFixed(1)}</span>` : ""}</div></div>
+      <div class="box"><h5>${fin ? "Balance sheet" : "Debt, cash and working capital"} <span class="tag R">R</span></h5><div class="kvl">${fin ? `<span>Total assets ÷ equity</span><span>${xT(k.lev)}</span><span>Total assets</span><span>${crL(k.assets)}</span><span>Equity</span><span>${crL(k.equity)}</span>` :
+        `<span>Net debt ÷ EBITDA</span><span>${isNum(k.nd_ebitda) ? (k.nd_ebitda <= 0 ? "net cash" : xT(k.nd_ebitda)) : "n/a"}</span><span>Debt ÷ equity</span><span>${xT(k.de, 2)}</span><span>Interest cover</span><span>${xT(k.icov)}</span><span>Current ratio</span><span>${xT(k.cur, 2)}</span>
+        <span>Debtor days: latest / year-end <span class="tag C">C</span></span><span>${num(k.dd_q, 0)} / ${num(k.dd_fy, 0)}</span><span>Inventory days: latest / year-end <span class="tag C">C</span></span><span>${num(k.id_q, 0)} / ${num(k.id_fy, 0)}</span>
+        <span>Operating cash flow ÷ profit (last year)</span><span>${isNum(k.cfo_pat) ? (k.cfo_pat * 100).toFixed(0) + "%" : "n/a"}</span><span>Accruals (Sloan ratio)</span><span>${pT(k.sloan)}</span>`}</div></div>
+    </div>
+    <div class="box" style="margin-top:12px"><h5>Capital allocation over ${d.kk.k5} years <span class="tag C">C</span></h5><div class="three">
+      <div class="kvl"><span>Profit earned</span><span>${crL(k.pat5)}</span>${fin ? "" : `<span>Capex spent</span><span>${crL(k.capex5)}</span><span>Free cash flow</span><span>${crL(k.fcf5)}</span>`}</div>
+      <div class="kvl"><span>Paid out as dividends</span><span>${pT(k.payout5, 0)} of EPS</span><span>Change in debt</span><span>${isNum(k.debt_chg5) ? (k.debt_chg5 >= 0 ? "+" : "−") + crL(Math.abs(k.debt_chg5)).replace("₹", "₹") : "–"}</span><span>Share count change</span><span>${pT(k.dilution5, 0, true)}</span></div>
+      <div class="kvl"><span>Return on retained earnings</span><span>${pT(k.rore)}</span>${fin ? "" : `<span>Extra EBITDA per ₹100 of capex</span><span>${isNum(k.inc_capex) ? "₹" + k.inc_capex.toFixed(0) : "n/a"}</span><span>Free cash flow ÷ profit</span><span>${isNum(k.fcf_pat5) ? (k.fcf_pat5 * 100).toFixed(0) + "%" : "n/a"}</span>`}</div></div>
+      <div class="note" style="margin-top:6px">${isNum(k.rore) ? (k.rore >= 15 ? "Retained profit has earned a satisfactory return: each ₹100 kept back added about ₹" + k.rore.toFixed(0) + " of yearly profit." : k.rore >= 8 ? "Retained profit has earned a modest return (₹" + k.rore.toFixed(0) + " of extra yearly profit per ₹100 kept)." : "Retained profit has earned a poor return: little extra profit for the capital kept in the business.") : "Not enough history to judge the return on retained earnings."}</div></div>
+    <div class="two" style="margin-top:12px"><div class="box g"><h5>Biggest financial strengths</h5><ul class="bl g">${li(d.strong.length ? d.strong : ["None stands out against the thresholds used."])}</ul></div>
+      <div class="box r"><h5>Red flags</h5><ul class="bl r">${li(d.red.length ? d.red : ["None against the thresholds used. Unusual income, capitalised expenses and related-party flows are not in the feed and are not checked."])}</ul></div></div>
+    <h4 style="margin:14px 0 6px;font-size:13px">How the score is built</h4>${compTable(d.sc.fin.c)}
+  </div></div>`;
+
+  /* ---- 3 governance */
+  const evRows = d.ev.slice().reverse();
+  const bad = new Set(["AUDR", "LATE", "IBC", "CDR", "OTS", "DEF", "DEFP", "FRD", "FRDE", "FOR", "SUSP", "CLR"]), good = new Set(["ORD", "CAP", "BUY"]);
+  const L = D.meta.ann_labels || {};
+  const fil = D.meta.filings || {};
+  const bfN = (fil.backfill || []).filter(x => x !== "cr").map(x => ({ shp: "shareholding patterns", ann: "announcements" }[x]));
+  h += `<div class="card sec">${secH(3, "gov", "Management & corporate governance", r.gov)}<div class="cb">
+    ${bfN.length ? `<div class="banner">NSE's ${bfN.join(" and ")} are still being downloaded (a few weeks per data run). Until they are complete this score rests on fewer components and a missing warning does not mean a clean record.</div>` : ""}
+    <div class="two"><div class="box g"><h5>Three positive indicators</h5><ul class="bl g">${li(d.pos.length ? d.pos : ["No clear positive in the filings and numbers checked."])}</ul></div>
+      <div class="box r"><h5>Three warning signs</h5><ul class="bl r">${li(d.warn.length ? d.warn : ["No warning in the filings and numbers checked."])}</ul></div></div>
+    <div class="two" style="margin-top:12px"><div><div class="chart small" id="cShp"></div></div>
+      <div><div class="kvl"><span>Credit rating <span class="tag R">R</span></span><span>${d.rat && d.rat.latest ? esc(d.rat.latest.g + " · " + d.rat.latest.a.split(" ")[0] + " · " + fmtDate(d.rat.latest.d)) : "no filing found"}</span>
+        <span>Rating changes (12 months)</span><span>${d.rat && d.rat.moves.length ? d.rat.moves.slice(-3).map(m => `${esc(m.from)} → ${esc(m.to)} <span class="${m.dir > 0 ? "pos" : "neg"}">${m.dir > 0 ? "▲" : "▼"}</span> ${fmtDate(m.d)}`).join("<br>") : "none"}</span>
+        <span>Exchange surveillance <span class="tag R">R</span></span><span>${d.sv.length ? esc(d.sv.map(x => x.code).join("; ")) : "not on any list"}</span>
+        <span>Latest results <span class="tag R">R</span></span><span>${id.last_res ? fmtDate(id.last_res) + (isNum(d.res_lag) ? ` · ${d.res_lag} days after the quarter` : "") : "–"}</span>
+        <span>Dividends paid without a break</span><span>${isNum(k.div_years) ? k.div_years + " yrs" : "–"}</span><span>Free float</span><span>${pT(k.float, 0)}</span></div>
+        <div class="box" style="margin-top:10px"><h5>Could not be checked here</h5><ul class="bl q">${li(d.unk)}</ul></div></div></div>
+    <h4 style="margin:14px 0 6px;font-size:13px">Filings in ${esc(fil.ann_per || "the last 12 months")} <span class="sub">governance, capital and business announcements on NSE${fil.ann_from ? " · stored from " + fmtDate(fil.ann_from) + " to " + fmtDate(fil.ann_to) : ""}${(fil.backfill || []).includes("ann") ? " · older months are still being downloaded" : ""}</span></h4>
+    ${evRows.length ? `<div class="tablewrap" style="max-height:300px"><table><thead><tr><th class="l">Date</th><th class="l">Type</th><th class="l">What was filed</th><th></th></tr></thead><tbody>${evRows.map(e => `<tr><td class="l">${fmtDate(e[0])}</td><td class="l"><span class="evt ${bad.has(e[1]) ? "bad" : good.has(e[1]) ? "good" : ""}">${esc(L[e[1]] || e[1])}</span></td><td class="l wrap">${esc(e[2])}</td><td>${e[3] ? `<a target="_blank" rel="noopener" href="${esc(e[3])}">open ↗</a>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="note">${fil.ann_n ? "No governance, capital or business announcement on file for this company in the stored period." : "NSE's announcement list has not been stored yet (it fills in over the first few data runs)."}</div>`}
+    <h4 style="margin:14px 0 6px;font-size:13px">How the score is built</h4>${compTable(d.sc.gov.c)}
+    <div class="note" style="margin-top:6px">A serious finding caps this score (one: 5.0, two or more: 3.0, a hard finding such as default, insolvency list or negative net worth: 2.0) and can veto the investment. Rules are in Methodology.</div>
+  </div></div>`;
+
+  /* ---- 4 growth */
+  const gs = d.gs, A = V.A, base = RDV.asm(r, null), ovr = OV[r.sym] || {};
+  const inp = (key, i, val, step) => `<input type="number" step="${step}" data-asm="${key}" data-i="${i}" value="${isNum(val) ? val : ""}" ${val == null ? "disabled" : ""}>`;
+  const chg = (key, i) => ovr[key] && isNum(ovr[key][i]) ? ' class="chg"' : "";
+  const epsNow = r.eps, eps5 = k_ => V.cg[k_] != null && epsNow > 0 ? epsNow * Math.pow(1 + V.cg[k_], 5) : null;
+  h += `<div class="card sec">${secH(4, "gro", "Growth opportunity", r.gro)}<div class="cb">
+    <div class="two"><div><div class="box"><h5>Where future earnings could come from</h5><ul class="bl q">${li(gs.drivers.length ? gs.drivers : ["No specific driver shows in the data: growth rests on the industry and execution."])}</ul></div>
+      <div class="kvl" style="margin-top:10px"><span>Sales growth: 3-yr / 5-yr CAGR <span class="tag C">C</span></span><span>${pT(k.rev_c3)} / ${pT(k.rev_c5)}</span><span>Sales growth, last 12 months <span class="tag R">R</span></span><span>${pT(k.g_rev_ttm, 1, true)}</span>
+        <span>Analysts: sales / EPS growth this year <span class="tag R">R</span></span><span>${isNum(k.g_rev_cons) || isNum(k.g_eps_cons) ? pT(k.g_rev_cons, 0, true) + " / " + pT(k.g_eps_cons, 0, true) : "not covered"}</span>
+        <span>Growth retained profit can fund <span class="tag C">C</span></span><span>${pT(k.sgr, 0)}</span><span>Share of listed-industry sales, 3-yr change</span><span>${isNum(gs.share.chg) ? pT(gs.share.chg, 0, true) : "n/a"}</span></div></div>
+      <div><div class="sub" style="margin-bottom:4px">Three earnings scenarios for the next five years <span class="tag A">A</span> · change any number, everything below recalculates</div>
+      <div class="tablewrap free"><table class="fin asm"><thead><tr><th class="l">Assumption</th><th>Bear</th><th>Base</th><th>Bull</th></tr></thead><tbody>
+        <tr><td class="l">Sales growth, % a year</td>${[0, 1, 2].map(i => `<td${chg("g", i)}>${inp("g", i, A.g[i], 0.5)}</td>`).join("")}</tr>
+        <tr><td class="l">Net margin in year 5, % <span class="sub">(now ${isNum(r.m0) ? r.m0.toFixed(1) : "n/a"})</span></td>${[0, 1, 2].map(i => `<td${chg("m", i)}>${inp("m", i, A.m[i], 0.1)}</td>`).join("")}</tr>
+        <tr class="g"><td class="l">→ EPS growth, % a year <span class="tag C">C</span></td>${[0, 1, 2].map(i => `<td>${V.cg[i] != null ? (V.cg[i] * 100).toFixed(1) : "–"}</td>`).join("")}</tr>
+        <tr class="g"><td class="l">→ EPS in year 5, ₹ <span class="sub">(now ${isNum(epsNow) ? epsNow.toFixed(1) : "n/a"})</span></td>${[0, 1, 2].map(i => `<td>${isNum(eps5(i)) ? fmt(eps5(i), 1) : "–"}</td>`).join("")}</tr></tbody></table></div>
+      <div class="note" style="margin-top:6px"><b>Bear:</b> growth disappoints and margins slip. <b>Base:</b> growth starts from the mix of history${isNum(gs.g_cons) ? " and analysts' estimate" : ""} (${isNum(gs.g1) ? gs.g1.toFixed(0) : "–"}% a year) and fades towards ${D.meta.anchor_g}% nominal growth; margins move halfway to their five-year average. <b>Bull:</b> strong execution, margins at the better of now and average plus 10%. History is not assumed to continue.
+        ${gs.notes.map(esc).join(" ")}</div>
+      ${r.ov ? '<div style="margin-top:6px"><button class="btn sm" id="asmReset">Reset to the model\'s assumptions</button></div>' : ""}</div></div>
+    <h4 style="margin:14px 0 6px;font-size:13px">How the score is built</h4>${compTable(d.sc.gro.c)}
+  </div></div>`;
+
+  /* ---- 5 valuation */
+  const mrow = (lab, a, note) => a.some(isNum) ? `<tr><td class="l">${lab}<span class="why">${note}</span></td>${a.map(x => `<td>${rs(x)}</td>`).join("")}</tr>` : "";
+  const medPE = r.pq ? r.pq[3] : null;
+  const c1 = V.cg[1], rr = A.r / 100;
+  let calc = "";
+  if (isNum(V.M.E[1])) calc += `<tr><td class="l">Earnings and exit multiple</td><td class="l f">EPS ₹${epsNow.toFixed(2)} × (1 + ${(c1 * 100).toFixed(1)}%)⁵ = ₹${eps5(1).toFixed(1)} in year 5 × exit P/E ${A.ex[1]} = ₹${(eps5(1) * A.ex[1]).toFixed(0)}, discounted at ${A.r}% for 5 years = ₹${(eps5(1) * A.ex[1] / Math.pow(1 + rr, 5)).toFixed(0)}, plus dividends (${(A.pay * 100).toFixed(0)}% payout) worth ₹${(V.M.E[1] - eps5(1) * A.ex[1] / Math.pow(1 + rr, 5)).toFixed(0)} today</td><td>${rs(V.M.E[1])}</td></tr>`;
+  if (isNum(V.M.D[1])) calc += `<tr><td class="l">Discounted free cash flow</td><td class="l f">3-year average free cash flow ₹${fmt(r.fcf0, 0)} cr growing ${((c1 != null ? c1 : A.g[1] / 100) * 100).toFixed(1)}% for 5 years, then ${A.tg}% for ever, discounted at ${A.r}%; less net debt ₹${fmt(r.nd || 0, 0)} cr; ÷ ${fmt(r.sh / 1e7, 2)} cr shares</td><td>${rs(V.M.D[1])}</td></tr>`;
+  if (isNum(V.M.H[1])) calc += `<tr><td class="l">Own five-year median P/E</td><td class="l f">next year's EPS ₹${(epsNow * (1 + c1)).toFixed(1)} × median P/E ${medPE.toFixed(1)}</td><td>${rs(V.M.H[1])}</td></tr>`;
+  if (isNum(V.M.B[1])) calc += `<tr><td class="l">Residual income on book value</td><td class="l f">book value ₹${r.bv.toFixed(0)} + five years of (ROE ${A.roe[1]}% − ${A.r}%) × book value, with ${(A.pay * 100).toFixed(0)}% paid out, excess return fading 40% a year afterwards</td><td>${rs(V.M.B[1])}</td></tr>`;
+  const nM = ["E", "D", "H", "B"].filter(m => isNum(V.M[m][1])).length;
+  const tg = d.est.tgt, rec = d.est.rec;
+  const growthTest = V.imp == null || r.loss ? "With no dependable profit, the growth test does not apply." : V.gap > 5 ? `Today's price already assumes EPS growth of about ${(V.imp * 100).toFixed(0)}% a year for five years, ${V.gap.toFixed(0)} points above the base case${V.cg[2] != null && V.imp > V.cg[2] ? " and above the bull case too: the valuation assumes more than strong execution would deliver" : ""}.` : V.gap < -3 ? `Today's price needs EPS growth of only ${(V.imp * 100).toFixed(0)}% a year, ${Math.abs(V.gap).toFixed(0)} points below the base case: expectations are modest.` : `Today's price needs EPS growth of about ${(V.imp * 100).toFixed(0)}% a year, close to the base case (${(c1 * 100).toFixed(0)}%): the valuation assumes realistic growth and no more.`;
+  h += `<div class="card sec">${secH(5, "val", "Valuation", r.vs, `<b style="color:var(--ink)">${esc(V.label)}</b> · `)}<div class="cb">
+    <div class="tiles">${[["P/E (trailing)", V.pe ? V.pe.toFixed(1) + "x" : "–", medPE ? `own 5-yr median ${medPE.toFixed(1)}x · industry ${isNum(r.pei) ? r.pei.toFixed(1) + "x" : "–"}` : `industry ${isNum(r.pei) ? r.pei.toFixed(1) + "x" : "–"}`],
+      fin ? ["Price ÷ book", V.pb ? V.pb.toFixed(2) + "x" : "–", `industry ${isNum(d.ind.med.pb) ? d.ind.med.pb.toFixed(2) + "x" : "–"}`] : ["EV ÷ EBITDA", isNum(k.ev_ebitda) ? k.ev_ebitda.toFixed(1) + "x" : "–", `industry ${isNum(r.evi) ? r.evi.toFixed(1) + "x" : "–"} · at the NSE close`],
+      fin ? ["Earnings yield", isNum(V.ey) ? V.ey.toFixed(1) + "%" : "–", `10-yr G-sec ${D.meta.gsec.toFixed(1)}%`] : ["Free-cash-flow yield", isNum(V.fy) ? V.fy.toFixed(1) + "%" : "–", `10-yr G-sec ${D.meta.gsec.toFixed(1)}%`],
+      ["Price ÷ sales", isNum(k.ps) ? k.ps.toFixed(2) + "x" : "–", "at the NSE close"], ["Dividend yield", isNum(k.dy) ? k.dy.toFixed(1) + "%" : "–", ""], ["P/E percentile", isNum(V.pc) ? V.pc.toFixed(0) + "th" : "–", "of its own 5-year range"]]
+      .map(([a, b, c]) => `<div class="tile"><div class="k">${a}</div><div class="v">${b}</div><div class="s">${c}</div></div>`).join("")}</div>
+    <div class="two"><div><div class="chart mid" id="cPE"></div></div>
+      <div><div class="tablewrap free"><table class="fin asm"><thead><tr><th class="l">Value per share <span class="tag C">C</span></th><th>Bear</th><th>Base</th><th>Bull</th></tr></thead><tbody>
+        ${mrow("Earnings and exit multiple", V.M.E, "EPS in year 5 × exit P/E, discounted, plus dividends")}${mrow("Discounted free cash flow", V.M.D, "5 years of free cash flow and a terminal value, less net debt")}${mrow("Own five-year P/E range", V.M.H, "next year's EPS × its 25th / 50th / 75th percentile P/E")}${mrow("Residual income on book value", V.M.B, "book value plus the value of earning more than the cost of equity")}
+        <tr class="b"><td class="l">Estimated value <span class="sub">(average of ${nM || "no"} method${nM === 1 ? "" : "s"})</span></td>${V.val.map(x => `<td>${rs(x)}</td>`).join("")}</tr>
+        <tr><td class="l">Upside / downside from ${rs(V.px)}</td>${V.up.map(x => `<td>${pct(x, 0)}</td>`).join("")}</tr>
+        <tr><td class="l">Exit P/E in year 5 <span class="tag A">A</span></td>${[0, 1, 2].map(i => `<td${chg("ex", i)}>${inp("ex", i, A.ex[i], 0.5)}</td>`).join("")}</tr>
+        ${fin ? `<tr><td class="l">Return on equity, % <span class="tag A">A</span></td>${[0, 1, 2].map(i => `<td${chg("roe", i)}>${inp("roe", i, A.roe[i], 0.5)}</td>`).join("")}</tr>` : ""}
+        <tr><td class="l">Discount rate, % <span class="tag A">A</span></td><td colspan="3"${isNum(ovr.r) ? ' class="chg"' : ""} style="text-align:right">${inp("r", 0, A.r, 0.5)}</td></tr>
+        <tr><td class="l">Margin of safety, % <span class="tag A">A</span></td><td colspan="3"${isNum(ovr.mos) ? ' class="chg"' : ""} style="text-align:right">${inp("mos", 0, A.mos, 5)}</td></tr></tbody></table></div>
+      <div class="kvl" style="margin-top:10px"><span>Fair value estimate (base case)</span><span>${rs(V.fair)}</span><span>Attractive entry price</span><span>${rs(V.entry)}</span><span>Margin of safety at today's price</span><span>${isNum(V.fair) ? pctT((1 - V.px / V.fair) * 100, 0) : "–"}</span><span>Assessment</span><span>${esc(V.label)}</span></div></div></div>
+    <div class="box" style="margin-top:12px"><h5>Does the price already assume unrealistic growth?</h5>${esc(growthTest)}</div>
+    ${calc ? `<h4 style="margin:14px 0 6px;font-size:13px">Base-case calculation, step by step</h4><div class="tablewrap free"><table class="fin calcw"><tbody>${calc}</tbody></table></div>` : ""}
+    <div class="note" style="margin-top:8px">Exit P/E starts from the average of the company's own five-year median (${medPE ? medPE.toFixed(1) + "x" : "not available"}) and the industry median (${isNum(r.pei) ? r.pei.toFixed(1) + "x" : "not available"}), capped at ${r.cap}x for a ${CYC[r.cyc]} industry and a business-quality score of ${isNum(r.biz) ? r.biz : "–"}; bear is 25% lower, bull 20% higher.${r.pq && !r.hq ? " The company's own P/E range is too wide to be a guide (cyclical earnings), so it is left out of both the exit multiple and the methods." : ""} Discount rate: 12–15% by size, plus 1 point for heavy debt and 1 for a serious governance finding. Margin of safety: 20% when business, financial and governance scores average 7.5 or more, 30% from 6, otherwise 40%.
+      ${isNum(tg.avg) ? `For context only (not used): ${isNum(rec.total) ? rec.total + " analysts, " : ""}average target ${rs(tg.avg)}, range ${rs(tg.lo)} to ${rs(tg.hi)}.` : ""}</div>
+    <h4 style="margin:14px 0 6px;font-size:13px">How the score is built</h4>${compTable(V.P.map(p => Object.assign({ b: "C" }, p, { s: isNum(p.s) ? Math.round(p.s * 10) / 10 : null })))}
+  </div></div>`;
+
+  /* ---- 6 peers */
+  const me = d.peers[0], pe_me = V.pe, quality = d.ind.pct.q, prem = pe_me && isNum(r.pei) && r.pei > 0 ? (pe_me / r.pei - 1) * 100 : null;
+  const deserve = !isNum(quality) ? "" : quality >= 70 ? "Its margins, returns and growth rank in the top third of the industry, so a premium to peers is earned" : quality <= 35 ? "Its margins, returns and growth rank in the bottom third of the industry, so a discount to peers is warranted" : "Its margins, returns and growth are mid-pack, so it deserves roughly the industry's multiple";
+  const actual = prem == null ? "" : prem > 15 ? `; it trades at a ${prem.toFixed(0)}% premium to the industry median P/E.` : prem < -15 ? `; it trades at a ${Math.abs(prem).toFixed(0)}% discount to the industry median P/E.` : "; it trades close to the industry median P/E.";
+  const share = gs.share.chg, shareTxt = !isNum(share) ? "Market-share direction cannot be measured (fewer than four years of sales for it or its peers)." : share > 5 ? `It is gaining ground: its share of listed-industry sales rose ${share.toFixed(0)}% in three years.` : share < -5 ? `It is gradually losing ground: its share of listed-industry sales fell ${Math.abs(share).toFixed(0)}% in three years.` : "Its share of listed-industry sales is broadly unchanged over three years.";
+  h += `<div class="card sec">${secH(6, "peer", "Competitive positioning", r.cmp)}<div class="cb">
+    <p class="lead">${esc(deserve + actual)} ${esc(shareTxt)}</p>
+    <div class="tablewrap free"><table><thead><tr><th class="l">Company</th><th>M-cap ₹ cr</th><th>Sales ₹ cr</th><th>Sales growth 3-yr %</th><th>${fin ? "Net" : "EBITDA"} margin %</th><th>ROE %</th>${fin ? "" : "<th>ROCE %</th>"}<th>${fin ? "Assets ÷ equity" : "Debt ÷ equity"}</th><th>P/E</th>${fin ? "<th>P/B</th>" : "<th>EV/EBITDA</th>"}</tr></thead><tbody>
+      ${d.peers.map(p => { const live = p.me ? V.pe : (p.in && BY[p.s] ? BY[p.s].V.pe : p.pe); return `<tr class="${p.me ? "sum" : p.in ? "click" : ""}" ${p.in && !p.me ? `data-peer="${esc(p.s)}"` : ""}><td class="l"><span class="symb">${esc(p.s)}</span><span class="nm">${esc(p.n)}</span></td><td>${isNum(p.mc) ? p.mc.toLocaleString("en-IN") : "–"}</td><td>${f0(p.rev)}</td><td>${pct(p.g3)}</td><td>${num(p.mar)}</td><td>${num(p.roe)}</td>${fin ? "" : `<td>${num(p.roce)}</td>`}<td>${num(p.de, 2)}</td><td>${num(live, 1)}</td><td>${num(fin ? p.pb : p.ev, fin ? 2 : 1)}</td></tr>`; }).join("")}
+      <tr class="g"><td class="l">Median, ${esc(d.ind.name)} (${d.ind.n} companies above ₹500 cr)</td><td></td><td></td><td>${num(d.ind.med.rev_c3)}</td><td>${num(fin ? d.ind.med.nm_ttm : d.ind.med.em_ttm)}</td><td>${num(d.ind.med.roe)}</td>${fin ? "" : `<td>${num(d.ind.med.roce)}</td>`}<td>${num(fin ? d.ind.med.lev : d.ind.med.de, 2)}</td><td>${num(d.ind.med.pe, 1)}</td><td>${num(fin ? d.ind.med.pb : d.ind.med.ev_ebitda, fin ? 2 : 1)}</td></tr></tbody></table></div>
+    <div class="note" style="margin:6px 0 0">Peers: the two largest companies in the same TradingView industry and the three closest in sales. Click a peer to open its report, or use the Compare tab.</div>
+    <h4 style="margin:14px 0 6px;font-size:13px">How the score is built</h4>${compTable(d.sc.comp.c)}
+  </div></div>`;
+
+  /* ---- 7 technicals */
+  const t = d.tech, lv = a => a.length ? a.map(z => `${rs(z[0])} <span class="sub">(${z[1]} touch${z[1] > 1 ? "es" : ""}, last ${fmtDate(z[2])})</span>`).join("<br>") : "none within the last year";
+  const maTxt = ["20", "50", "100", "200"].map(n => `${n}-day ${rs(t.ma[n])} ${isNum(t.vs[n]) ? "(" + pctT(t.vs[n]) + ")" : ""}`).join(" · ");
+  const trend = t.score >= 7.5 ? "strong uptrend" : t.score >= 6 ? "uptrend" : t.score >= 4 ? "sideways / mixed" : t.score >= 2.5 ? "downtrend" : "strong downtrend";
+  h += `<div class="card sec">${secH(7, "tech", "Technical structure", undefined, `structure ${scBadge(t.score)} / 10 · not part of the score`)}<div class="cb">
+    <p class="lead"><b>${esc(tv.msg)}</b> Primary trend: ${trend}; phase: ${esc(tv.ph)}. Whether the business is worth owning is decided by sections 1–6; this section is about entry timing only.</p>
+    <div class="tools noprint"><div class="seg" id="tTf"><button data-v="D">Daily</button><button data-v="W">Weekly</button></div><div class="seg" id="tRng">${["6M", "1Y", "2Y", "5Y"].map(x => `<button data-v="${x}">${x}</button>`).join("")}</div><span class="sub">candles from the NSE store, adjusted for splits and bonuses · levels as of ${fmtDate(t.d)}</span></div>
+    <div class="chart" id="cTech"><div class="loading">Loading chart…</div></div>
+    <div class="three" style="margin-top:12px">
+      <div class="box"><h5>Trend <span class="tag C">C</span></h5><div class="kvl"><span>Close (${fmtDate(t.d)})</span><span>${rs(t.c)}</span><span>52-week high / low</span><span>${rs(t.h52)} / ${rs(t.l52)}</span><span>From the 52-week high</span><span>${pct(t.fh)}</span>
+        <span>200-day average, 1-month slope</span><span>${pct(t.slope200, 2)}</span><span>50 vs 200-day average</span><span>${t.above50_200 == null ? "–" : t.above50_200 ? "above" : "below"}${t.cross ? ` <span class="sub">(${t.cross[0]} cross ${fmtDate(t.cross[1])})</span>` : ""}</span><span>Trend strength (ADX 14)</span><span>${num(t.adx, 0)}${isNum(t.adx) ? ` <span class="sub">${t.adx >= 25 ? "trending" : "weak"}</span>` : ""}</span></div>
+        <div class="note" style="margin-top:6px">${maTxt}</div></div>
+      <div class="box"><h5>Relative strength and volume <span class="tag C">C</span></h5><div class="kvl"><span>RS Rating (1–99)</span><span>${isNum(t.rs) ? t.rs : "–"}</span><span>vs Nifty 500: 3M / 6M / 1Y</span><span>${["63", "126", "252"].map(x => pctT(t.rel[x], 0)).join(" / ")}</span>
+        <span>vs ${esc(t.sec_ix || "sector index")}: 3M / 6M</span><span>${t.sec_ix ? ["63", "126"].map(x => pctT(t.rel_sec[x], 0)).join(" / ") : "not in a sector index"}</span><span>Return: 1M / 3M / 6M / 1Y</span><span>${["21", "63", "126", "252"].map(x => pctT(t.ret[x], 0)).join(" / ")}</span>
+        <span>Volume, 20-day ÷ 50-day average</span><span>${isNum(t.vr) ? t.vr.toFixed(2) + "x " + (t.vr >= 1.2 ? "(expanding)" : t.vr <= 0.8 ? "(contracting)" : "(steady)") : "–"}</span><span>Up-day ÷ down-day volume (50 days)</span><span>${isNum(t.udv) ? t.udv.toFixed(2) + "x" : "–"}</span>
+        <span>Delivery share: 20-day / 60-day</span><span>${isNum(t.dlv20) ? t.dlv20.toFixed(0) + "% / " + (isNum(t.dlv60) ? t.dlv60.toFixed(0) + "%" : "–") : "not in the store"}</span></div></div>
+      <div class="box"><h5>Support and resistance <span class="tag C">C</span></h5><div class="kvl"><span>Resistance above</span><span>${lv(t.res)}</span><span>Support below</span><span>${lv(t.sup)}</span>
+        <span>Last five sessions</span><span>${t.event ? `<b class="${t.event[0] === "breakout" ? "pos" : "neg"}">${t.event[0]}</b> through ${rs(t.event[1])}${isNum(t.event[2]) ? ` on ${t.event[2]}x volume` : ""}` : "no breakout or breakdown"}</span></div>
+        <div class="note" style="margin-top:6px">Zones are swing highs and lows of the last 260 sessions (5 bars each side), merged when within 2.5%.</div></div></div>
+  </div></div>`;
+
+  /* ---- 8 risks */
+  const risks = allRisks(r, d);
+  h += `<div class="card sec">${secH(8, "risk", "Risk analysis", undefined, "the five largest, most severe first")}<div class="cb">
+    ${risks.map((x, i) => `<div class="risk"><h4>${i + 1}. ${esc(x.t)} <span class="sev ${x.sev >= 7 ? "h" : x.sev >= 4.5 ? "m" : "l"}">${x.sev >= 7 ? "HIGH" : x.sev >= 4.5 ? "MEDIUM" : "LOW"}</span><span class="sub">${esc(x.cat)}</span></h4>
+      <dl><dt>What could happen</dt><dd>${esc(x.what)}</dd><dt>How severe</dt><dd>${esc(x.impact)}</dd><dt>Early warnings to watch</dt><dd>${esc(x.watch)}</dd><dt>What would invalidate the thesis</dt><dd>${esc(x.inval)}</dd></dl></div>`).join("")}
+  </div></div>`;
+
+  /* ---- 9 verdict */
+  const own = !isNum(r.qual) ? "Not enough data to say." : r.veto === 2 ? "No: the veto finding comes first." : r.qual >= 7.5 ? `Yes, on the numbers: business, financial and governance scores average ${r.qual}/10.` : r.qual >= 6 ? `Probably, with reservations: quality averages ${r.qual}/10; see the weaker components above.` : `Not on present evidence: quality averages ${r.qual}/10.`;
+  const mgmt = isNum(k.rore) ? (k.rore >= 15 ? `Yes: retained profit earned about ${k.rore.toFixed(0)}% a year` : k.rore >= 8 ? `Modestly: retained profit earned about ${k.rore.toFixed(0)}% a year` : `Not clearly: retained profit earned only ${k.rore.toFixed(0)}% a year`) + (isNum(k.dilution5) ? `, share count ${k.dilution5 > 2 ? "up " + k.dilution5.toFixed(0) + "%" : k.dilution5 < -2 ? "down " + Math.abs(k.dilution5).toFixed(0) + "%" : "unchanged"} in five years` : "") + `; governance score ${isNum(r.gov) ? r.gov : "–"}/10.` : `Not enough history to measure returns on retained profit; governance score ${isNum(r.gov) ? r.gov : "–"}/10.`;
+  const change = risks.slice(0, 3).map(x => x.inval).concat(isNum(V.entry) && V.px > V.entry ? [`A fall to about ${rs(V.entry)} without a change in the business would turn the price attractive.`] : []);
+  h += `<div class="card sec">${secH(9, "ver", "Investment committee verdict")}<div class="cb">
+    <div class="rhead" style="box-shadow:none;margin-bottom:12px"><div class="dial ${dialCls}" style="--p:${r.tot || 0}"><div><b>${isNum(r.tot) ? r.tot : "–"}</b><span>out of 100</span></div></div>
+      <div style="flex:1;min-width:240px"><h2>${decH(r.dec, true)} <span style="font-size:16px">${esc(r.cls)}</span></h2><p class="lead" style="margin:8px 0 0">${esc(r.decWhy)} Classified as ${esc(r.cls.toLowerCase())} because ${esc(r.clsWhy)}. ${esc(tv.msg)}</p></div></div>
+    <div class="tablewrap free"><table class="fin"><thead><tr><th class="l">Weighted calculation</th>${wrows.map(([, lab]) => `<th>${lab.split(" ")[0]}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+      <tr><td class="l">Score out of 10</td>${wrows.map(([, , s]) => `<td>${isNum(s) ? s.toFixed(1) : "–"}</td>`).join("")}<td></td></tr><tr><td class="l">Weight</td>${wrows.map(([kk]) => `<td>${WT[kk]}</td>`).join("")}<td>100</td></tr>
+      <tr class="b"><td class="l">Points (score × weight ÷ 10)</td>${wrows.map(([kk, , s]) => `<td>${isNum(s) ? (s * WT[kk] / 10).toFixed(1) : "–"}</td>`).join("")}<td>${isNum(r.tot) ? r.tot : "–"}</td></tr></tbody></table></div>
+    <div class="note" style="margin:6px 0 12px">${r.veto === 2 ? "<b>Veto in force:</b> " + d.hard.concat(d.major).map(esc).join(" ") : r.veto === 1 ? "<b>No veto, but one serious finding:</b> " + d.major.map(esc).join(" ") : "No governance, accounting or solvency veto."}${T.cover < 100 ? ` A section could not be scored, so the total is scaled from ${T.cover} of 100 weight.` : ""}</div>
+    <dl class="qa"><dt>Is this a business worth owning for the long term?</dt><dd>${esc(own)}</dd><dt>Is management creating shareholder value?</dt><dd>${esc(mgmt)}</dd>
+      <dt>Is the current valuation attractive?</dt><dd>${esc(V.label)}${isNum(V.up[1]) ? `: base-case value ${rs(V.fair)} is ${pctT(V.up[1], 0)} from the price; bear ${rs(V.val[0])}, bull ${rs(V.val[2])}.` : "."}</dd>
+      <dt>Biggest reason to invest</dt><dd>${esc(th.pro[0] || "None stands out in the numbers.")}</dd><dt>Biggest reason to avoid</dt><dd>${esc(th.con[0] || "No serious weakness in the numbers; price and the unchecked items still matter.")}</dd>
+      <dt>Price with an attractive margin of safety</dt><dd>${isNum(V.entry) ? `${rs(V.entry)} (${V.A.mos}% below base-case value); the price is ${V.px <= V.entry ? "at or below it" : pctT((V.px / V.entry - 1) * 100, 0) + " above it"}.` : "No reliable value, so no entry price."}</dd>
+      <dt>What could change the thesis</dt><dd><ul class="bl q">${li(change)}</ul></dd></dl>
+    <h4 style="margin:16px 0 6px;font-size:13px">Track over the next four quarters</h4>
+    <div class="tablewrap free"><table><thead><tr><th class="l">Metric or development</th><th class="l">Now</th><th class="l">Strengthens the thesis</th><th class="l">Reconsider if</th></tr></thead><tbody>${d.mon.map(m => `<tr><td class="l wrap" style="min-width:160px"><b>${esc(m.m)}</b></td><td class="l">${esc(m.now)}</td><td class="l wrap" style="min-width:160px"><span class="pos">${esc(m.good)}</span></td><td class="l wrap" style="min-width:160px"><span class="neg">${esc(m.bad)}</span></td></tr>`).join("")}</tbody></table></div>
+    <div class="box" style="margin-top:14px"><h5>Decision</h5><b>${decH(r.dec, true)}</b> ${esc(r.decWhy)}</div>
+  </div></div>`;
+
+  /* ---- Claude brief */
+  h += `<div class="card sec noprint">${secH("✎", "brief", "Brief for Claude", undefined, "your research prompt + this company's data pack")}<div class="cb">
+    <p class="lead">The page scores what numbers and filings can show. For the judgement calls (moat, management credibility, related-party dealings, what management said against what it delivered), paste this brief into Claude and attach the documents listed. It contains your research prompt, every figure above tagged by source, and the questions this page could not answer.</p>
+    <div class="tools"><button class="btn primary sm" id="bCopy">Copy brief</button><button class="btn sm" id="bSave">Download .md</button><a class="btn sm" target="_blank" rel="noopener" href="https://claude.ai/new">Open Claude ↗</a><span class="sub" id="bMsg"></span></div>
+    <textarea class="brief" id="bText" readonly spellcheck="false"></textarea>
+    <h4 style="margin:12px 0 6px;font-size:13px">Documents to attach</h4>
+    <ul class="bl q"><li>Annual reports (3–5 years), quarterly results and the shareholding pattern: <a target="_blank" rel="noopener" href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(r.sym)}">NSE company page ↗</a> (Annual reports, Financial results, Shareholding pattern tabs)</li>
+      ${d.docs.map(x => `<li>${fmtDate(x[0])} · ${esc(L[x[1]] || x[1])}: <a target="_blank" rel="noopener" href="${esc(x[3])}">${esc(x[2].slice(0, 110))} ↗</a></li>`).join("") || "<li>No investor presentation or call filing in the stored NSE list for this company.</li>"}</ul>
+  </div></div>
+  <div class="disc">Built ${esc(D.meta.generated)} from NSE files up to ${fmtDate(D.meta.nse_date)}, TradingView fundamentals and NSE filings lists. Rule-based research for your own study, not investment advice.</div>`;
+  $("#rep").innerHTML = h;
+  wireReport(r, d);
+}
+function wireReport(r, d) {
+  $$("#rep [data-go]").forEach(b => b.onclick = () => { const el = $("#s-" + b.dataset.go); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $$("#rep [data-peer]").forEach(tr => tr.onclick = () => openStock(tr.dataset.peer));
+  $$("#rep [data-asm]").forEach(el => el.onchange = () => {
+    const key = el.dataset.asm, i = +el.dataset.i, v = el.value === "" ? null : +el.value, o = OV[r.sym] || {};
+    if (key === "r" || key === "mos") { if (v == null || !isFinite(v)) delete o[key]; else o[key] = key === "r" ? clamp(v, 6, 30) : clamp(v, 0, 80); }
+    else { const a = o[key] || [null, null, null]; a[i] = v == null || !isFinite(v) ? null : v; if (a.some(isNum)) o[key] = a; else delete o[key]; }
+    if (Object.keys(o).length) OV[r.sym] = o; else delete OV[r.sym];
+    LS.set("ov", OV); const y = window.scrollY; drawReport(); window.scrollTo(0, y);
+  });
+  const rst = $("#asmReset"); if (rst) rst.onclick = () => { delete OV[r.sym]; LS.set("ov", OV); const y = window.scrollY; drawReport(); window.scrollTo(0, y); };
+  $("#rPrint").onclick = () => { try { window.print(); } catch (e) { /* not available in this frame */ } };
+  const brief = buildBrief(r, d); $("#bText").value = brief;
+  const copy = async () => { try { await navigator.clipboard.writeText(brief); return true; } catch (e) { const t = $("#bText"); t.focus(); t.select(); try { return document.execCommand("copy"); } catch (e2) { return false; } } };
+  const say = ok => { $("#bMsg").textContent = ok ? `Copied (${Math.round(brief.length / 1000)}k characters). Paste it into Claude and attach the documents.` : "Copy was blocked by the browser: select the text below and copy it."; };
+  $("#bCopy").onclick = async () => say(await copy());
+  $("#rBrief").onclick = async () => { const ok = await copy(); $("#s-brief").scrollIntoView({ behavior: "smooth" }); say(ok); };
+  $("#bSave").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([brief], { type: "text/markdown;charset=utf-8" })); a.download = `${r.sym}-research-brief-${D.meta.nse_date}.md`; document.body.appendChild(a); a.click(); a.remove(); };
+  const seg = (id, key) => { $$(`#${id} button`).forEach(b => { b.classList.toggle("on", b.dataset.v === REP[key]); b.onclick = () => { REP[key] = b.dataset.v; LS.set(key, REP[key]); seg(id, key); drawTech(); }; }); };
+  seg("tTf", "tf"); seg("tRng", "rng");
+  drawFinCharts(d); drawShp(d); drawPE(r, d);
+  if (REP.bars) drawTech(); else loadBars(r.sym, rec => { if (REP.sym !== r.sym) return; REP.bars = rec || false; drawTech(); });
+}
+function drawFinCharts(d) {
+  const t = T(), an = d.an, q = d.qt, fin = BY[REP.sym].fin;
+  let c = chart("cAnn");
+  if (c && an.fy.length) c.setOption({ animation: false, title: { text: "By year, ₹ crore", left: 0, textStyle: { fontSize: 12, color: t.text2, fontWeight: 600 } }, grid: { left: 56, right: 44, top: 46, bottom: 26 }, tooltip: tip(t), legend: { top: 18, right: 0, textStyle: { color: t.text2, fontSize: 11 }, itemWidth: 12, itemHeight: 8 },
+    xAxis: axisStyle(t, { type: "category", data: an.fy, splitLine: { show: false } }), yAxis: [axisStyle(t, { type: "value" }), axisStyle(t, { type: "value", splitLine: { show: false }, axisLabel: { color: t.muted, fontSize: 11, formatter: "{value}%" } })],
+    series: [{ name: "Sales", type: "bar", data: an.rev, itemStyle: { color: t.s[0], borderRadius: [3, 3, 0, 0] }, barMaxWidth: 22 }].concat(fin ? [] : [{ name: "EBITDA", type: "bar", data: an.ebitda, itemStyle: { color: t.s[3], borderRadius: [3, 3, 0, 0] }, barMaxWidth: 22 }],
+      [{ name: "Net profit", type: "bar", data: an.pat, itemStyle: { color: t.s[2], borderRadius: [3, 3, 0, 0] }, barMaxWidth: 22 }], fin ? [] : [{ name: "Free cash flow", type: "bar", data: an.fcf, itemStyle: { color: t.s[6], borderRadius: [3, 3, 0, 0] }, barMaxWidth: 22 }],
+      [{ name: "Net margin %", type: "line", yAxisIndex: 1, data: an.nm, symbolSize: 6, lineStyle: { width: 2, color: t.s[1] }, itemStyle: { color: t.s[1] } }]) }, true);
+  c = chart("cQtr");
+  if (c) {
+    const n = q.q.length, a = Math.max(0, n - 8);
+    if (q.rev.slice(a).some(isNum)) c.setOption({ animation: false, title: { text: "Last 8 quarters, ₹ crore", left: 0, textStyle: { fontSize: 12, color: t.text2, fontWeight: 600 } }, grid: { left: 56, right: 44, top: 46, bottom: 26 }, tooltip: tip(t), legend: { top: 18, right: 0, textStyle: { color: t.text2, fontSize: 11 }, itemWidth: 12, itemHeight: 8 },
+      xAxis: axisStyle(t, { type: "category", data: q.q.slice(a), splitLine: { show: false } }), yAxis: [axisStyle(t, { type: "value" }), axisStyle(t, { type: "value", splitLine: { show: false } })],
+      series: [{ name: "Sales", type: "bar", data: q.rev.slice(a), itemStyle: { color: t.s[0], borderRadius: [3, 3, 0, 0] }, barMaxWidth: 26 }, { name: "Net profit (right axis)", type: "line", yAxisIndex: 1, data: q.pat.slice(a), symbolSize: 6, lineStyle: { width: 2, color: t.s[2] }, itemStyle: { color: t.s[2] } }] }, true);
+    else c.getDom().innerHTML = '<div class="empty">No quarterly history in the feed (some companies report half-yearly).</div>';
+  }
+}
+function drawShp(d) {
+  const c = chart("cShp"), t = T(); if (!c) return;
+  if (!d.shp.q.length) { c.getDom().innerHTML = '<div class="empty">No shareholding-pattern filing in the stored NSE list for this company yet.</div>'; return; }
+  const lab = d.shp.q.map(x => fmtMon(x).replace(" 20", " "));
+  const lo = Math.max(0, Math.floor(Math.min(...d.shp.pr) / 5) * 5 - 5), hi = Math.min(100, Math.ceil(Math.max(...d.shp.pr) / 5) * 5 + 5);
+  c.setOption({ animation: false, title: { text: "Promoter holding, % of shares (NSE shareholding patterns)", left: 0, textStyle: { fontSize: 12, color: t.text2, fontWeight: 600 } }, grid: { left: 44, right: 14, top: 34, bottom: 26 }, tooltip: tip(t),
+    xAxis: axisStyle(t, { type: "category", data: lab, splitLine: { show: false } }), yAxis: axisStyle(t, { type: "value", min: lo, max: hi }),
+    series: [{ name: "Promoters %", type: "line", step: "end", data: d.shp.pr, symbolSize: 5, lineStyle: { width: 2, color: t.s[0] }, itemStyle: { color: t.s[0] }, areaStyle: { color: t.s[0], opacity: 0.08 } }] }, true);
+}
+function drawPE(r, d) {
+  const c = chart("cPE"), t = T(); if (!c) return;
+  const v = d.pe.v, ym = d.pe.ym;
+  if (!r.pq || v.filter(isNum).length < 12) { c.getDom().innerHTML = '<div class="empty">Not enough quarterly EPS history to draw a P/E band (needs 24 month-ends with positive trailing earnings).</div>'; return; }
+  const q = r.pq, now = r.V.pe, mk = (y, name, col, type) => ({ yAxis: y, name, lineStyle: { color: col, type: type || "dashed", width: 1 }, label: { formatter: name + " " + y.toFixed(1), color: t.muted, fontSize: 10, position: "insideEndTop" } });
+  c.setOption({ animation: false, title: { text: "P/E on trailing earnings, month-ends" + (isNum(now) ? ` · now ${now.toFixed(1)}x` : ""), left: 0, textStyle: { fontSize: 12, color: t.text2, fontWeight: 600 } }, grid: { left: 40, right: 16, top: 34, bottom: 26 }, tooltip: tip(t),
+    xAxis: axisStyle(t, { type: "category", data: ym.map(fmtMon), splitLine: { show: false }, axisLabel: { color: t.muted, fontSize: 11, interval: Math.ceil(ym.length / 7) } }), yAxis: axisStyle(t, { type: "value", scale: true }),
+    series: [{ name: "P/E", type: "line", data: v, showSymbol: false, connectNulls: false, lineStyle: { width: 2, color: t.s[0] }, itemStyle: { color: t.s[0] },
+      markLine: { symbol: "none", silent: true, data: [mk(q[3], "median", t.text2, "solid"), mk(q[2], "25th", t.muted), mk(q[4], "75th", t.muted)].concat(isNum(now) ? [mk(now, "now", t.s[1], "solid")] : []) } }] }, true);
+}
+const RANGES = { "6M": [126, 26], "1Y": [252, 52], "2Y": [504, 104], "5Y": [1300, 262] };
+function drawTech() {
+  const el = $("#cTech"); if (!el) return;
+  const rec = REP.bars, d = REP.d, t = T();
+  if (!rec) { if (rec === false) el.innerHTML = '<div class="empty">No chart file for this company (the Momentum page data supplies the candles; it may not have been built yet).</div>'; return; }
+  const weekly = REP.tf === "W", B = weekly ? decodeBars(rec.w, 0, weeklyT(rec.w)) : decodeBars(rec.d, rec.i0);
+  const n = B.c.length, show = Math.min(n, RANGES[REP.rng][weekly ? 1 : 0]), a = n - show;
+  const mas = weekly ? [[10, "10-wk"], [30, "30-wk"], [40, "40-wk"]] : [[20, "20-day"], [50, "50-day"], [100, "100-day"], [200, "200-day"]];
+  const cols = [t.s[3], t.s[0], t.s[6], t.s[1]];
+  const lines = d.tech.sup.map(z => [z[0], "S", t.pos]).concat(d.tech.res.map(z => [z[0], "R", t.neg]));
+  const c = chart("cTech"); if (!c) return;
+  c.setOption({ animation: false, grid: [{ left: 56, right: 62, top: 26, height: "62%" }, { left: 56, right: 62, top: "76%", height: "16%" }], legend: { top: 0, left: 0, textStyle: { color: t.text2, fontSize: 11 }, itemWidth: 14, itemHeight: 2, data: mas.map(m => m[1]) },
+    tooltip: Object.assign(tip(t), { axisPointer: { type: "cross", lineStyle: { color: t.axis } } }), axisPointer: { link: [{ xAxisIndex: "all" }] },
+    xAxis: [axisStyle(t, { type: "category", data: B.d.slice(a).map(fmtDate), splitLine: { show: false }, axisLabel: { show: false } }), axisStyle(t, { type: "category", gridIndex: 1, data: B.d.slice(a).map(fmtDate), splitLine: { show: false }, axisLabel: { color: t.muted, fontSize: 11, interval: Math.ceil(show / 8) } })],
+    yAxis: [axisStyle(t, { scale: true, position: "right" }), axisStyle(t, { gridIndex: 1, position: "right", splitNumber: 2, axisLabel: { show: false } })],
+    series: [{ name: REP.sym, type: "candlestick", data: B.c.slice(a).map((cc, i) => [B.o[a + i], cc, B.l[a + i], B.h[a + i]]), itemStyle: { color: t.pos, color0: t.neg, borderColor: t.pos, borderColor0: t.neg },
+      markLine: { symbol: "none", silent: true, data: lines.map(([y, nm, col]) => ({ yAxis: y, lineStyle: { color: col, type: "dashed", width: 1 }, label: { formatter: `${nm} ${y}`, color: col, fontSize: 10, position: "insideStartTop" } })) } }]
+      .concat(mas.map(([k, nm], i) => ({ name: nm, type: "line", data: smaArr(B.c, k).slice(a), showSymbol: false, lineStyle: { width: 1.3, color: cols[i] }, itemStyle: { color: cols[i] } })),
+        [{ name: "Volume", type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: B.v.slice(a).map((v, i) => ({ value: v, itemStyle: { color: B.c[a + i] >= B.o[a + i] ? t.pos : t.neg, opacity: 0.55 } })) }]) }, true);
+}
+
+/* ============================================================ BRIEF FOR CLAUDE */
+const PROMPT = "ROLE\nAct as a senior institutional equity research analyst with 20+ years of experience analysing\nIndian businesses, financial markets, corporate governance and investment opportunities.\nApproach every company with the mindset of a fund manager responsible for allocating\nsignificant investment capital.\nYour objective is not to find reasons to buy a stock. It is to establish whether the underlying\nbusiness is fundamentally strong, financially sound, well-managed and attractively valued.\nBe independent, analytical, sceptical and evidence-driven.\nChallenge management narratives, question reported numbers and highlight uncomfortable\nfindings.\nINPUT\nI will provide the following information wherever available:\n● Company name and NSE/BSE ticker\n● Annual reports (3–5 years)\n● Quarterly financial results\n● Investor presentations\n● Earnings call transcripts\n● Shareholding patterns\n● Financial ratios and historical valuations\n● Daily, weekly and monthly price charts\nUse these documents as primary research material. Supplement them with reliable public\nsources wherever necessary. THE RESEARCH FRAMEWORK\n1. BUSINESS QUALITY | Understand the Business\n● What does the company actually do and how does it generate revenue?\n● What are its key business segments and revenue drivers?\n● Does it have a sustainable competitive advantage or economic moat?\n● How strong is its pricing power and customer retention?\n● What are the entry barriers for competitors?\n● Is the industry structurally growing or cyclical?\n● What could disrupt its business over the next 5–10 years?\nAssess whether this is an ordinary business or one with the potential to become a long-term\ncompounder.\nConclude with a Business Quality Score out of 10.\n2. FINANCIAL HEALTH | Look Beyond Reported Numbers\nAnalyse the last 5 years of financial performance wherever data is available.\nExamine:\n● Revenue, EBITDA, PAT and EPS growth.\n● Operating and net profit margins.\n● ROE and ROCE trends.\n● Operating cash flow versus reported profits.\n● Free cash flow generation.\n● Debt levels and interest coverage.\n● Working capital efficiency.\n● Debtor days and inventory trends.\n● Capital expenditure and incremental returns on capital.\n● Cash conversion and earnings quality.\nLook for aggressive accounting, unusual income, rising receivables, excessive capitalisation\nof expenses and other financial irregularities.\nCapital Allocation: Evaluate whether management is deploying retained earnings\neffectively through expansion, acquisitions, dividends or debt reduction. Assess whether\nincremental capital is generating satisfactory returns.\nIdentify the biggest financial strengths and red flags.\nConclude with a Financial Quality Score out of 10.\n3. MANAGEMENT & CORPORATE GOVERNANCE | Who Is Running the\nBusiness? Evaluate management credibility, execution capability and alignment with minority\nshareholders.\nAnalyse:\n● Promoter background and track record.\n● Promoter shareholding trends and pledging.\n● Related-party transactions.\n● Auditor qualifications or resignations.\n● Management remuneration.\n● Capital allocation decisions.\n● Historical promises versus actual delivery.\n● Corporate governance controversies.\n● Changes in management commentary across earnings calls.\nLook for inconsistencies between what management communicates and what the financial\nstatements reveal.\nIdentify three positive indicators and three potential warning signs.\nConclude with a Management & Governance Score out of 10.\n4. GROWTH OPPORTUNITY | Where Will Future Earnings Come From?\nIdentify the company's potential growth drivers over the next 3–5 years.\nEvaluate:\n● Industry growth and market opportunity.\n● Market share expansion.\n● New products and business segments.\n● Capacity and geographical expansion.\n● Operating leverage and margin improvement.\n● Order book and execution visibility, where relevant.\n● Competitive threats and regulatory developments.\nBuild three earnings scenarios:\n● Bear Case: Growth disappoints.\n● Base Case: Realistic business performance.\n● Bull Case: Strong execution and favourable conditions.\nClearly state the assumptions behind each scenario.\nDo not assume historical growth rates will continue indefinitely.\n5. VALUATION | What Is The Business Actually Worth?\nDetermine whether the current market price adequately reflects the company's future\nprospects. Evaluate relevant metrics:\n● P/E and historical P/E.\n● EV/EBITDA.\n● Price-to-Book, where relevant.\n● Price-to-Sales, where relevant.\n● Free Cash Flow Yield.\n● Comparison with historical valuations and sector peers.\nEstimate intrinsic value using appropriate methods such as DCF, earnings-based valuation\nor relative valuation.\nProvide three valuation scenarios:\nScenario Estimated Value\nBear\nCase\nConservative\nassumptions\nBase\nCase\nRealistic assumptions\nBull Case Optimistic assumptions\nCalculate the implied upside or downside from the latest verified market price.\nIdentify:\n● Fair value estimate.\n● Attractive entry price.\n● Margin of safety.\n● Whether the stock is undervalued, fairly valued or expensive.\nExplain whether the current valuation already assumes unrealistic growth.\nNever manufacture a target price without transparent assumptions and calculations.\n6. COMPETITIVE POSITIONING | How Does It Compare?\nIdentify 3–5 relevant listed competitors.\nCompare:\n● Revenue growth.\n● EBITDA margins.\n● ROE and ROCE.\n● Debt levels.\n● Valuation multiples.\n● Market positioning.\n● Competitive advantages. Identify which competitors have stronger profitability, better execution or more attractive\nvaluations.\nIs the company gaining market share or gradually losing its competitive position?\nExplain whether it deserves a valuation premium or discount compared with its peers.\n7. TECHNICAL STRUCTURE | What Is the Market Indicating?\nAnalyse the stock using available daily, weekly and monthly price data.\nEvaluate:\n● Primary trend and trend strength.\n● Accumulation, markup, distribution or markdown phase.\n● Major support and resistance zones.\n● 20, 50, 100 and 200-day moving averages.\n● Relative strength versus Nifty and sector index.\n● Volume expansion and contraction.\n● Delivery volume, where available.\n● Breakout and breakdown structures.\nIdentify whether price action confirms or contradicts the fundamental investment thesis.\nClearly distinguish investment attractiveness from entry timing.\nDo not invent technical levels if reliable chart data is unavailable.\n8. RISK ANALYSIS | What Could Go Wrong?\nIdentify the five most significant risks that could damage the investment thesis.\nConsider:\n● Business and industry risks.\n● Financial and balance sheet risks.\n● Corporate governance risks.\n● Competitive disruption.\n● Regulatory and macroeconomic risks.\n● Valuation and execution risks.\nFor every major risk, explain:\n1. What could happen?\n2. How severe could the impact be?\n3. What early warning indicators should investors monitor?\n4. What could invalidate the investment thesis?\nHighlight any serious red flags prominently. 9. INVESTMENT COMMITTEE VERDICT | The Final Decision\nConsolidate the research into a clear investment conclusion.\nInvestment Classification\n● High-quality compounder.\n● Growth opportunity.\n● Cyclical opportunity.\n● Value opportunity.\n● Speculative investment.\n● Avoid.\nOverall Investment Score: Out of 100\nUse the following weighting:\n● Business Quality: 20\n● Financial Health: 20\n● Management & Governance: 15\n● Growth Opportunity: 15\n● Valuation: 20\n● Competitive Positioning: 10\nExplain the scoring and show the weighted calculation.\nA serious governance, accounting or solvency concern must act as an investment veto,\nirrespective of the overall score.\nFinal Assessment:\n● Is this a business worth owning for the long term?\n● Is management creating shareholder value?\n● Is the current valuation attractive?\n● What is the biggest reason to invest?\n● What is the biggest reason to avoid?\n● What price offers an attractive margin of safety?\n● What developments could change the investment thesis?\nQuarterly Monitoring:\nIdentify the five most important metrics or developments to track over the next four quarters.\nExplain what would strengthen the investment thesis and what would make you reconsider\nthe investment.\nEnd with one clear decision: Buy, Hold, Watchlist or Avoid, with supporting reasoning. OUTPUT REQUIREMENTS\n1. Begin with a one-page executive investment summary.\n2. Use tables for financial trends, peer comparisons and valuation scenarios.\n3. Distinguish reported financial data, calculated metrics and analyst assumptions.\n4. Cite original sources and reporting periods for important figures.\n5. Use the latest available market price and mention its date.\n6. Prefer consolidated financial statements unless there is a specific reason otherwise.\n7. Never fabricate missing data, financial ratios, historical valuations or technical levels.\n8. Highlight contradictions between management commentary and actual performance.\n9. Adapt financial metrics and valuation methods to the company's sector.\n10. Keep the analysis specific, concise and decision-oriented. Avoid generic financial\ncommentary.\nTHE MOST IMPORTANT INSTRUCTION\nDo not approach this analysis with a predetermined positive or negative view.\nYour job is to challenge the business, test its financial strength, question management's\nexecution and assess whether its valuation offers sufficient protection against downside.\nIf the company is exceptional, demonstrate it through evidence.\nIf the company has serious weaknesses, highlight them without hesitation.\nDo not confuse a good company with a good investment. Even an outstanding business can\nbe a poor investment at the wrong price.\nThe ultimate objective is to identify exceptional businesses, invest at sensible\nvaluations and protect capital from permanent loss.\nPrepare the analysis as if you are presenting your findings to an institutional investment\ncommittee.";
+function buildBrief(r, d) {
+  const V = r.V, k = d.k, an = d.an, q = d.qt, t = d.tech, id = d.id, fin = !!r.fin, L = [];
+  const n0 = x => isNum(x) ? String(Math.round(x * 10) / 10) : "n/a", p = (x, dd = 1) => isNum(x) ? x.toFixed(dd) + "%" : "n/a";
+  const row = (lab, a, f) => `| ${lab} | ` + a.map(x => (f || n0)(x)).join(" | ") + " |";
+  L.push(PROMPT, "", "=".repeat(70), `COMPANY: ${id.name} (NSE: ${r.sym})`, "=".repeat(70), "",
+    "The data pack below was assembled by my NSE Research Desk page. Treat it as market and financial data as of the dates shown, not as a conclusion. Where the attached documents disagree with it, trust the documents and say so. The rule-based scores at the end are a first pass to be challenged.",
+    "Tags: [R] reported by the source, [C] calculated from reported figures, [A] an assumption of the page's model.", "",
+    "## Snapshot",
+    `- Price [R]: ₹${V.px} (${priceLine(r)}); market cap ₹${Math.round(V.mcap).toLocaleString("en-IN")} cr`,
+    `- Sector / industry: ${id.sector} / ${id.industry}; NSE sector: ${id.nse_sector || "n/a"}; indices: ${(id.idx || []).join(", ") || "n/a"}`,
+    `- Latest quarter in the numbers: ${id.last_q || "n/a"}; last results ${id.last_res || "n/a"}; next results ${id.next_res || "n/a"}; fiscal year ends ${MON[(id.fy_month || 3) - 1]}`,
+    `- Financial statements: consolidated where the company files them (TradingView feed of company filings).`, "",
+    `## Annual financials, ₹ crore [R] (EPS and DPS in ₹)`, "| | " + an.fy.join(" | ") + " |", "|" + " --- |".repeat(an.fy.length + 1),
+    row("Sales", an.rev), fin ? "" : row("EBITDA", an.ebitda), row("Net profit", an.pat), row("EPS", an.eps), row("DPS", an.dps), fin ? "" : row("Free cash flow", an.fcf), fin ? "" : row("Capex", an.capex), fin ? "" : row("Operating cash flow [C: FCF + capex]", an.cfo), row("Total debt", an.debt), row("Total assets", an.assets),
+    fin ? "" : row("EBITDA margin % [C]", an.em), row("Net margin % [C]", an.nm), row("Return on assets % [C]", an.roa), "",
+    `## Last ${q.q.length} quarters, ₹ crore [R]`, "| | " + q.q.join(" | ") + " |", "|" + " --- |".repeat(q.q.length + 1), row("Sales", q.rev), fin ? "" : row("EBITDA", q.ebitda), row("Net profit", q.pat), row("EPS ₹", q.eps), "",
+    "## Ratios",
+    `- Growth [C]: sales CAGR 3y ${p(k.rev_c3)}, 5y ${p(k.rev_c5)}; profit CAGR 3y ${p(k.pat_c3)}, 5y ${p(k.pat_c5)}; EPS CAGR 5y ${p(k.eps_c5)}; last 12 months sales ${p(k.g_rev_ttm)}, profit ${p(k.g_pat_ttm)}`,
+    `- Returns [R]: ROE ${p(k.roe)} (latest quarter ${p(k.roe_q)}); ROCE ${p(k.roce)}; ROA 5-yr avg ${p(k.roa_avg5, 2)} [C]`,
+    `- Margins: EBITDA ${p(k.em_ttm)} (5-yr avg ${p(k.em_avg5)}); net ${p(k.nm_ttm)} (5-yr avg ${p(k.nm_avg5)})`,
+    fin ? `- Balance sheet [R]: assets ÷ equity ${n0(k.lev)}x; total assets ₹${n0(k.assets)} cr; equity ₹${n0(k.equity)} cr. Asset quality (NPAs, credit cost, capital adequacy) is NOT in this pack.`
+      : `- Cash [R/C]: operating cash flow ÷ profit last year ${isNum(k.cfo_pat) ? (k.cfo_pat * 100).toFixed(0) + "%" : "n/a"}; 5-yr FCF ÷ profit ${isNum(k.fcf_pat5) ? (k.fcf_pat5 * 100).toFixed(0) + "%" : "n/a"}; Sloan accruals ${p(k.sloan)}`,
+    fin ? "" : `- Debt [R]: net debt ÷ EBITDA ${n0(k.nd_ebitda)}x; debt ÷ equity ${n0(k.de)}x; interest cover ${n0(k.icov)}x; current ratio ${n0(k.cur)}x`,
+    fin ? "" : `- Working capital [C]: debtor days ${n0(k.dd_q)} latest vs ${n0(k.dd_fy)} at year-end; inventory days ${n0(k.id_q)} vs ${n0(k.id_fy)}`,
+    `- Capital allocation over ${d.kk.k5} years [C]: profit ₹${n0(k.pat5)} cr; capex ₹${n0(k.capex5)} cr; FCF ₹${n0(k.fcf5)} cr; payout ${p(k.payout5, 0)} of EPS; debt change ₹${n0(k.debt_chg5)} cr; share count change ${p(k.dilution5, 0)}; return on retained earnings ${p(k.rore)}`,
+    `- Quality scores [R]: Piotroski ${n0(k.pio)}/9; Altman Z ${n0(k.altman)}`, "",
+    "## Shareholding: promoter % by quarter [R, NSE shareholding patterns]", d.shp.q.length ? d.shp.q.map((x, i) => `${x}: ${d.shp.pr[i]}%`).join("; ") : "No filing in the stored list.", "",
+    "## Governance filings in the last 12 months [R, NSE announcements]", d.ev.length ? d.ev.slice(-30).map(e => `- ${e[0]} · ${(D.meta.ann_labels || {})[e[1]] || e[1]}: ${e[2]}`).join("\n") : "None on file.",
+    `- Credit rating: ${d.rat && d.rat.latest ? d.rat.latest.g + " by " + d.rat.latest.a + " on " + d.rat.latest.d : "no filing found"}${d.rat && d.rat.moves.length ? "; changes: " + d.rat.moves.map(m => `${m.d} ${m.from}→${m.to}`).join(", ") : ""}`,
+    `- Exchange surveillance: ${d.sv.length ? d.sv.map(x => x.code).join("; ") : "not on any list"}`, "",
+    "## Peers [R]", `| Company | M-cap ₹ cr | Sales ₹ cr | Sales CAGR 3y % | ${fin ? "Net" : "EBITDA"} margin % | ROE % | ROCE % | ${fin ? "Assets/equity" : "Debt/equity"} | P/E | EV/EBITDA | P/B |`, "|" + " --- |".repeat(11),
+    d.peers.map(x => `| ${x.s}${x.me ? " (this company)" : ""} | ${n0(x.mc)} | ${n0(x.rev)} | ${n0(x.g3)} | ${n0(x.mar)} | ${n0(x.roe)} | ${n0(x.roce)} | ${n0(x.de)} | ${n0(x.pe)} | ${n0(x.ev)} | ${n0(x.pb)} |`).join("\n"),
+    `Industry medians (${d.ind.name}, ${d.ind.n} companies above ₹500 cr): P/E ${n0(d.ind.med.pe)}, EV/EBITDA ${n0(d.ind.med.ev_ebitda)}, ROE ${n0(d.ind.med.roe)}%, sales growth ${n0(d.ind.med.g_rev_ttm)}%. Share of listed-industry sales: ${n0(d.ind.share)}% (#${d.ind.rank} of ${d.ind.n_all}); 3-yr change ${n0(d.gs.share.chg)}%.`, "",
+    "## Valuation inputs",
+    `- Multiples [C]: P/E ${n0(V.pe)}x (own 5-yr: min ${r.pq ? r.pq[0] : "n/a"}, 25th ${r.pq ? r.pq[2] : "n/a"}, median ${r.pq ? r.pq[3] : "n/a"}, 75th ${r.pq ? r.pq[4] : "n/a"}, max ${r.pq ? r.pq[6] : "n/a"}); P/B ${n0(V.pb)}x; EV/EBITDA ${n0(k.ev_ebitda)}x; P/S ${n0(k.ps)}x; FCF yield ${p(V.fy)}; dividend yield ${p(k.dy)}`,
+    `- Page's scenarios [A]: sales growth ${V.A.g.join(" / ")}% (bear / base / bull); year-5 net margin ${V.A.m.join(" / ")}%; exit P/E ${V.A.ex.join(" / ")}; discount rate ${V.A.r}%; margin of safety ${V.A.mos}%`,
+    `- Page's values per share [C]: bear ₹${n0(V.val[0])}, base ₹${n0(V.val[1])}, bull ₹${n0(V.val[2])}; entry price ₹${n0(V.entry)}; price needs EPS growth of ${V.imp != null ? (V.imp * 100).toFixed(0) + "%" : "n/a"} a year vs base ${V.cg[1] != null ? (V.cg[1] * 100).toFixed(0) + "%" : "n/a"}`,
+    `- Analysts [R]: ${isNum(k.g_eps_cons) ? "EPS growth this year " + p(k.g_eps_cons, 0) + ", sales " + p(k.g_rev_cons, 0) + "; " : ""}average target ₹${n0(d.est.tgt.avg)} (${n0(d.est.tgt.lo)} to ${n0(d.est.tgt.hi)})`, "",
+    `## Technical structure as of ${t.d} [C, NSE prices adjusted for splits and bonuses]`,
+    `- Close ₹${t.c}; 20/50/100/200-day averages ₹${t.ma["20"]} / ₹${t.ma["50"]} / ₹${t.ma["100"]} / ₹${t.ma["200"]}; 52-week high ₹${t.h52}, low ₹${t.l52}; ${n0(t.fh)}% from the high`,
+    `- Weinstein stage ${t.stage || "n/a"}; RS Rating ${t.rs || "n/a"}; vs Nifty 500 over 3M/6M/1Y: ${["63", "126", "252"].map(x => n0(t.rel[x])).join(" / ")} pts; ADX ${n0(t.adx)}; volume 20d/50d ${n0(t.vr)}x; delivery 20d ${n0(t.dlv20)}%`,
+    `- Support: ${t.sup.map(z => "₹" + z[0]).join(", ") || "none"}; resistance: ${t.res.map(z => "₹" + z[0]).join(", ") || "none"}; last five sessions: ${t.event ? t.event[0] + " through ₹" + t.event[1] : "no breakout or breakdown"}`, "",
+    "## Page's rule-based first pass (challenge it)",
+    `- Scores /10: business ${n0(r.biz)}, financial ${n0(r.fq)}, governance ${n0(r.gov)}, growth ${n0(r.gro)}, valuation ${n0(r.vs)}, peers ${n0(r.cmp)}; overall ${r.tot}/100; type: ${r.cls}; decision: ${r.dec}`,
+    `- Veto: ${r.veto === 2 ? "YES. " + d.hard.concat(d.major).join(" ") : r.veto === 1 ? "one serious finding. " + d.major.join(" ") : "none"}`,
+    `- Strengths flagged: ${d.strong.concat(d.pos).join(" ") || "none"}`, `- Weaknesses flagged: ${d.red.concat(d.warn).join(" ") || "none"}`, "",
+    "## What the page could NOT check: please answer these from the attached documents",
+    "1. Business segments and their share of revenue and profit; customer concentration; retention and pricing power in contracts.",
+    "2. Auditor's report: qualifications, emphasis of matter, key audit matters; any change of auditor and the stated reason.",
+    "3. Related-party transactions: size against revenue and profit, trend, loans or guarantees to promoter entities.",
+    "4. Promoter pledges and encumbrances (latest shareholding pattern); promoter and key-management remuneration against profit.",
+    "5. Unusual or other income, capitalised expenses, contingent liabilities, and anything else that flatters reported profit.",
+    "6. What management promised in the last 8 earnings calls against what was delivered; changes in tone or guidance.",
+    fin ? "7. Asset quality: gross and net NPAs, slippages, credit cost, restructured book, capital adequacy, deposit mix." : "7. Capacity, utilisation, order book and the capex plan against the growth assumed above.",
+    "", "Now prepare the full analysis in the format set out at the top, using the attached documents as primary material.");
+  return L.filter(x => x !== "").join("\n").replace(/\n(## |=====)/g, "\n\n$1");
+}
+
+/* ============================================================ COMPARE */
+let CMP = LS.get("cmp", []);
+function renderCmp() {
+  CMP = CMP.filter(s => BY[s]).slice(0, 5);
+  $("#cmpPicks").innerHTML = CMP.map(s => `<span class="pick">${esc(s)}<button data-x="${esc(s)}" title="Remove">×</button></span>`).join("") || '<span class="sub">Add two to five companies to set them side by side.</span>';
+  $$("#cmpPicks [data-x]").forEach(b => b.onclick = () => { CMP = CMP.filter(s => s !== b.dataset.x); LS.set("cmp", CMP); renderCmp(); });
+  const R = CMP.map(s => BY[s]);
+  if (!R.length) { $("#cmpTable").innerHTML = '<div class="empty">Nothing to compare yet.</div>'; const c0 = chart("cmpRadar"); if (c0) c0.clear(); return; }
+  const best = (vals, hi = true) => { const x = vals.filter(isNum); if (x.length < 2) return null; return hi ? Math.max(...x) : Math.min(...x); };
+  const line = (lab, f, fmtF, hi) => { const vals = R.map(f), b = hi === undefined ? null : best(vals, hi); return `<tr><td class="l">${lab}</td>${vals.map(v => `<td${b != null && v === b ? ' style="font-weight:700"' : ""}>${fmtF(v)}</td>`).join("")}</tr>`; };
+  const head = t => `<tr class="sum"><td class="l" colspan="${R.length + 1}">${t}</td></tr>`;
+  $("#cmpTable").innerHTML = `<table class="fin"><thead><tr><th class="l"></th>${R.map(r => `<th><a href="#s=${encodeURIComponent(r.sym)}">${esc(r.sym)}</a></th>`).join("")}</tr></thead><tbody>
+    ${line("Decision", r => r.dec, v => decH(v))}${line("Type", r => r.cls, v => `<span class="cls">${esc(v)}</span>`)}${line("Score /100", r => r.tot, v => isNum(v) ? "<b>" + v + "</b>" : "–", true)}
+    ${head("Section scores /10")}${line("Business quality", r => r.biz, scBadge, true)}${line("Financial health", r => r.fq, scBadge, true)}${line("Governance", r => r.gov, scBadge, true)}${line("Growth", r => r.gro, scBadge, true)}${line("Valuation", r => r.vs, scBadge, true)}${line("Peer position", r => r.cmp, scBadge, true)}${line("Technical (not scored)", r => r.ts, scBadge, true)}
+    ${head("Price and value")}${line("Price", r => r.px, fmtPx)}${line("Base value", r => r.fair, v => isNum(v) ? fmtPx(v) : "–")}${line("Upside to base value", r => r.up, v => pct(v, 0), true)}${line("Bear-case downside", r => r.V.up[0], v => pct(v, 0), true)}${line("Entry price", r => r.entry, v => isNum(v) ? fmtPx(v) : "–")}
+    ${line("P/E", r => r.pen, v => num(v, 1), false)}${line("P/E percentile, own 5 yrs", r => r.V.pc, v => num(v, 0), false)}${line("EPS growth the price needs %", r => r.V.imp != null ? r.V.imp * 100 : null, v => num(v, 0), false)}${line("Base-case EPS growth %", r => r.V.cg[1] != null ? r.V.cg[1] * 100 : null, v => num(v, 0), true)}
+    ${head("Business")}${line("Market cap ₹ cr", r => r.V.mcap, v => isNum(v) ? Math.round(v).toLocaleString("en-IN") : "–")}${line("Sales CAGR %", r => r.g5, v => num(v, 1), true)}${line("ROE %", r => r.roe, v => num(v, 1), true)}${line("ROCE %", r => r.roce, v => num(v, 1), true)}${line("Debt ÷ equity", r => r.de, v => num(v, 2), false)}
+    ${line("Promoter holding %", r => r.pr, v => num(v, 1))}${line("Promoter change, 3 yrs (pts)", r => r.prc, v => pct(v, 1), true)}${line("Compounder tests passed", r => r.comp5, v => isNum(v) ? v + " / 5" : "–", true)}${line("Serious findings", r => r.maj, v => v ? `<span class="neg">${v}</span>` : "0", false)}
+    </tbody></table>`;
+  const c = chart("cmpRadar"), t = T(); if (!c) return;
+  const dims = [["biz", "Business"], ["fq", "Financial"], ["gov", "Governance"], ["gro", "Growth"], ["vs", "Valuation"], ["cmp", "Peers"]];
+  c.setOption({ animation: false, legend: { bottom: 0, textStyle: { color: t.text2, fontSize: 12 } }, tooltip: { backgroundColor: t.surface, borderColor: t.grid, textStyle: { color: t.text, fontSize: 12 } },
+    radar: { indicator: dims.map(([, n]) => ({ name: n, max: 10 })), radius: "62%", center: ["50%", "46%"], axisName: { color: t.text2, fontSize: 12 }, splitLine: { lineStyle: { color: t.grid } }, splitArea: { show: false }, axisLine: { lineStyle: { color: t.grid } } },
+    series: [{ type: "radar", data: R.map((r, i) => ({ name: r.sym, value: dims.map(([k]) => isNum(r[k]) ? r[k] : 0), lineStyle: { color: t.s[i % 8], width: 2 }, itemStyle: { color: t.s[i % 8] }, areaStyle: { color: t.s[i % 8], opacity: 0.07 } })) }] }, true);
+}
+function addCmp(s) { if (!BY[s]) return; if (!CMP.includes(s)) CMP.push(s); CMP = CMP.slice(-5); LS.set("cmp", CMP); renderCmp(); }
+function wireCmp() {
+  searchBox($("#cmpAdd"), $("#cmpSugg"), addCmp);
+  $("#cmpClear").onclick = () => { CMP = []; LS.set("cmp", CMP); renderCmp(); };
+  $("#cmpPeers").onclick = () => { const s = CMP[0] || App.sym; if (!s || !BY[s]) return; loadDetail(s, d => { if (!d) return; CMP = [s].concat(d.peers.filter(p => !p.me && p.in && BY[p.s]).map(p => p.s)).slice(0, 5); LS.set("cmp", CMP); renderCmp(); }); };
+}
+
+/* ============================================================ RED FLAGS */
+function renderFlags() {
+  const F = D.meta.flags || {}, all = $("#flagAll").checked, L = D.meta.ann_labels || {};
+  const rows = ROWS.filter(r => r.veto === 2 || (all && r.veto === 1)).map(r => Object.assign({ fl: F[r.sym] || [] }, { sym: r.sym, r }));
+  const v2 = ROWS.filter(r => r.veto === 2), v1 = ROWS.filter(r => r.veto === 1), fil = D.meta.filings || {};
+  $("#flagTiles").innerHTML = [["Vetoed", v2.length, `of ${ROWS.length.toLocaleString("en-IN")} covered`], ["One serious finding", v1.length, "score capped, no veto"], ["In Nifty 500", v2.filter(r => inUni(r, "Nifty 500")).length, "vetoed index members"],
+    ["Filings stored", (fil.ann_n || 0).toLocaleString("en-IN"), fil.ann_from ? `${fmtDate(fil.ann_from)} – ${fmtDate(fil.ann_to)}` : "not downloaded yet"], ["Shareholding", (fil.shp_n || 0).toLocaleString("en-IN"), "companies with filings"], ["Surveillance lists", fil.surv ? fmtDate(fil.surv) : "–", "GSM / ASM as of"]]
+    .map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  table("flagTable", rows, [
+    { k: "sym", l: "Company", cls: "l", asc: true, f: x => `${starH(x.sym)} <span class="symb">${esc(x.sym)}</span>${vetoH(x.r)}<span class="nm">${esc(x.r.name)}</span>` },
+    { k: "mcap", l: "M-cap ₹ cr", sv: x => x.r.mcap, f: x => Math.round(x.r.mcap).toLocaleString("en-IN") }, { k: "tot", l: "Score", sv: x => x.r.tot, f: x => isNum(x.r.tot) ? x.r.tot : "–" }, { k: "gov", l: "Governance", cls: "c", sv: x => x.r.gov, f: x => scBadge(x.r.gov) },
+    { k: "fl", l: "Findings", cls: "l", nosort: true, f: x => `<div class="wrap" style="white-space:normal;min-width:420px;line-height:1.45">${x.fl.map(([h, t]) => `<span class="sev ${h === "H" ? "h" : "m"}">${h === "H" ? "HARD" : "SERIOUS"}</span> ${esc(t)}`).join("<br>")}</div>` },
+  ], { sort: "mcap", dir: -1, empty: "No company carries a veto in the current data.", limit: 300 });
+  const code = $("#evCode").value, EV = (D.meta.events || []).filter(e => !code || e[2] === code).map(e => ({ sym: e[1], d: e[0], c: e[2], t: e[3], f: e[4] }));
+  const evL = Object.assign({ RDN: "Credit rating downgrade", RUP: "Credit rating upgrade" }, L), badC = new Set(["AUDR", "LATE", "IBC", "CDR", "OTS", "DEF", "DEFP", "FRD", "FOR", "SUSP", "CLR", "RDN"]);
+  table("evTable", EV, [{ k: "d", l: "Date", cls: "l", f: x => fmtDate(x.d) }, { k: "sym", l: "Company", cls: "l", asc: true, f: x => `<span class="symb">${esc(x.sym)}</span>` },
+    { k: "c", l: "Type", cls: "l", asc: true, sv: x => evL[x.c] || x.c, f: x => `<span class="evt ${badC.has(x.c) ? "bad" : x.c === "RUP" || x.c === "BUY" ? "good" : ""}">${esc(evL[x.c] || x.c)}</span>` },
+    { k: "t", l: "What was filed", cls: "l", nosort: true, f: x => `<div style="white-space:normal;min-width:360px">${esc(x.t)}</div>` }, { k: "f", l: "", nosort: true, f: x => x.f ? `<a target="_blank" rel="noopener" href="${esc(x.f)}">open ↗</a>` : "" }],
+    { sort: "d", dir: -1, more: "evMore", limit: 80, empty: "No stored filing of this kind in the last 60 days." });
+}
+function wireFlags() {
+  const L = Object.assign({ RDN: "Credit rating downgrade", RUP: "Credit rating upgrade" }, D.meta.ann_labels || {}), codes = [...new Set((D.meta.events || []).map(e => e[2]))].sort((a, b) => String(L[a]).localeCompare(String(L[b])));
+  $("#evCode").innerHTML = '<option value="">All types</option>' + codes.map(c => `<option value="${esc(c)}">${esc(L[c] || c)}</option>`).join("");
+  $("#evCode").onchange = renderFlags; $("#flagAll").onchange = renderFlags;
+}
+
+/* ============================================================ WATCHLIST */
+const W_COLS = COV_COLS.filter(c => ["sym", "name", "tot", "dec", "cls", "px", "fair", "up", "entry", "vs", "gov", "ts"].includes(c.k)).concat([
+  { k: "gap", l: "Price vs entry", title: "How far the price is above (+) or below (−) the entry price", sv: r => isNum(r.entry) ? (r.px / r.entry - 1) * 100 : null, f: r => isNum(r.entry) ? pct((r.px / r.entry - 1) * 100, 0) : "–", csv: r => isNum(r.entry) ? r1((r.px / r.entry - 1) * 100) : "" },
+  { k: "chg", l: "Score change", title: "Change in the overall score since you last opened this tab on an earlier data date", sv: r => r.wchg, f: r => isNum(r.wchg) && r.wchg ? `<span class="${r.wchg > 0 ? "pos" : "neg"}">${r.wchg > 0 ? "+" : ""}${r.wchg}</span>` : "–", csv: r => r.wchg || "" },
+  { k: "nx", l: "Next results", asc: true, f: r => r.nx ? fmtDate(r.nx) : "–" }]);
+function renderWatch() {
+  const seen = LS.get("wseen", { date: null, tot: {}, prev: {} });
+  if (seen.date !== D.meta.nse_date) { seen.prev = seen.tot || {}; seen.tot = {}; ROWS.forEach(r => { if (WATCH.has(r.sym)) seen.tot[r.sym] = r.tot; }); seen.date = D.meta.nse_date; LS.set("wseen", seen); }
+  const rows = ROWS.filter(r => WATCH.has(r.sym)); rows.forEach(r => { r.wchg = isNum(seen.prev[r.sym]) && isNum(r.tot) ? r.tot - seen.prev[r.sym] : null; });
+  const missing = [...WATCH].filter(s => !BY[s]);
+  $("#wSub").textContent = `${rows.length} covered` + (missing.length ? ` · ${missing.length} starred elsewhere but not covered here (${missing.slice(0, 6).join(", ")}${missing.length > 6 ? "…" : ""})` : "");
+  table("wTable", rows, W_COLS.filter(c => !c.hide), { sort: "tot", dir: -1, empty: "No starred company yet. Click ☆ next to any company, or add one above.", limit: 500 });
+}
+function wireWatch() { searchBox($("#wAdd"), $("#wSugg"), s => { if (!WATCH.has(s)) toggleWatch(s); renderWatch(); }); $("#wCsv").onclick = () => downloadCsv(`research-watchlist-${D.meta.nse_date}.csv`, ROWS.filter(r => WATCH.has(r.sym)), W_COLS); }
+
+/* ============================================================ METHODOLOGY */
+function renderMethod() {
+  const m = D.meta, f = m.filings || {}, age = x => x ? esc(String(x).slice(0, 16).replace("T", " ")) : "not downloaded yet";
+  $("#method").innerHTML = `
+  <h3 style="margin-top:0">What this page is</h3>
+  <p>An investment-committee style report for every liquid NSE stock (about ${ROWS.length.toLocaleString("en-IN")} today), built from the research brief at the bottom of this tab. The brief was written for an analyst who reads annual reports and call transcripts. A web page cannot read those, so the work is split in two:</p>
+  <ul><li><b>This page</b> does everything that numbers and exchange filings can settle, by fixed rules you can read here: five-year financials, cash conversion, debt, promoter holding, auditor and rating events, peers, three-scenario valuation, technical structure, risks, a weighted score, a veto and a decision.</li>
+  <li><b>Claude</b> does the judgement: each report ends with a <i>Brief for Claude</i> holding your prompt, the company's data pack and the questions the page could not answer. Paste it into Claude with the annual reports attached.</li></ul>
+  <p>Every figure carries a tag: <span class="tag R">R</span> reported by the source, <span class="tag C">C</span> calculated here from reported figures, <span class="tag A">A</span> an assumption of the model. Nothing is filled in when the source has no figure: the page says "n/a" and the component is left out of the score.</p>
+  <h3>Score out of 100</h3>
+  <table><thead><tr><th>Section</th><th>Weight</th><th>What goes in</th></tr></thead><tbody>
+  <tr><td>Business quality</td><td>${WT.biz}</td><td>Return on capital and how long it has lasted, margin against the industry and its stability, years of growth, sales rank among listed peers, cash generation, industry structure (structural / mixed / cyclical), size and length of record.</td></tr>
+  <tr><td>Financial health</td><td>${WT.fin}</td><td>Sales and profit CAGR, margin against its five-year average, ROE and ROCE, operating cash flow against profit, five-year free cash flow against profit, accruals, net debt ÷ EBITDA, interest cover, debtor and inventory days, return on retained earnings, Piotroski score. Banks, lenders and insurers: ROE, ROA, assets ÷ equity, profit consistency.</td></tr>
+  <tr><td>Management &amp; governance</td><td>${WT.gov}</td><td>Promoter holding and its three-year trend, exchange surveillance lists, the latest results date against the regulatory limit, exchange queries, auditor changes and senior exits, credit-rating moves, dilution, dividend record, return on retained earnings, cash backing of profit, regulatory load, earnings against analyst estimates.</td></tr>
+  <tr><td>Growth opportunity</td><td>${WT.gro}</td><td>Base-case EPS growth, last-twelve-month and latest-quarter growth, analysts' estimates where covered, industry growth, market-share change, capex against its own average, funding room, operating leverage, order wins and capacity additions announced.</td></tr>
+  <tr><td>Valuation</td><td>${WT.val}</td><td>Upside to base-case value, bear-case downside, P/E against its own five-year range and the industry, free-cash-flow (or earnings) yield against the 10-year G-sec, and the growth the price needs against the base case. Worked out on this page from the latest price.</td></tr>
+  <tr><td>Competitive positioning</td><td>${WT.comp}</td><td>Percentile within the industry (companies above ₹500 cr) on growth, margin, return on capital and leverage; sales rank; market-share direction.</td></tr></tbody></table>
+  <p>Each section is the weighted average of its components, each scored 0–10 on a straight line between a poor and a good reading (shown in every report under "How the score is built"). A section with less than about half its weight available is not scored and the total is scaled from the rest. Technical structure and risks are reported but carry no weight, as in the brief.</p>
+  <h3>The veto</h3>
+  <p>A serious governance, accounting or solvency concern overrides the score: the decision becomes <span class="dec Avoid">Avoid</span>.</p>
+  <ul><li><b>Hard findings</b> (any one vetoes): on NSE's insolvency (IBC) list or Graded Surveillance stage I or above; a disclosed default on interest or principal in the last 12 months; a credit rating of D; negative net worth.</li>
+  <li><b>Serious findings</b> (two veto; one caps governance at 5.0 and shows a FLAG): delayed or non-submitted results; a statutory-auditor resignation together with a results delay, an exchange query or a CFO exit; a forensic audit; debt restructuring or one-time settlement; "issuer not cooperating" from a rating agency; a downgrade into sub-investment grade; enhanced surveillance (ESM / GSM stage 0); interest not covered by operating profit with net debt above 5× EBITDA; five years of profit with negative operating cash flow and very high accruals.</li>
+  <li>Announcement categories that often concern someone else (fraud disclosures, insolvency notices filed as a creditor, suspension notices for debt securities) are shown as warnings, not vetoes, and banks' routine borrower-fraud disclosures are ignored.</li></ul>
+  <h3>Three scenarios and value per share</h3>
+  <p><b>Sales growth</b> starts from 40% × 3-year CAGR + 30% × 5-year CAGR + 30% × last twelve months (held to at most 8 points above the last twelve months, so a merger or a boom is not carried forward), averaged with analysts' estimate where there is one (sales for companies, EPS for banks, lenders and insurers), then fades: base = 60% of that + 40% of ${m.anchor_g}% (long-run nominal growth), kept between 3% and 25%. Bear is the lower of base − 5 points and half of base; bull is the higher of base + 4 points and 1.3 × base. <b>Net margin in year 5</b>: base is halfway between today's and the five-year average; bear is 85% of the lower of the two; bull is 110% of the higher. EPS growth follows from sales growth and the margin path with the share count held flat. History is never simply extended.</p>
+  <p><b>Methods</b> (each shown separately in the report; the estimate is their average):</p>
+  <ul><li><i>Earnings and exit multiple</i>: EPS in year 5 × exit P/E, discounted, plus the dividends paid on the way. Exit P/E starts from the average of the company's own five-year median and the industry median, capped at 25 (structural industries), 22 (mixed) or 18 (cyclical) plus 3 × (business score − 5); bear 25% lower, bull 20% higher. When the company's own P/E range is too wide to mean anything (75th percentile more than 2.5 × the 25th, typical of cyclical earnings) only the industry median is used.</li>
+  <li><i>Discounted free cash flow</i> (non-financial companies with positive free cash flow in three of five years): the three-year average free cash flow grows with EPS for five years, then at ${m.terminal_g}% for ever; net debt is taken off. Dropped when the base case leaves nothing after debt (free cash flow too thin against borrowings to be a guide).</li>
+  <li><i>Own P/E range</i>: next year's scenario EPS × the 25th, 50th and 75th percentile of the company's own month-end P/E over up to five years. Each month uses the trailing EPS known at that time (quarter-end plus 45 days, year-end plus 60). Left out when the range is too wide (see above).</li>
+  <li><i>Residual income</i> (banks, lenders, insurers): book value plus five years of (ROE − cost of equity) × book value, the excess fading 40% a year after that.</li></ul>
+  <p><b>Discount rate</b>: 12% above ₹50,000 cr market cap, 13% above ₹15,000 cr, 14% above ₹3,000 cr, otherwise 15%; plus 1 point for debt above 1.5 × equity and 1 for a serious governance finding. For reference the 10-year G-sec yield used is ${m.gsec.toFixed(2)}%${m.gsec_live ? "" : " (default; the live reading was unavailable)"}. <b>Margin of safety</b>: 20% when business, financial and governance scores average 7.5 or more, 30% from 6, otherwise 40%. <b>Entry price</b> = base value less the margin of safety. Change any assumption in a report and the value, score and decision follow; your numbers are kept in this browser and marked "yours".</p>
+  <p><b>Does the price assume unrealistic growth?</b> The page solves for the EPS growth that makes the earnings-and-exit-multiple value equal to today's price, and compares it with the base and bull cases.</p>
+  <h3>Type and decision</h3>
+  <table><thead><tr><th>Type</th><th>Rule (first that applies)</th></tr></thead><tbody>
+  <tr><td>Avoid</td><td>Veto, or overall score below 40.</td></tr><tr><td>Speculative investment</td><td>No profit over twelve months (or a profit that did not come from operations: operating profit negative, or net profit above 90% of EBITDA), financial score below 3.5, or under ₹1,000 cr with quality below 5.</td></tr>
+  <tr><td>High-quality compounder</td><td>Business ≥ 7.5, financial ≥ 7, governance ≥ 6.5 and at least 4 of 5 compounder tests.</td></tr><tr><td>Cyclical opportunity</td><td>Sector classed as cyclical (minerals, energy, process industries, industrial services, transport, producer manufacturing).</td></tr>
+  <tr><td>Growth opportunity</td><td>Growth score ≥ 6.5 and at least the valuation score; or growth above valuation when neither rule above applies.</td></tr><tr><td>Value opportunity</td><td>Valuation score ≥ 6; or valuation above growth. If both are below 5 and quality is below 6 the type is Avoid.</td></tr></tbody></table>
+  <table><thead><tr><th>Decision</th><th>Rule</th></tr></thead><tbody>
+  <tr><td><span class="dec Buy">Buy</span></td><td>Score ≥ 68, no serious finding, governance ≥ 6, valuation ≥ 6 and the price within 8% of the entry price.</td></tr>
+  <tr><td><span class="dec Hold">Hold</span></td><td>Score ≥ 60 and the price no more than 15% above base value.</td></tr>
+  <tr><td><span class="dec Watchlist">Watchlist</span></td><td>Quality (business, financial, governance average) ≥ 6, or score ≥ 55, but the price is too high or there is no reliable value.</td></tr>
+  <tr><td><span class="dec Avoid">Avoid</span></td><td>Veto; score below 45; quality below 4.5; or none of the above.</td></tr></tbody></table>
+  <h3>Technical structure</h3>
+  <p>From the NSE store (prices adjusted for splits and bonuses), at the last official close: 20/50/100/200-day averages and their slopes, the Weinstein stage from the 30-week average (1 accumulation, 2 markup, 3 distribution, 4 markdown), RS Rating and returns against Nifty 500 and the stock's NSE sector index, 20-day against 50-day volume, up-day against down-day volume, delivery share, ADX, and support / resistance zones from swing highs and lows of the last 260 sessions. A breakout or breakdown is a close through the nearest zone in the last five sessions. The report says whether price action confirms or contradicts the fundamental view; it never changes the decision.</p>
+  <h3>Sources and how fresh they are</h3>
+  <table><thead><tr><th>Data</th><th>Source</th><th>Last refreshed</th></tr></thead><tbody>
+  <tr><td>Prices, volumes, delivery</td><td>NSE bhavcopy (the store all pages share)</td><td>${fmtDate(m.nse_date)} close; live prices from TradingView about 15 minutes delayed in market hours</td></tr>
+  <tr><td>Financial statements, ratios, analyst estimates</td><td>TradingView's screener feed (${(m.n_tv || 0).toLocaleString("en-IN")} NSE companies; unofficial)</td><td>${esc(m.generated)}</td></tr>
+  <tr><td>Promoter holding by quarter</td><td>NSE shareholding-pattern filings</td><td>${age(f.shp)}</td></tr><tr><td>Announcements</td><td>NSE corporate announcements, governance, capital and business categories only</td><td>${age(f.ann)}${f.ann_from ? ` · ${fmtDate(f.ann_from)} to ${fmtDate(f.ann_to)}` : ""}</td></tr>
+  <tr><td>Credit ratings</td><td>NSE credit-rating filings (issuers with listed debt only; direction recomputed from the grades)</td><td>${age(f.cr)}</td></tr><tr><td>Results date</td><td>TradingView's feed (latest quarter only)</td><td>${esc(m.generated)}</td></tr><tr><td>Surveillance</td><td>NSE GSM and ASM lists</td><td>${f.surv ? fmtDate(f.surv) : "not downloaded yet"}</td></tr></tbody></table>
+  <p>NSE's filings lists are downloaded a few weeks at a time, so after the first upload the announcement history fills in over several data runs. Until a list is stored the components that need it are left out, not guessed.</p>
+  <h3>What the page cannot see</h3>
+  <ul><li>Business segments, customers, contracts, management commentary and guidance.</li><li>The auditor's report, related-party transactions, contingent liabilities, capitalised costs and other income.</li><li>Promoter pledges: NSE's pledge list returned no data when this page was built (27 Dec 2026).</li><li>Bank asset quality (NPAs, credit cost, capital adequacy).</li>
+  <li>Equity history by year, so the ROE trend is shown as last year against the latest quarter, with return on assets for the five-year view.</li><li>Unlisted and foreign competitors: market share means share of sales among listed companies in the same TradingView industry.</li></ul>
+  <h3>The research brief this page follows</h3>
+  <div class="prompt">${esc(PROMPT)}</div>
+  <p class="note" style="margin-top:14px">Rule-based research for your own study, not investment advice. Scores can be wrong when the source data is wrong, late or unusual; read the filings before acting. Page data built ${esc(m.generated)} · version ${esc(m.version)}.</p>`;
+}
+
+/* ============================================================ LIVE PRICES (same polling as the other pages) */
+const LV_URL = "https://scanner.tradingview.com/india/scan";
+const LV_EVERY = 60e3, LV_OPEN = 9 * 60 + 15, LV_STOP = 16 * 60 + 15;
+const LV = { on: true, state: "wait", busy: false, last: 0, fails: 0, offDone: false, date: null, time: null };
+try { LV.on = localStorage.getItem("rd.live") !== "off"; } catch (e) { /* storage unavailable */ }
+if (!LV.on) LV.state = "off";
+function lvNow() { const t = new Date(Date.now() + 330 * 60e3); return { date: t.toISOString().slice(0, 10), mins: t.getUTCHours() * 60 + t.getUTCMinutes(), dow: t.getUTCDay(), hms: t.toISOString().slice(11, 19) }; }
+const lvInMarket = n => n.dow >= 1 && n.dow <= 5 && n.mins >= LV_OPEN && n.mins < LV_STOP;
+function lvSession(n) {
+  if (n.dow >= 1 && n.dow <= 5 && n.mins >= LV_OPEN) return n.date;
+  const t = new Date(n.date + "T00:00:00Z");
+  do t.setUTCDate(t.getUTCDate() - 1); while (t.getUTCDay() === 0 || t.getUTCDay() === 6);
+  return t.toISOString().slice(0, 10);
+}
+async function lvPost(body) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(LV_URL, { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "text/plain" }, signal: ctl.signal, cache: "no-store", credentials: "omit" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return (await r.json()).data || [];
+  } finally { clearTimeout(to); }
+}
+async function lvFetch() {
+  const stk = await lvPost({ filter: [{ left: "exchange", operation: "equal", right: "NSE" }], options: { lang: "en" }, markets: ["india"], symbols: { query: { types: [] }, tickers: [] }, columns: ["name", "close", "volume"], range: [0, 10000] });
+  const map = new Map();
+  for (const it of stk) { const d = it.d || [], k = String(it.s || "").split(":").pop(); map.set(k, { c: +d[1], v: +d[2] }); }
+  if (map.size < 500) throw new Error("only " + map.size + " instruments returned");
+  return map;
+}
+function lvApply(F, ld) {
+  if (ld <= D.meta.nse_date) return "final";
+  let same = 0, n = 0; const q = [];
+  for (const r of ROWS) {
+    const t = F.get(r.tv) || F.get(r.tv.replace(/&/g, "_"));
+    if (!t || !(t.c > 0)) continue;
+    n++; if (Math.abs(t.c - r.px0) < 1e-9) same++;
+    if (t.c / r.px0 > 0.75 && t.c / r.px0 < 1.33 && t.v > 0) q.push([r, t.c]);
+  }
+  if (!n || same / n > 0.6) return "closed";            // TradingView still shows the last NSE session
+  q.forEach(([r, c]) => { r.px = c; });
+  return "ok";
+}
+function lvRestore() { ROWS.forEach(r => { r.px = r.px0; }); }
+async function lvTick(force) {
+  if (!LV.on || LV.busy || (document.hidden && !force)) return;
+  const n = lvNow(), open = lvInMarket(n);
+  if (!open && LV.offDone && !force) return;
+  if (!force && Date.now() - LV.last < LV_EVERY - 5e3) return;
+  LV.busy = true; LV.last = Date.now();
+  try {
+    const F = await lvFetch(), ld = lvSession(n), res = lvApply(F, ld);
+    LV.fails = 0; LV.offDone = !open; LV.time = n.hms.slice(0, 5);
+    if (res === "ok") { LV.date = ld; LV.state = open ? "live" : "after"; } else { lvRestore(); LV.state = res; }
+    recalcAll(); lvRefresh();
+  } catch (e) { LV.fails++; LV.err = String(e && e.message || e); LV.state = "err"; if (!open) LV.offDone = true; statusBar(); }
+  finally { LV.busy = false; }
+}
+function lvRefresh() {
+  statusBar();
+  const y = window.scrollY, typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#rep input, #rep textarea");
+  if (App.tab === "report") { if (!typing && REP.d) drawReport(); } else if (["cov", "cmp", "watch"].includes(App.tab)) renderView(App.tab);
+  window.scrollTo(0, y);
+}
+function lvToggle() {
+  LV.on = !LV.on; try { localStorage.setItem("rd.live", LV.on ? "on" : "off"); } catch (e) { /* storage unavailable */ }
+  if (!LV.on) { LV.state = "off"; lvRestore(); recalcAll(); lvRefresh(); } else { LV.state = "wait"; LV.offDone = false; statusBar(); lvTick(true); }
+}
+function livePill() {
+  const s = LV.state, b = (cls, txt, tip) => `<button class="pill ${cls}" id="livePill" title="${esc(tip)} Click to ${LV.on ? "pause" : "resume"} live prices.">${txt}</button>`;
+  if (s === "live") return b("live", `<span class="dot on"></span>Live <b>${fmtDate(LV.date)} ${esc(LV.time)} IST</b> (~15 min delayed)`, "Prices from TradingView, refreshed every minute while this tab is open. Valuation, score and decision follow the price.");
+  if (s === "after") return b("live", `<span class="dot"></span>Session <b>${fmtDate(LV.date)}</b> prices`, "Today's prices from TradingView until NSE's official file arrives.");
+  if (s === "closed") return b("", "No trading yet this session", "TradingView still shows the last NSE session.");
+  if (s === "final") return b("", "NSE official close", "The page data already holds the latest session.");
+  if (s === "err") return b("warn", "Live prices unavailable · retrying", LV.err || "");
+  if (s === "off") return b("", "Live prices paused", "");
+  return b("", "Checking live prices…", "");
+}
+function statusBar() {
+  const m = D.meta, f = m.filings || {};
+  const bf = (f.backfill || []).map(k => ({ shp: "shareholding", ann: "announcements", cr: "credit ratings" }[k])).join(", ");
+  $("#status").innerHTML = [`<span class="pill">NSE <b>${fmtDate(m.nse_date)}</b></span>`, livePill(), bf ? `<span class="pill warn opt" title="NSE's filings lists are downloaded a few weeks per data run. Governance scores use what is stored so far and firm up as the history completes.">Filings history still loading: ${esc(bf)}</span>` : "",
+    `<span class="pill opt" title="TradingView fundamentals read at ${esc(m.generated)} · NSE filings stored ${f.ann_from ? fmtDate(f.ann_from) + " to " + fmtDate(f.ann_to) : "not yet"}">Built <b>${esc(m.generated.slice(0, 16))}</b></span>`].join("");
+}
+
+/* ============================================================ tabs and boot */
+function searchBox(inp, box, onPick) {
+  let sel = -1, list = [];
+  const show = () => {
+    const q = inp.value.trim().toUpperCase();
+    if (!q) { box.style.display = "none"; return; }
+    list = ROWS.filter(r => r.s.startsWith(q) || String(r.n || "").toUpperCase().includes(q)).sort((a, b) => (b.s.startsWith(q) - a.s.startsWith(q)) || (b.mcap || 0) - (a.mcap || 0)).slice(0, 12);
+    sel = -1;
+    box.innerHTML = list.map((r, i) => `<div data-i="${i}"><b>${esc(r.s)}</b> <span class="sub">${esc(r.n || "")}</span></div>`).join("") || '<div class="sub">No covered company matches.</div>';
+    box.style.display = "block";
+    $$("div[data-i]", box).forEach(d => d.onmousedown = () => { onPick(list[+d.dataset.i].s); inp.value = ""; box.style.display = "none"; });
+  };
+  inp.oninput = debounce(show, 120);
+  inp.onblur = () => setTimeout(() => { box.style.display = "none"; }, 150);
+  inp.onkeydown = e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { sel = clamp(sel + (e.key === "ArrowDown" ? 1 : -1), 0, list.length - 1); $$("div[data-i]", box).forEach((d, i) => d.classList.toggle("on", i === sel)); e.preventDefault(); }
+    if (e.key === "Enter" && list.length) { onPick(list[Math.max(0, sel)].s); inp.value = ""; box.style.display = "none"; }
+  };
+}
+const VIEWS = { cov: renderCov, report: renderReport, cmp: renderCmp, flags: renderFlags, watch: renderWatch, method: renderMethod };
+function renderView(t) { try { VIEWS[t](); } catch (e) { console.error(e); $("#banner").textContent = "Display error: " + e.message; } }
+function setTab(t, push = true) {
+  if (!VIEWS[t]) t = "cov";
+  App.tab = t; LS.set("tab", t);
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + t));
+  if (push && t !== "report") history.replaceState(null, "", "#" + t);
+  renderView(t);
+  Object.values(CH).forEach(c => c.resize());
+}
+function readHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h) return false;
+  if (h.startsWith("s=")) { const s = h.slice(2).toUpperCase(); App.sym = s; if (BY[s]) LS.set("sym", s); setTab("report", false); return true; }
+  if (VIEWS[h]) { setTab(h, false); return true; }
+  return false;
+}
+function boot() {
+  if (!window.RD_DATA) { $("#banner").textContent = "research-data.js was not found. Run the GitHub workflow once (Actions → Update screener data → Run workflow) and reload."; $("#status").innerHTML = ""; return; }
+  readTheme(); initData();
+  wireCov(); wireCmp(); wireFlags(); wireWatch(); statusBar();
+  searchBox($("#q"), $("#sugg"), s => openStock(s));
+  $("#status").addEventListener("click", e => { if (e.target.closest("#livePill")) lvToggle(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) lvTick(false); });
+  setInterval(() => lvTick(false), 15e3);   // fetches at most once a minute, only in market hours
+  const navTop = () => { if (innerWidth > 700) $("#tabs").style.top = $("header").offsetHeight + "px"; };
+  navTop(); window.addEventListener("resize", debounce(navTop, 100));
+  $$("#tabs button").forEach(b => b.onclick = () => setTab(b.dataset.t));
+  const themeLbl = () => { $("#btnTheme").textContent = document.documentElement.dataset.theme === "dark" ? "Light" : "Dark"; };
+  themeLbl();
+  $("#btnTheme").onclick = () => { const th = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = th; LSR.set("theme", th); themeLbl(); readTheme(); disposeCharts(); renderView(App.tab); };
+  $("#btnReload").onclick = () => location.reload();
+  window.addEventListener("hashchange", () => readHash());
+  if (!readHash()) setTab(LS.get("tab", "cov") === "report" && !LS.get("sym", null) ? "cov" : LS.get("tab", "cov"), false);
+  lvTick(true);
+}
+(function () {
+  const sc = document.createElement("script");
+  sc.src = "research-data.js?v=" + Math.floor(Date.now() / 300000);
+  sc.onload = boot; sc.onerror = boot;
+  document.body.appendChild(sc);
+})();
+</script>
+</body>
+</html>
