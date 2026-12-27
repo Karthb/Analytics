@@ -27,7 +27,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    steps: 
+    steps:
       - uses: actions/checkout@v6
         with:
           ref: main
@@ -41,7 +41,7 @@ jobs:
 
       - name: Download NSE data and build the screener
         run: python scripts/build_data.py
-        
+
       - name: Build the Sector Rotation & Relative Strength page data
         # A failure here never blocks the screener; the rotation page then shows "data not found" until the next good run.
         continue-on-error: true
@@ -72,6 +72,14 @@ jobs:
         continue-on-error: true
         run: python scripts/build_momentum.py
 
+      - name: Build the Research Desk page data
+        # Nine-section research report for every liquid stock: TradingView fundamentals, NSE filings lists (shareholding,
+        # announcements, credit ratings, result filings, surveillance; stored in data/research) and the NSE price store.
+        # Runs after the Momentum step because the report charts reuse its chart files. A failure here never blocks the
+        # other pages; research.html then shows "data not found" until the next good run.
+        continue-on-error: true
+        run: python scripts/build_research.py
+
       - name: Save new NSE data to the repository
         run: |
           git config user.name "screener-bot"
@@ -80,7 +88,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No new NSE files"
           else
-            git commit -m "NSE data $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M IST')"         
+            git commit -m "NSE data $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M IST')"
             git pull --rebase --autostash -X theirs
             git push
           fi
