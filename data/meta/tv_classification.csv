@@ -884,6 +884,7 @@ EBGNG,Gng Electronics Limited,stock,Technology Services,Information Technology S
 EBIX,Ebix Limited,stock,Distribution Services,Wholesale Distributors,33.96940000000001
 ECAPINSURE,Edelweiss BSE Capital Markets & Insurance ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 ECLERX,eClerx Services Limited,stock,Commercial Services,Miscellaneous Commercial Services,43.9689
+ECOFUEL,ECO FUEL SYSTEMS IND LTD,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,
 ECOLINE,Ecoline Exim Limited,stock,Consumer Durables,Home Furnishings,
 ECORECO,Eco Recycling Limited,stock,Industrial Services,Environmental Services,22.093399999999995
 ECOSMOBLTY,ECOS (India) Mobility & Hospitality Limited,stock,Finance,Finance/Rental/Leasing,30.9572
@@ -996,7 +997,6 @@ EVIETF,ICICI Prudential Nifty EV & New Age Automotive ETF Exchange Traded Fund U
 EVINDIA,Mirae Asset Nifty EV and New Age Automotive ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 EVONILE,Evonile Pharma Limited,stock,Health Technology,Pharmaceuticals: Major,24.887099999999997
 EXCELINDUS,Excel Industries Limited,stock,Process Industries,Chemicals: Agricultural,42.475300000000004
-EXCELLENT,Excellent Wires & Packaging Limited,stock,Producer Manufacturing,Electrical Products,
 EXCELSOFT,Excelsoft Technologies Limited,stock,Technology Services,Packaged Software,31.987299999999998
 EXICOM,Exicom Tele-Systems Ltd.,stock,Producer Manufacturing,Electrical Products,33.57
 EXIDEIND,Exide Industries Limited,stock,Producer Manufacturing,Auto Parts: OEM,49.051
@@ -1046,6 +1046,7 @@ FMCGADD,DSP Nifty FMCG ETF Units,fund,Miscellaneous,Investment Trusts/Mutual Fun
 FMCGIETF,ICICI Prudential Nifty FMCG ETF,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 FMGOETZE,Federal-Mogul Goetze (India) Limited,stock,Producer Manufacturing,Industrial Machinery,21.8677
 FMNL,Future Market Networks Limited,stock,Transportation,Air Freight/Couriers,14.001
+FOCE,Foce India Limited,stock,Consumer Durables,Other Consumer Specialties,
 FOCUS,Focus Lighting and Fixtures Ltd,stock,Producer Manufacturing,Electrical Products,39.826299999999996
 FONEBOX,Fonebox Retail Limited,stock,Retail Trade,Electronics/Appliance Stores,
 FOODLINK,Foodlink F&B Holdings (India) Limited,stock,Consumer Services,Restaurants,30.2981
@@ -1412,7 +1413,6 @@ ICRA,ICRA Limited,stock,Commercial Services,Financial Publishing/Services,46.209
 IDBI,IDBI Bank Limited,stock,Finance,Major Banks,54.522999999999996
 IDEA,Vodafone Idea Ltd,stock,Communications,Wireless Telecommunications,25.3627
 IDEAFORGE,Ideaforge Technology Limited,stock,Electronic Technology,Aerospace & Defense,58.0422
-IDEALTECHO,Ideal Technoplast Industries Limited,stock,Process Industries,Containers/Packaging,
 IDENTICAL,Identical Brains Studios Limited,stock,Consumer Services,Movies/Entertainment,
 IDFCFIRSTB,IDFC First Bank Ltd.,stock,Finance,Regional Banks,76.5119
 IDFNIFTYET,Bandhan Nifty 50 ETF Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -2014,6 +2014,7 @@ MGEL,Mangalam Global Enterprise Ltd.,stock,Process Industries,Agricultural Commo
 MGL,Mahanagar Gas Ltd,stock,Utilities,Gas Distributors,57.49999999999999
 MGSL,Matrix Geo Solutions Ltd.,stock,Industrial Services,Engineering & Construction,
 MHHL,Mohini Health & Hygiene Ltd.,stock,Health Technology,Medical Specialties,100.0
+MHLSRG.DF,Sbi Mutual Fund Magnum Hybrid Long Short Rg,fund,,,
 MHLXMIRU,Mahalaxmi Rubtech Ltd,stock,Process Industries,Industrial Specialties,35.611
 MHRIL,Mahindra Holidays & Resorts India Limited,stock,Consumer Services,Other Consumer Services,27.3665
 MICEL,MIC Electronics Limited,stock,Health Technology,Medical Specialties,41.52289999999999
@@ -2943,6 +2944,7 @@ SHREEOSFM,Shree OSFM E-Mobility Limited,stock,Transportation,Other Transportatio
 SHREEPUSHK,Shree Pushkar Chemicals & Fertilisers Ltd.,stock,Process Industries,Chemicals: Specialty,29.490600000000004
 SHREERAMA,Shree Rama Multi-Tech Limited,stock,Process Industries,Containers/Packaging,32.323800000000006
 SHREESIDHI,Shree Siddhivinayak Greentech Industries Limited,stock,Process Industries,Agricultural Commodities/Milling,
+SHREMINVIT,Shrem Infra Invest Private Limited,stock,Miscellaneous,Investment Trusts/Mutual Funds,53.242900000000006
 SHRENIK,Shrenik Limited,stock,Distribution Services,Wholesale Distributors,99.5609
 SHREYANIND,Shreyans Industries Limited,stock,Process Industries,Pulp & Paper,
 SHRIAHIMSA,Shri Ahimsa Naturals Limited,stock,Health Technology,Pharmaceuticals: Other,21.0353
@@ -3333,6 +3335,7 @@ TRANSCOR,Transcorp International Limited,stock,Commercial Services,Miscellaneous
 TRANSPEK,Transpek Industry Limited,stock,Process Industries,Chemicals: Specialty,35.849199999999996
 TRANSRAILL,Transrail Lighting Limited,stock,Industrial Services,Engineering & Construction,24.1584
 TRANSTEEL,Transteel Seating Technologies Limited,stock,Producer Manufacturing,Office Equipment/Supplies,6.635299999999999
+TRANSWIND,Transwind Infrastructures Ltd.,stock,Industrial Services,Engineering & Construction,48.1612
 TRANSWORLD,Transworld Shipping Lines Ltd,stock,Transportation,Marine Shipping,29.271900000000002
 TRAVELFOOD,Travel Food Services Limited,stock,Consumer Services,Restaurants,13.828399999999998
 TRAVELPLUS,Travelstack Tech Limited,stock,Technology Services,Packaged Software,
@@ -3460,7 +3463,6 @@ VEEFIN,Veefin Solutions Ltd.,stock,Technology Services,Packaged Software,47.4303
 VEEGALAND,Veegaland Developers Limited,stock,Finance,Real Estate Development,34.0544
 VEEKAYEM,Veekayem Fashion And Apparels Limited,stock,Process Industries,Textiles,60.328399999999995
 VELJAN,Veljan Denison Limited,stock,Producer Manufacturing,Industrial Machinery,13.032399999999999
-VELS,Vels Film International Ltd.,stock,Consumer Services,Movies/Entertainment,
 VENKEYS,Venky's (India) Limited,stock,Process Industries,Agricultural Commodities/Milling,40.5145
 VENTIVE,Ventive Hospitality Limited,stock,Consumer Services,Hotels/Resorts/Cruise lines,11.066699999999999
 VENUSPIPES,Venus Pipes & Tubes Ltd.,stock,Non-Energy Minerals,Steel,47.65109999999999
@@ -3547,6 +3549,7 @@ VPRPL,Vishnu Prakash R Punglia Ltd.,stock,Industrial Services,Engineering & Cons
 VR,V R Infraspace Ltd.,stock,Finance,Real Estate Development,
 VRAJ,Vraj Iron & Steel Ltd.,stock,Non-Energy Minerals,Steel,
 VRLLOG,VRL Logistics Ltd.,stock,Transportation,Trucking,39.7607
+VSCL,Vadivarhe Speciality Chemicals Ltd.,stock,Process Industries,Chemicals: Specialty,
 VSSL,Vardhman Special Steels Limited,stock,Non-Energy Minerals,Steel,22.356
 VSTIND,VST Industries Limited,stock,Consumer Non-Durables,Tobacco,37.9829
 VSTL,Vibhor Steel Tubes Ltd.,stock,Non-Energy Minerals,Steel,77.16770000000001
