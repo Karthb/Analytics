@@ -746,6 +746,7 @@ ANN_LABEL = {"AUD": "Change in auditors", "AUDR": "Statutory auditor resigned", 
              "RAT": "Credit rating revised", "PRS": "Investor presentation", "CON": "Analyst / investor meet or call", "PR": "Press release"}
 DOC_CODES = {"PRS", "CON", "PR"}
 EVENT_CODES = {"AUDR", "AUD", "LATE", "IBC", "CDR", "OTS", "DEF", "DEFP", "FRD", "FOR", "SUSP", "CLR", "QIP", "BUY", "MNA", "RESI"}   # shown on the Red flags tab
+EVENTS_MAX = 3000   # safety bound only: the Red flags list is "the last 60 days" (600 used to cut its oldest days off)
 
 
 def score_governance(F, G, today: dt.date):
@@ -1617,7 +1618,7 @@ def main() -> int:
                                 "shp_n": len(SHP), "ann_n": int(len(ann_f)), "cr_n": int(len(cr_f)), "ann_per": ann_per,
                                 "backfill": [k for k in ("shp", "ann", "cr") if rstore.backlog(k, today)]},
                     "index_bits": [lab for _, lab in ix_bits], "n500_pe": n500_pe, "ann_labels": ANN_LABEL,
-                    "flags": FLAGS, "events": sorted(EVENTS, key=lambda e: (e[0], e[1]), reverse=True)[:600],
+                    "flags": FLAGS, "events": sorted(EVENTS, key=lambda e: (e[0], e[1]), reverse=True)[:EVENTS_MAX],
                     "dates": [d.strftime("%Y-%m-%d") for d in dates]},
            "cols": COLS, "rows": rows}
     (site / "research-data.js").write_text("window.RD_DATA=" + dumps(out) + ";\n", encoding="utf-8")

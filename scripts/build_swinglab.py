@@ -66,6 +66,11 @@ SHARDS = 128
 CAPITAL = 1_000_000
 SLOTS_ML, SLOTS_K = 10, 15
 LIQ_COST_RANK = 400      # less liquid half of the universe pays extra slippage
+CLOSED_SESSIONS = 60     # radar: model-portfolio trades closed in the last N sessions (the page shows 10 unless asked for more)
+# NSE index lists for the radar's Size filter (bit n of the "ix" map; current constituents, like the other pages)
+INDEX_BITS = [("N50", "Nifty 50"), ("NN50", "Nifty Next 50"), ("N100", "Nifty 100"), ("N200", "Nifty 200"), ("N500", "Nifty 500"),
+              ("NTM", "Nifty Total Market"), ("MID150", "Nifty Midcap 150"), ("SML250", "Nifty Smallcap 250"),
+              ("MICRO250", "Nifty Microcap 250")]
 MAIN_SERIES = {"EQ", "BE"}
 
 
@@ -791,6 +796,8 @@ def run_jobs(procs):
                     out.append(res)
                 if k % 300 == 0:
                     log(f"  {k}/{len(cols)} stocks ({time.time() - t0:.0f}s)")
+        out.sort(key=lambda res: res[0])    # workers finish in any order: put the stocks back in theirs, so every run
+                                            # (and the one-process path below) gives the same trades, ties and numbers
     else:                                   # Windows (run_local.bat): one process, same result
         for k, j in enumerate(cols):
             res = stock_job(j)
@@ -1270,6 +1277,24 @@ def target_for(ex, trig, stop):
 
 
 # --------------------------------------------------------------------------- main
+
+def index_lists(members: dict, meta_dir: Path) -> dict[str, set]:
+    """Current constituents of the NSE indices in INDEX_BITS (the screener's cached lists; Total Market from the
+    rotation build's cache, else Nifty 500 + Microcap 250)."""
+    lists = {k: set(v) for k, v in (members or {}).items()}
+    if not lists.get("N500"):
+        lists["N500"] = set().union(*(lists.get(k, set()) for k in ("N100", "MID150", "SML250")))
+    ntm: set = set()
+    p = Path(meta_dir) / "sector_members.json"
+    if p.exists():
+        try:
+            ntm = set((json.loads(p.read_text(encoding="utf-8")).get("members") or {}).get("NIFTYTOTALMARKET") or [])
+        except (ValueError, OSError):
+            ntm = set()
+    lists["NTM"] = ntm or (lists.get("N500", set()) | lists.get("MICRO250", set()))
+    return {k: lists.get(k, set()) for k, _ in INDEX_BITS}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=str(ROOT / "data"))
@@ -1330,7 +1355,7 @@ def main() -> int:
 
     # ---- model portfolios: every rule at its best exit, and the handbook systems
     sims, open_pos, closed_recent = {}, [], []
-    recent_from = T - 10
+    recent_from = T - CLOSED_SESSIONS
 
     def add_sim(sid, ex, ent, gate, slots, keep_positions):
         key = f"{sid}|{ex}|{ent}|{gate}"
@@ -1402,6 +1427,10 @@ def main() -> int:
             r.update(name=(eq_names.get(r["sym"]) or names.get(r["sym"]) or desc or r["sym"])[:40], sector=sec)
     ready.sort(key=lambda x: (x["dist"], -(x["rsr"] or 0)))
     fired.sort(key=lambda x: -(x["rsr"] or 0))
+    lists = index_lists((ref.get("index") or ({}, {}))[0], store.meta)
+    ix_bits = [(k, lbl) for k, lbl in INDEX_BITS if lists[k]]
+    radar_syms = sorted({r["sym"] for rows in (ready, fired, open_pos, closed_recent) for r in rows})
+    radar_ix = {s: sum(1 << b for b, (k, _) in enumerate(ix_bits) if s in lists[k]) for s in radar_syms}
     log(f"radar: {len(ready)} setups ready, {len(fired)} fired at the last close, {len(open_pos)} open model positions")
 
     # ---- research notes
@@ -1474,7 +1503,8 @@ def main() -> int:
                  "cost": round(COST * 100, 3), "cost_illiq": round(COST_ILLIQ * 100, 3), "top_n": TOP_N, "min_price": MIN_PRICE,
                  "trades": int(len(tr)), "stocks": int(tr["sym"].nunique()), "shards": SHARDS, "capital": CAPITAL,
                  "dates": [d.strftime("%Y-%m-%d") for d in dates], "research": bool(notes), "macro": macro,
-                 "adjust_events": int(len(events))},
+                 "adjust_events": int(len(events)), "closed_sessions": CLOSED_SESSIONS,
+                 "index_bits": [[k, lbl] for k, lbl in ix_bits]},
         "strategies": [{"id": k, "name": v[0], "family": v[1], "kind": v[2], "source": v[4], "rule": v[5]} for k, v in STRATS.items()],
         "exits": [{"id": k, "name": v[0], "maxd": v[1], "source": v[2]} for k, v in EXITS.items()],
         "stats": stats, "best": best, "sims": sims, "systems": systems, "bench": bench,
@@ -1485,6 +1515,7 @@ def main() -> int:
                    "sma200": [r2(G["n_sma200"][t], 1) for t in wk], "ew": [r2(G["ew"][t] / G["ew"][t_test] * 100, 2) for t in wk]},
         "radar": {"ready": ready, "fired": fired, "open": open_pos, "closed": closed_recent},
         "profiles": profiles, "best_stocks": best_stocks, "syms": sym_list,
+        "ix": radar_ix,
     }
     site.mkdir(parents=True, exist_ok=True)
     (site / "swinglab-data.js").write_text("window.SL_DATA=" + dumps(out) + ";\n", encoding="utf-8")

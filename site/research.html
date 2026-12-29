@@ -511,7 +511,11 @@ const ST = Object.assign({ uni: "ALL", sec: "", cls: "", min: 0, dec: [], noVeto
 const saveST = () => LS.set("st", ST);
 const DECS = ["Buy", "Hold", "Watchlist", "Avoid"];
 const CLASSES = ["High-quality compounder", "Growth opportunity", "Cyclical opportunity", "Value opportunity", "Speculative investment", "Avoid"];
-function inUni(r, u) { if (u === "ALL") return true; if (u === "WATCH") return WATCH.has(r.sym); const b = D.meta.index_bits.indexOf(u); return b >= 0 && (r.idx >> b) & 1; }
+// lists NSE builds from two others, and the stocks outside the Nifty 500 (offered when the data file has their parts)
+const UNI_ANY = { "Nifty LargeMidcap 250": ["Nifty 100", "Nifty Midcap 150"], "Nifty MidSmallcap 400": ["Nifty Midcap 150", "Nifty Smallcap 250"] };
+const UNI_X500 = "Outside Nifty 500";
+const uniExtra = () => { const has = l => D.meta.index_bits.includes(l); return Object.keys(UNI_ANY).filter(k => UNI_ANY[k].every(has)).concat(has("Nifty 500") ? [UNI_X500] : []); };
+function inUni(r, u) { if (u === "ALL") return true; if (u === "WATCH") return WATCH.has(r.sym); if (u === UNI_X500) return !inUni(r, "Nifty 500"); if (UNI_ANY[u]) return UNI_ANY[u].some(x => inUni(r, x)); const b = D.meta.index_bits.indexOf(u); return b >= 0 && (r.idx >> b) & 1; }
 function covRows() {
   return ROWS.filter(r => inUni(r, ST.uni) && (!ST.sec || r.sector === ST.sec) && (!ST.cls || r.cls === ST.cls) && (!ST.min || (r.tot || 0) >= ST.min)
     && (!ST.dec.length || ST.dec.includes(r.dec)) && (!ST.noVeto || r.veto < 2) && (!ST.below || (isNum(r.up) && r.up > 0)));
@@ -544,7 +548,7 @@ function renderCov() {
 }
 const uniLabel = u => u === "ALL" ? "All liquid NSE stocks" : u === "WATCH" ? "★ My watchlist" : u;
 function wireCov() {
-  $("#fUni").innerHTML = [["ALL", "All liquid NSE stocks"]].concat(D.meta.index_bits.map(b => [b, b]), [["WATCH", "★ My watchlist"]]).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+  $("#fUni").innerHTML = [["ALL", "All liquid NSE stocks"]].concat(D.meta.index_bits.map(b => [b, b]), uniExtra().map(b => [b, b]), [["WATCH", "★ My watchlist"]]).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
   $("#fSec").innerHTML = '<option value="">All sectors</option>' + [...new Set(ROWS.map(r => r.sector))].sort().map(s => `<option>${esc(s)}</option>`).join("");
   $("#fCls").innerHTML = '<option value="">All types</option>' + CLASSES.map(s => `<option>${esc(s)}</option>`).join("");
   $("#fUni").value = ST.uni; $("#fSec").value = ST.sec; $("#fCls").value = ST.cls; $("#fMin").value = ST.min; $("#fNoVeto").checked = ST.noVeto; $("#fBelow").checked = ST.below;

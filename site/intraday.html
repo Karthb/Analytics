@@ -667,17 +667,21 @@ document.addEventListener("click", e => { const st = e.target.closest("[data-sta
 function uniOptions(sel, withSectors = true) {
   const opts = [["fo", "F&O stocks"], ["n50", "Nifty 50"], ["n500", "Nifty 500"], ["all", "All tracked stocks"], ["watch", "★ My watchlist"]];
   const secs = withSectors ? IP.sectors.filter(x => !x.size).map(x => [`sec:${x.code}`, x.label]) : [];
-  $(sel).innerHTML = opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("") + (secs.length ? `<optgroup label="Sectors">${secs.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</optgroup>` : "");
+  // size lists the data file carries (Nifty 50 is offered above); Nifty 100 = Nifty 50 + Next 50
+  const sizes = (SECT.NIFTYNEXT50 ? [["n100", "Nifty 100"]] : []).concat(IP.sectors.filter(x => x.size && x.code !== "NIFTY50").map(x => [`sec:${x.code}`, "Nifty " + x.label]));
+  const grp = (label, list) => list.length ? `<optgroup label="${label}">${list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</optgroup>` : "";
+  $(sel).innerHTML = opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("") + grp("Size indices", sizes) + grp("Sectors", secs);
 }
 function uniList(key) {
   if (key === "fo") return STOCKS.filter(s => s.fo);
   if (key === "n50") return STOCKS.filter(s => s.n50);
   if (key === "n500") return STOCKS.filter(s => s.n500);
+  if (key === "n100") { const nx = new Set((SECT.NIFTYNEXT50 || { m: [] }).m.map(i => STOCKS[i])); return STOCKS.filter(s => s.n50 || nx.has(s)); }
   if (key === "watch") return STOCKS.filter(s => WATCH.has(s.s));
   if (key && key.startsWith("sec:")) { const x = SECT[key.slice(4)]; return x ? x.m.map(i => STOCKS[i]) : []; }
   return STOCKS;
 }
-const uniLabel = key => key === "fo" ? "F&O stocks" : key === "n50" ? "Nifty 50" : key === "n500" ? "Nifty 500" : key === "watch" ? "your watchlist" : key && key.startsWith("sec:") ? (SECT[key.slice(4)] || {}).label : "all tracked stocks";
+const uniLabel = key => key === "fo" ? "F&O stocks" : key === "n50" ? "Nifty 50" : key === "n100" ? "Nifty 100" : key === "n500" ? "Nifty 500" : key === "watch" ? "your watchlist" : key && key.startsWith("sec:") ? (SECT[key.slice(4)] || {}).label : "all tracked stocks";
 function snap(s) {   // everything the views need about one stock now
   const q = Q[s.s]; if (!q || !(q.o > 0)) return null;
   const r = refs(s), m = CTX.m;

@@ -112,6 +112,7 @@ tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--accent-soft
 .banner{padding:9px 14px;border-radius:9px;background:var(--warn-soft);color:var(--warn);font-size:13px;margin-bottom:12px}
 .banner:empty{display:none}
 .empty{padding:40px;text-align:center;color:var(--muted)}
+#rFiredMore:empty,#rOpenMore:empty,#rClosedMore:empty{display:none}
 .more{padding:10px;text-align:center}
 .comp{display:inline-flex;gap:2px;align-items:flex-end;height:18px;vertical-align:middle}
 .comp i{display:block;width:7px;border-radius:2px 2px 0 0;background:var(--s1)}
@@ -257,6 +258,7 @@ pre.code{background:var(--soft);padding:10px;border-radius:8px;overflow:auto;fon
     <label class="f">Rules <select id="rSet"></select></label>
     <label class="f">Within <select id="rDist"><option value="1">1%</option><option value="2">2%</option><option value="3" selected>3%</option><option value="5">5%</option></select> of the trigger</label>
     <label class="f">RS Rating ≥ <input type="number" id="rRs" step="5" placeholder="any"></label>
+    <label class="f" id="rSizeL" style="display:none" title="NSE index membership (current constituents)">Size <select id="rSize"></select></label>
     <input type="search" id="rQ" placeholder="Stock or sector">
     <span class="spacer"></span>
     <span class="sub">Click a stock: its chart opens with every past trade, the setup now and its risk : reward.</span>
@@ -264,9 +266,9 @@ pre.code{background:var(--soft);padding:10px;border-radius:8px;overflow:auto;fon
   <div class="card"><div class="ch">Setup ready · waiting for the trigger <span class="sub" id="rReadySub"></span><span class="spacer"></span><button class="btn sm" id="rCsv">Export CSV</button></div>
     <div class="tablewrap" id="rReady" style="max-height:560px"></div><div class="more" id="rReadyMore"></div></div>
   <div class="grid2e">
-    <div class="card"><div class="ch">Fired at the last close <span class="sub" id="rFiredSub"></span></div><div class="tablewrap" id="rFired" style="max-height:480px"></div></div>
-    <div class="card"><div class="ch">Model portfolios · open positions <span class="sub" id="rOpenSub"></span></div><div class="tablewrap" id="rOpen" style="max-height:480px"></div>
-      <div class="ch" style="border-top:1px solid var(--line)">Closed in the last 10 sessions</div><div class="tablewrap" id="rClosed" style="max-height:260px"></div></div>
+    <div class="card"><div class="ch">Fired at the last close <span class="sub" id="rFiredSub"></span></div><div class="tablewrap" id="rFired" style="max-height:480px"></div><div class="more" id="rFiredMore"></div></div>
+    <div class="card"><div class="ch">Model portfolios · open positions <span class="sub" id="rOpenSub"></span></div><div class="tablewrap" id="rOpen" style="max-height:480px"></div><div class="more" id="rOpenMore"></div>
+      <div class="ch" style="border-top:1px solid var(--line)"><span>Closed in the last <span id="rClosedTxt">10</span><select id="rClosedN" style="display:none;padding:2px 6px"></select> sessions</span></div><div class="tablewrap" id="rClosed" style="max-height:260px"></div><div class="more" id="rClosedMore"></div></div>
   </div>
 </section>
 
@@ -516,6 +518,35 @@ function rSetPass() {
   if (v === "mine") return sid => STR[sid].source === "k" || isWorking(sid);
   return sid => sid === v;
 }
+/* Size: NSE index lists. The build gives each radar stock its index flags (D.ix, bits named in meta.index_bits) and
+   60 sessions of closed model trades (meta.closed_sessions). With a data file from before that, both controls stay hidden. */
+const IXB = {};
+const R_SIZES = [["", "All"], ["N50", "Nifty 50"], ["NN50", "Nifty Next 50"], ["N100", "Nifty 100"], ["N200", "Nifty 200"], ["N500", "Nifty 500"], ["NTM", "Nifty Total Market"],
+  ["LM250", "Nifty LargeMidcap 250"], ["MID150", "Nifty Midcap 150"], ["MS400", "Nifty MidSmallcap 400"], ["SML250", "Nifty Smallcap 250"], ["MICRO250", "Nifty Microcap 250"], ["X500", "Outside Nifty 500"]];
+function rSizeOptions() {
+  if (D.ix && (D.meta.index_bits || []).length) {
+    D.meta.index_bits.forEach(([k], i) => { IXB[k] = 1 << i; });
+    if (IXB.N100 && IXB.MID150) IXB.LM250 = IXB.N100 | IXB.MID150;       // lists NSE builds from two others
+    if (IXB.MID150 && IXB.SML250) IXB.MS400 = IXB.MID150 | IXB.SML250;
+    const sel = $("#rSize");
+    sel.innerHTML = R_SIZES.filter(([v]) => !v || (v === "X500" ? IXB.N500 : IXB[v])).map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    sel.value = LS.get("rSize", ""); if (!sel.value) sel.value = "";
+    $("#rSizeL").style.display = "";
+  }
+  const n = D.meta.closed_sessions;
+  if (n > 10) {
+    const sel = $("#rClosedN");
+    sel.innerHTML = [10, 20, 40, 60].filter(x => x <= n).map(x => `<option>${x}</option>`).join("");
+    sel.value = "10"; sel.style.display = ""; $("#rClosedTxt").style.display = "none";
+  }
+}
+function rSizePass() {
+  const v = IXB.N500 || IXB.N50 ? $("#rSize").value : "";
+  if (!v) return () => true;
+  if (v === "X500") return sym => !((D.ix[sym] || 0) & IXB.N500);
+  return sym => !!((D.ix[sym] || 0) & (IXB[v] || 0));
+}
+const rClosedN = () => D.meta.closed_sessions > 10 ? +$("#rClosedN").value || 10 : 0;   // 0 = the file's own 10 sessions
 const VOLDAY = new Set(["pp", "kpp"]);   // triggered by an up day on volume, not by a price level
 function tgtCell(it, tgt, px) {
   if (isNum(tgt)) return fmtPx(tgt);
@@ -524,10 +555,10 @@ function tgtCell(it, tgt, px) {
 }
 function liveOf(sym) { return LV.res && LV.res.q[sym] ? LV.res.q[sym] : null; }
 function group(list, kind) {
-  const pass = rSetPass(), maxd = +$("#rDist").value, rsMin = parseFloat($("#rRs").value), q = $("#rQ").value.trim().toUpperCase();
+  const pass = rSetPass(), sizeOk = rSizePass(), maxd = +$("#rDist").value, rsMin = parseFloat($("#rRs").value), q = $("#rQ").value.trim().toUpperCase();
   const by = {};
   for (const r of list) {
-    if (!STR[r.sid] || !pass(r.sid)) continue;
+    if (!STR[r.sid] || !pass(r.sid) || !sizeOk(r.sym)) continue;
     if (kind === "ready" && r.dist > maxd) continue;
     if (isNum(rsMin) && !(r.rsr >= rsMin)) continue;
     if (q && !(r.sym.includes(q) || (r.name || "").toUpperCase().includes(q) || (r.sector || "").toUpperCase().includes(q))) continue;
@@ -569,8 +600,8 @@ function renderRadar() {
     <span class="sub">(5 sessions ago ${num(m.breadth_5, 0)}%)</span></span><span class="sep">|</span>
     <span class="sub">+10% swing buys only when breadth ≥ 60% (${m.breadth >= 60 ? '<span class="pos">open</span>' : '<span class="neg">closed now</span>'}); Market Lab's VCP only above the 200-DMA (${up ? '<span class="pos">open</span>' : '<span class="neg">closed now</span>'})</span>`;
   const ready = group(R.ready, "ready"), fired = group(R.fired, "fired");
-  const pass = rSetPass();
-  const opn = R.open.filter(r => pass(r.sid)), cls = R.closed.filter(r => pass(r.sid));
+  const pass = rSetPass(), sizeOk = rSizePass(), cn = rClosedN(), cFrom = cn ? DATES.length - cn : -Infinity;
+  const opn = R.open.filter(r => pass(r.sid) && sizeOk(r.sym)), cls = R.closed.filter(r => pass(r.sid) && sizeOk(r.sym) && r.t_out >= cFrom);
   const nSys = D.systems.filter(s => D.sims[s.key]).length;
   $("#rTiles").innerHTML = [
     ["Setups ready", ready.length, `within ${$("#rDist").value}% of the trigger`],
@@ -606,7 +637,7 @@ function renderRadar() {
     { k: "stop", l: "Stop", f: r => fmtPx(r.stop) }, { k: "risk", l: "Risk", f: r => num(r.risk, 1) + "%" },
     { k: "tgt", l: "Target", f: r => tgtCell(r.top, r.tgt, r.entry) },
     { k: "rsr", l: "RS", f: r => num(r.rsr, 0) },
-  ], { sort: "rsr", limit: 120, empty: "Nothing fired at the last close for these rules." });
+  ], { sort: "rsr", limit: 120, more: pager("rFiredMore", fired.length, "rFired", 120), empty: "Nothing fired at the last close for these rules." });
   $("#rFiredSub").textContent = "buy at the next open (Market Lab) · your systems buy at the signal close";
   const posRow = r => { const lq = liveOf(r.sym), now = lq ? lq.c : r.close;
     return Object.assign({}, r, { now, pnlNow: (now / r.e - 1) * 100, stopHit: lq && lq.l <= r.stop, tgtHit: lq && isNum(r.tgt) && lq.h >= r.tgt, live: !!lq }); };
@@ -620,7 +651,7 @@ function renderRadar() {
     { k: "stop", l: "Stop", f: r => fmtPx(r.stop) },
     { k: "tgt", l: "Target", f: r => isNum(r.tgt) ? fmtPx(r.tgt) : '<span class="na">trail</span>' },
     { k: "days", l: "Days", f: r => r.days },
-  ], { sort: "pnlNow", limit: 200, empty: "No open positions in these model portfolios." });
+  ], { sort: "pnlNow", limit: 200, more: pager("rOpenMore", opn.length, "rOpen", 200), empty: "No open positions in these model portfolios." });
   $("#rOpenSub").textContent = `${opn.length} positions · ₹10 lakh each portfolio`;
   table("rClosed", cls, [
     { k: "sym", l: "Stock", cls: "l", asc: true, f: symCell },
@@ -628,8 +659,10 @@ function renderRadar() {
     { k: "t_out", l: "Closed", f: r => fmtDate(dateOf(r.t_out)) },
     { k: "e", l: "In → out", f: r => `${fmtPx(r.e)} → ${fmtPx(r.px)}` },
     { k: "pct", l: "Net", f: r => pct(r.pct, 1) },
-  ], { sort: "t_out", limit: 100, empty: "No trades closed in the last 10 sessions." });
+  ], { sort: "t_out", limit: 100, more: pager("rClosedMore", cls.length, "rClosed", 100), empty: `No trades closed in the last ${cn || 10} sessions.` });
 }
+/* "Show more" under a radar table, only while the list is longer than its first page (shorter lists look as before) */
+function pager(id, n, tbl, first) { if (n > first) return id; $("#" + id).innerHTML = ""; if (TBL[tbl]) TBL[tbl].limit = first; return undefined; }
 function radarCsv() {
   const rows = TBL.rReady && TBL.rReady.data || [];
   downloadCsv(`swing-radar-${D.meta.nse_date}.csv`, rows.map(r => ({ sym: r.sym, name: r.name, setups: r.items.map(x => SHORT[x.sid]).join(" "), close: r.close, trigger: r.trigger, dist: r.dist, stop: r.stop, risk: r.risk, tgt: r.tgt, rsr: r.rsr, sector: r.sector })),
@@ -1256,7 +1289,7 @@ function statusBar() {
 function footer() { const e = $("#disc"); if (e && D) e.innerHTML += ` · Page data built ${esc(D.meta.generated)} from NSE files up to ${fmtDate(D.meta.nse_date)}.`; }
 function boot() {
   if (!window.SL_DATA) { $("#banner").textContent = "swinglab-data.js was not found. Run the GitHub workflow once (Actions → Update screener data → Run workflow) and reload."; $("#status").innerHTML = ""; return; }
-  readTheme(); initData(); statusBar(); rSetOptions(); initSearch(); footer();
+  readTheme(); initData(); statusBar(); rSetOptions(); rSizeOptions(); initSearch(); footer();
   $("#status").addEventListener("click", e => { if (e.target.closest("#livePill")) lvToggle(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) lvTick(false); });
   setInterval(() => lvTick(false), 15e3);   // fetches at most once a minute, only in market hours
@@ -1271,6 +1304,8 @@ function boot() {
   $("#mClose").onclick = closeModal;
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); closeStock(); } });
   ["rSet", "rDist", "rRs", "rQ"].forEach(id => { const el = $("#" + id); const f = debounce(() => { if (id === "rSet") LS.set("rSet", el.value); if (TBL.rReady) TBL.rReady.limit = 150; renderRadar(); }, 200); el.oninput = f; el.onchange = f; });
+  $("#rSize").onchange = () => { LS.set("rSize", $("#rSize").value); if (TBL.rReady) TBL.rReady.limit = 150; renderRadar(); };
+  $("#rClosedN").onchange = () => { if (TBL.rClosed) TBL.rClosed.limit = 100; renderRadar(); };
   $("#rCsv").onclick = radarCsv;
   $("#sScale").onclick = e => { const b = e.target.closest("button"); if (!b) return; $$("#sScale button").forEach(x => x.classList.toggle("on", x === b)); renderSystems(); };
   $("#bEx").innerHTML = `<option value="best">Best exit per rule</option>` + D.exits.map(e => `<option value="${e.id}">${esc(e.name)}${e.source === "k" ? " (your handbook)" : ""}</option>`).join("");

@@ -427,13 +427,15 @@ const r2 = v => isNum(v) ? Math.round(v * 100) / 100 : null;
 let D = null, H = null, ROWS = [], BY = {}, DATES = [];
 const UB = {};
 const UNI = [["NTM", "Nifty Total Market"], ["N500", "Nifty 500"], ["N200", "Nifty 200"], ["N100", "Nifty 100"], ["N50", "Nifty 50"], ["NN50", "Nifty Next 50"],
-  ["MID150", "Nifty Midcap 150"], ["SML250", "Nifty Smallcap 250"], ["MICRO250", "Nifty Microcap 250"], ["FO", "F&O stocks"], ["ALL", "All liquid NSE stocks"], ["WATCH", "★ My watchlist"]];
+  ["LM250", "Nifty LargeMidcap 250"], ["MID150", "Nifty Midcap 150"], ["MS400", "Nifty MidSmallcap 400"], ["SML250", "Nifty Smallcap 250"], ["MICRO250", "Nifty Microcap 250"],
+  ["X500", "Outside Nifty 500"], ["FO", "F&O stocks"], ["ALL", "All liquid NSE stocks"], ["WATCH", "★ My watchlist"]];
 const UNI_E = [["ALL", "All liquid ETFs"], ["WATCH", "★ My watchlist"]];
 const PER = [{ i: 0, l: "1Y", long: "1 year", n: 252 }, { i: 1, l: "6M", long: "6 months", n: 126 }, { i: 2, l: "3M", long: "3 months", n: 63 }, { i: 3, l: "1M", long: "1 month", n: 21 }];
 function initData() {
   D = window.MO_DATA;
   DATES = D.meta.dates;
   D.meta.index_bits.forEach(([k], i) => { UB[k] = 1 << i; });
+  UB.LM250 = (UB.N100 || 0) | (UB.MID150 || 0); UB.MS400 = (UB.MID150 || 0) | (UB.SML250 || 0);   // lists NSE builds from two others
   const ci = {}; D.cols.forEach((c, i) => { ci[c] = i; });
   ROWS = D.rows.map(a => {
     const r = {}; for (const c of D.cols) r[c] = a[ci[c]];
@@ -446,7 +448,7 @@ function initData() {
   BY = {}; ROWS.forEach(r => { BY[r.s] = r; });
   computeX();
 }
-const inUni = (r, u) => u === "ALL" ? true : u === "WATCH" ? WATCH.has(r.s) : !!(r.u & (UB[u] || 0));
+const inUni = (r, u) => u === "ALL" ? true : u === "WATCH" ? WATCH.has(r.s) : u === "X500" ? !(r.u & (UB.N500 || 0)) : !!(r.u & (UB[u] || 0));
 /* current values: the live quote when the page is live, else the last NSE close */
 function computeX() { for (const r of ROWS) { const q = LV.res && LV.res.q[r.s]; r.x = q ? liveX(r, q) : eodX(r); } }
 function eodX(r) {

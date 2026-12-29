@@ -315,7 +315,15 @@ const FIELD = Object.fromEntries(FIELDS.map(f=>[f.k,f]));
 const DEFAULT_COLS = ["close","chg","mcap","pe","roce","roe","sales_g","profit_g","de","rsi","industry"];
 const OPEN_RANGES = ["mcap","pe","roce","roe","de","sales_g","profit_g","rsi"];
 const INDEXES = [["","All NSE stocks"],["N50","Nifty 50"],["NN50","Nifty Next 50"],["N100","Nifty 100"],["N200","Nifty 200"],
-  ["N500","Nifty 500"],["MID150","Nifty Midcap 150"],["SML250","Nifty Smallcap 250"],["MICRO250","Nifty Microcap 250"],["NOTN500","Outside Nifty 500"]];
+  ["N500","Nifty 500"],["NTM","Nifty Total Market"],["LM250","Nifty LargeMidcap 250"],["MID150","Nifty Midcap 150"],["MS400","Nifty MidSmallcap 400"],
+  ["SML250","Nifty Smallcap 250"],["MICRO250","Nifty Microcap 250"],["NOTN500","Outside Nifty 500"],["NOTNTM","Outside Nifty indices"]];
+// lists NSE builds from other lists: Total Market = 500 + Microcap 250, LargeMidcap 250 = 100 + Midcap 150, MidSmallcap 400 = Midcap 150 + Smallcap 250
+const INDEX_ANY = {NTM:["N500","MICRO250"], LM250:["N100","MID150"], MS400:["MID150","SML250"]};
+function inIndex(o, v){
+  if (v === "NOTN500") return !o.idxs.has("N500");
+  if (v === "NOTNTM") return !INDEX_ANY.NTM.some(c => o.idxs.has(c));
+  return INDEX_ANY[v] ? INDEX_ANY[v].some(c => o.idxs.has(c)) : o.idxs.has(v);
+}
 const DEFAULT_STATE = () => ({type:"Camarilla",tf:"Y",basis:"cur",match:"all",
   conds:[{s:"cmp",op:"above",a:"R4",b:"R5",pct:2,n:5}], q:"",index:"",sector:"",fo:false,sme:false,bebz:true,stale:true,
   ranges:{}, sort:{k:"mcap",d:-1}, cols:DEFAULT_COLS.slice(), lvl:["R2","R3","R4"], dist:"R4"});
@@ -649,7 +657,7 @@ function applyFilters(keep){   // keep = live refresh: keep "Show all" and scrol
     if (!S.bebz && (o.series === "BE" || o.series === "BZ")) return false;
     if (S.stale && o.stale) return false;
     if (S.fo && !o.fo) return false;
-    if (S.index === "NOTN500" ? o.idxs.has("N500") : (S.index && !o.idxs.has(S.index))) return false;
+    if (S.index && !inIndex(o, S.index)) return false;
     if (S.sector && o.sector !== S.sector) return false;
     for (const [k,[mn,mx]] of rng){
       const v = o[k];
