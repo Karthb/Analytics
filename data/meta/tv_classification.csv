@@ -1,12 +1,12 @@
 tv,tv_desc,tv_type,sector,industry,float_pct
 20MICRONS,20 Microns Limited,stock,Process Industries,Chemicals: Specialty,45.0908
 21STCENMGM,Twentyfirst Century Management Services Limited,stock,Finance,Investment Banks/Brokers,
-360ONE,360 One Wam Limited,stock,Finance,Investment Managers,66.32939999999999
+360ONE,360 One Wam Limited,stock,Finance,Investment Managers,66.3348
 3BBLACKBIO,3B BlackBio Dx Ltd,stock,Process Industries,Chemicals: Agricultural,36.0126
 3IINFOLTD,3i Infotech Limited,stock,Technology Services,Information Technology Services,88.21570000000001
 3MINDIA,3M India Limited,stock,Producer Manufacturing,Industrial Conglomerates,23.5202
 3PLAND,3P Land Holdings Limited,stock,Finance,Real Estate Development,
-5PAISA,5paisa Capital Ltd.,stock,Finance,Investment Banks/Brokers,13.241200000000001
+5PAISA,5paisa Capital Ltd.,stock,Finance,Investment Banks/Brokers,13.246999999999998
 63MOONS,63 Moons Technologies Ltd.,stock,Technology Services,Packaged Software,42.097100000000005
 A2ZINFRA,A2Z Infra Engineering Limited,stock,Industrial Services,Engineering & Construction,85.2395
 AAATECH,AAA Technologies Ltd.,stock,Technology Services,Information Technology Services,26.9436
@@ -661,6 +661,7 @@ CMLL,Caliber Mining and Logistics Limited,stock,Energy Minerals,Coal,21.85819999
 CMNL,Chaman Metallics Ltd.,stock,Non-Energy Minerals,Steel,
 CMPDI,Central Mine Planning & Design Institute Limited,stock,Commercial Services,Miscellaneous Commercial Services,15.0
 CMRGREEN,CMR Green Technologies Limited,stock,Producer Manufacturing,Metal Fabrication,15.0014
+CMRSL,Cyber Media Research & Services Ltd.,stock,Technology Services,Data Processing Services,27.390700000000002
 CMSINFO,CMS Info Systems Ltd.,stock,Finance,Investment Managers,91.9528
 CNL,Creative Newtech Limited,stock,Distribution Services,Electronics Distributors,27.107999999999997
 COALINDIA,Coal India Ltd.,stock,Energy Minerals,Coal,36.8604
@@ -884,7 +885,7 @@ EBGNG,Gng Electronics Limited,stock,Technology Services,Information Technology S
 EBIX,Ebix Limited,stock,Distribution Services,Wholesale Distributors,33.96940000000001
 ECAPINSURE,Edelweiss BSE Capital Markets & Insurance ETF Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 ECLERX,eClerx Services Limited,stock,Commercial Services,Miscellaneous Commercial Services,43.9689
-ECOFUEL,ECO FUEL SYSTEMS IND LTD,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,
+ECOFUEL,Eco Fuel Systems (India) Limited,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,
 ECOLINE,Ecoline Exim Limited,stock,Consumer Durables,Home Furnishings,
 ECORECO,Eco Recycling Limited,stock,Industrial Services,Environmental Services,22.093399999999995
 ECOSMOBLTY,ECOS (India) Mobility & Hospitality Limited,stock,Finance,Finance/Rental/Leasing,30.9572
@@ -1066,7 +1067,7 @@ FUSION,Fusion Finance Ltd,stock,Finance,Finance/Rental/Leasing,43.8793
 FUSIONCX,Fusion CX Limited,stock,Commercial Services,Miscellaneous Commercial Services,18.284699999999997
 FWSTC,Flywings Simulator Training Centre Limited,stock,Commercial Services,Miscellaneous Commercial Services,32.2896
 GABRIEL,Gabriel India Limited,stock,Producer Manufacturing,Auto Parts: OEM,27.563
-GAEL,Gujarat Ambuja Exports Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,29.9628
+GAEL,Gujarat Ambuja Exports Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,29.969400000000007
 GAIL,GAIL (India) Limited,stock,Utilities,Gas Distributors,41.013
 GAJA,Gaja Alternative Asset Management Limited,stock,Finance,Investment Managers,
 GAJANAND,Gajanand International Ltd.,stock,Process Industries,Agricultural Commodities/Milling,
@@ -1256,7 +1257,7 @@ GUJENERGY,Gujarat Energy Ltd,stock,Utilities,Gas Distributors,46.7877
 GUJRAFFIA,Gujarat Raffia Industries Limited,stock,Producer Manufacturing,Miscellaneous Manufacturing,
 GUJTHEM,Gujarat Themis Biosyn Ltd,stock,Health Technology,Pharmaceuticals: Major,38.15410000000001
 GUJVICTORY,Gujarat Victory Forgings Limited,stock,Non-Energy Minerals,Other Metals/Minerals,25.017699999999998
-GULFOILLUB,Gulf Oil Lubricants India Ltd,stock,Process Industries,Industrial Specialties,32.3863
+GULFOILLUB,Gulf Oil Lubricants India Ltd,stock,Process Industries,Industrial Specialties,32.4846
 GULFPETRO,GP Petroleums Limited,stock,Energy Minerals,Oil Refining/Marketing,98.63899999999998
 GULPOLY,Gulshan Polyols Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,31.595999999999997
 GURUNANAK,Gurunanak Agriculture India Limited,stock,Producer Manufacturing,Trucks/Construction/Farm Machinery,
@@ -1289,7 +1290,7 @@ HBLENGINE,HBL Engineering Limited,stock,Producer Manufacturing,Electrical Produc
 HBPOR,HB Portfolio Limited,stock,Finance,Investment Banks/Brokers,49.5759
 HBSL,HB Stockholdings Ltd.,stock,Finance,Investment Banks/Brokers,
 HCC,Hindustan Construction Co. Ltd.,stock,Industrial Services,Engineering & Construction,80.315
-HCG,HealthCare Global Enterprises Ltd.,stock,Health Services,Hospital/Nursing Management,38.1247
+HCG,HealthCare Global Enterprises Ltd.,stock,Health Services,Hospital/Nursing Management,34.5171
 HCLTECH,HCL Technologies Limited,stock,Technology Services,Information Technology Services,37.311
 HCL_INSYS,HCL Infosystems Limited,stock,Technology Services,Information Technology Services,34.1221
 HDBFS,HDB Financial Services Limited,stock,Finance,Finance/Rental/Leasing,24.6438
@@ -1363,7 +1364,6 @@ HINDZINC,Hindustan Zinc Limited,stock,Non-Energy Minerals,Other Metals/Minerals,
 HIRECT,Hirect Limited,stock,Producer Manufacturing,Electrical Products,38.4029
 HISARMETAL,Hisar Metal Industries Limited,stock,Non-Energy Minerals,Steel,
 HITECH,Hi-Tech Pipes Ltd.,stock,Non-Energy Minerals,Steel,53.3469
-HITECHCORP,Hitech Corporation Ltd,stock,Producer Manufacturing,Miscellaneous Manufacturing,5.351299999999994
 HITECHGEAR,Hi-Tech Gears Limited,stock,Producer Manufacturing,Auto Parts: OEM,41.6864
 HLEGLAS,HLE Glascoat Ltd,stock,Producer Manufacturing,Industrial Machinery,25.342300000000005
 HLVLTD,HLV Limited,stock,Consumer Services,Hotels/Resorts/Cruise lines,52.460699999999996
@@ -1375,7 +1375,6 @@ HNGSNGBEES,Nippon India ETF Hang Seng BeES,fund,Miscellaneous,Investment Trusts/
 HOACFOODS,HOAC Foods India Limited,stock,Process Industries,Agricultural Commodities/Milling,30.066000000000003
 HOLMARC,Holmarc Opto-Mechatronics Ltd.,stock,Electronic Technology,Electronic Equipment/Instruments,
 HOMEFIRST,Home First Finance Company India Ltd.,stock,Finance,Finance/Rental/Leasing,88.5159
-HOMESFY,Homesfy Realty Ltd.,stock,Technology Services,Internet Software/Services,26.596999999999998
 HONASA,Honasa Consumer Limited,stock,Retail Trade,Specialty Stores,49.539100000000005
 HONAUT,Honeywell Automation India Limited,stock,Electronic Technology,Electronic Equipment/Instruments,24.826800000000002
 HONDAPOWER,Honda India Power Products Limited,stock,Producer Manufacturing,Electrical Products,32.6995
@@ -1519,7 +1518,7 @@ IOLCP,IOL Chemicals & Pharmaceuticals Ltd.,stock,Process Industries,Chemicals: S
 IONEXCHANG,Ion Exchange (India) Ltd.,stock,Producer Manufacturing,Industrial Machinery,73.5685
 IPCALAB,IPCA Laboratories Limited,stock,Health Technology,Pharmaceuticals: Major,53.662699999999994
 IPHL,Indian Phosphate Ltd.,stock,Process Industries,Industrial Specialties,
-IPL,India Pesticides Ltd.,stock,Process Industries,Chemicals: Agricultural,24.8567
+IPL,India Pesticides Ltd.,stock,Process Industries,Chemicals: Agricultural,24.8564
 IPRINGLTD,IP Rings Limited,stock,Producer Manufacturing,Industrial Conglomerates,94.4446
 IPSL,Integrated Personnel Services Ltd.,stock,Commercial Services,Personnel Services,12.970800000000002
 IRB,IRB Infrastructure Developers Limited,stock,Industrial Services,Engineering & Construction,32.7071
@@ -1677,6 +1676,7 @@ KAVDEFENCE,Kavveri Defence & Wireless Technologies Limited,stock,Electronic Tech
 KAYA,Kaya Limited,stock,Consumer Non-Durables,Household/Personal Care,23.9511
 KAYNES,Kaynes Technology India Ltd.,stock,Electronic Technology,Electronic Production Equipment,45.131499999999996
 KAYTEX,Kaytex Fabrics Limited,stock,Process Industries,Textiles,
+KBUILD,KRISHNA BUILDSPACE LTD,stock,Consumer Durables,Homebuilding,
 KCEIL,Kay Cee Energy & Infra Limited,stock,Industrial Services,Engineering & Construction,
 KCK,KCK Industries Limited,stock,Process Industries,Agricultural Commodities/Milling,
 KCP,KCP Ltd,stock,Producer Manufacturing,Industrial Conglomerates,48.95960000000001
@@ -1791,7 +1791,7 @@ LAMBODHARA,Lambodhara Textiles Ltd.,stock,Process Industries,Textiles,27.6991000
 LAMOSAIC,Lamosaic India Ltd.,stock,Distribution Services,Wholesale Distributors,
 LANCER,Lancer Container Lines Ltd,stock,Transportation,Marine Shipping,64.4273
 LANCORHOL,Lancor Holdings Limited,stock,Finance,Real Estate Development,17.704700000000003
-LANDMARK,Landmark Cars Ltd.,stock,Retail Trade,Specialty Stores,48.115399999999994
+LANDMARK,Landmark Cars Ltd.,stock,Retail Trade,Specialty Stores,48.1495
 LANDSMILL,Landsmill Green Ltd,stock,Commercial Services,Miscellaneous Commercial Services,54.9512
 LAOPALA,La Opala RG Ltd.,stock,Consumer Durables,Home Furnishings,32.9045
 LARGEMID50,Mirae Asset BSE LargeMid (60:40) Stable Dividend 50 ETF Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -1851,7 +1851,7 @@ LLOYDSME,Lloyds Metals & Energy Ltd.,stock,Non-Energy Minerals,Steel,22.3513
 LMW,LMW Limited,stock,Producer Manufacturing,Industrial Machinery,37.7604
 LOANFRONT,Vaibhav Vyapaar Limited,stock,Finance,Investment Banks/Brokers,
 LODHA,Lodha Developers Ltd.,stock,Finance,Real Estate Development,28.202600000000004
-LOKESHMACH,Lokesh Machines Ltd,stock,Technology Services,Information Technology Services,47.0555
+LOKESHMACH,Lokesh Machines Ltd,stock,Technology Services,Information Technology Services,47.8275
 LORDSCHLO,Lords Chloro Alkali Limited,stock,Process Industries,Chemicals: Specialty,65.3712
 LOTUSCHO,Lotus Chocolate Co. Ltd.,stock,Consumer Non-Durables,Food: Specialty/Candy,24.6371
 LOTUSDEV,Sri Lotus Developers and Realty Limited,stock,Finance,Real Estate Development,21.805899999999998
@@ -2289,7 +2289,7 @@ NORTHARC,Northern Arc Capital Ltd.,stock,Finance,Finance/Rental/Leasing,50.46709
 NOVAAGRI,Nova Agritech Limited,stock,Process Industries,Chemicals: Agricultural,
 NPBET,Tata Nifty Private Bank Exchange Traded Fund Units Exchange Traded Fund,fund,Miscellaneous,Investment Trusts/Mutual Funds,
 NPST,Network People Services Technologies Limited,stock,Technology Services,Packaged Software,32.3898
-NRAIL,NR Agarwal Industries Ltd.,stock,Process Industries,Containers/Packaging,25.505199999999995
+NRAIL,NR Agarwal Industries Ltd.,stock,Process Industries,Containers/Packaging,25.495500000000003
 NRBBEARING,NRB Bearings Ltd.,stock,Producer Manufacturing,Auto Parts: OEM,44.540299999999995
 NRL,Nupur Recyclers Limited,stock,Non-Energy Minerals,Other Metals/Minerals,100.0
 NRVANDANA,N R Vandana Tex Industries Limited,stock,Consumer Non-Durables,Apparel/Footwear,
@@ -2848,6 +2848,7 @@ SCML,Sharp Chucks & Machines Ltd.,stock,Producer Manufacturing,Industrial Machin
 SCODATUBES,Scoda Tubes Ltd.,stock,Non-Energy Minerals,Steel,25.991799999999998
 SCPL,Sheetal Cool Products Ltd.,stock,Consumer Non-Durables,Food: Meat/Fish/Dairy,28.827599999999997
 SDBL,Som Distilleries & Breweries Ltd.,stock,Consumer Non-Durables,Beverages: Alcoholic,39.2012
+SDE,SAGAR DEFENCE ENG LTD,stock,,,
 SDREAMS,S D Retail Limited,stock,Consumer Non-Durables,Apparel/Footwear,
 SEAMECLTD,SEAMEC Limited,stock,Industrial Services,Oilfield Services/Equipment,23.9193
 SECLEDBETA,UTI BSE India Sector Leaders Exchange Traded Fund Exchange Traded Fund Units,fund,Miscellaneous,Investment Trusts/Mutual Funds,
@@ -3159,6 +3160,7 @@ SUNTV,Sun TV Network Limited,stock,Consumer Services,Broadcasting,21.53270000000
 SUPERHOUSE,Superhouse Limited,stock,Consumer Non-Durables,Apparel/Footwear,
 SUPERSPIN,Super Spinning Mills Limited,stock,Process Industries,Textiles,70.664
 SUPRAJIT,Suprajit Engineering Limited,stock,Producer Manufacturing,Auto Parts: OEM,49.438900000000004
+SUPREET,SUPREET CHEMICALS LTD,stock,Process Industries,Chemicals: Major Diversified,
 SUPREME,Supreme Holdings & Hospitality (India) Limited,stock,Finance,Real Estate Development,99.52820000000001
 SUPREMEENG,Supreme Engineering Ltd.,stock,Non-Energy Minerals,Steel,54.791000000000004
 SUPREMEIND,Supreme Industries Limited,stock,Producer Manufacturing,Miscellaneous Manufacturing,47.8847
@@ -3241,7 +3243,7 @@ TBOTEK,TBO Tek Ltd.,stock,Technology Services,Internet Software/Services,32.7906
 TBZ,Tribhovandas Bhimji Zaveri Limited,stock,Consumer Durables,Other Consumer Specialties,22.884300000000003
 TCC,TCC Concept Ltd,stock,Distribution Services,Wholesale Distributors,29.518900000000002
 TCI,Transport Corporation of India Limited,stock,Transportation,Trucking,29.7819
-TCIEXP,TCI Express Ltd.,stock,Transportation,Air Freight/Couriers,28.215400000000002
+TCIEXG,TCI Express Ltd.,stock,Transportation,Air Freight/Couriers,28.215400000000002
 TCIFINANCE,TCI Finance Limited,stock,Finance,Finance/Rental/Leasing,79.7607
 TCL,Thaai Casting Limited,stock,Producer Manufacturing,Auto Parts: OEM,
 TCPLPACK,TCPL Packaging Limited,stock,Commercial Services,Commercial Printing/Forms,27.9808
