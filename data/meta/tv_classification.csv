@@ -79,7 +79,7 @@ ADDIND,Addi Industries Limited,stock,Process Industries,Textiles,
 ADFFOODS,ADF Foods Limited,stock,Consumer Non-Durables,Food: Specialty/Candy,28.1985
 ADISOFT,Adisoft Technologies Limited,stock,Producer Manufacturing,Industrial Machinery,
 ADL,Archidply Decor Ltd,stock,Commercial Services,Miscellaneous Commercial Services,48.52459999999999
-ADOR,Ador Welding Limited,stock,Producer Manufacturing,Miscellaneous Manufacturing,33.164899999999996
+ADOR,Ador Welding Limited,stock,Producer Manufacturing,Miscellaneous Manufacturing,33.2051
 ADROITIND,Adroit Industries (India) Limited,stock,Producer Manufacturing,Auto Parts: OEM,27.579900000000002
 ADROITINFO,Adroit Infotech Limited,stock,Commercial Services,Miscellaneous Commercial Services,
 ADSL,Allied Digital Services Limited,stock,Technology Services,Information Technology Services,46.229600000000005
@@ -532,7 +532,7 @@ BORANA,Borana Weaves Limited,stock,Process Industries,Textiles,29.07259999999999
 BOROLTD,Borosil Ltd,stock,Producer Manufacturing,Miscellaneous Manufacturing,31.186799999999998
 BORORENEW,Borosil Renewables Limited,stock,Process Industries,Industrial Specialties,42.1292
 BOROSCI,Borosil Scientific Limited,stock,Process Industries,Containers/Packaging,26.855600000000003
-BOSCHLTD,Bosch Limited,stock,Producer Manufacturing,Auto Parts: OEM,
+BOSCHLTD,Bosch Limited,stock,Producer Manufacturing,Auto Parts: OEM,29.464499999999997
 BOSCH_HCIL,Bosch Home Comfort India Ltd,stock,Consumer Durables,Electronics/Appliances,17.327599999999997
 BOSS,Boss Packaging Solutions Limited,stock,Producer Manufacturing,Industrial Machinery,28.659999999999997
 BPCL,Bharat Petroleum Corporation Limited,stock,Energy Minerals,Oil Refining/Marketing,45.5009
@@ -854,7 +854,7 @@ DRCSYSTEMS,DRC Systems India Limited,stock,Technology Services,Packaged Software
 DREAMFOLKS,Dreamfolks Services Limited,stock,Transportation,Other Transportation,34.283199999999994
 DREDGECORP,Dredging Corporation of India Limited,stock,Transportation,Marine Shipping,26.5285
 DRONE,Drone Destination Ltd.,stock,Electronic Technology,Aerospace & Defense,
-DRREDDY,Dr. Reddy's Laboratories Ltd.,stock,Health Technology,Pharmaceuticals: Major,73.33239999999999
+DRREDDY,Dr. Reddy's Laboratories Ltd.,stock,Health Technology,Pharmaceuticals: Major,73.3324
 DRSCARGO,DRS Cargo Movers Pvt Ltd.,stock,Transportation,Other Transportation,
 DSFCL,DCM Shriram Fine Chemicals Limited,stock,Process Industries,Chemicals: Major Diversified,
 DSKULKARNI,DS Kulkarni Developers Ltd,stock,Finance,Real Estate Development,62.393699999999995
@@ -2181,7 +2181,7 @@ NAHARPOLY,Nahar Poly Films Limited,stock,Process Industries,Textiles,21.00590000
 NAHARSPING,Nahar Spinning Mills Ltd,stock,Process Industries,Textiles,23.4545
 NAMAN,Naman Industries Proxima Limited,stock,Producer Manufacturing,Office Equipment/Supplies,
 NAMOEWASTE,Namo eWaste Management Ltd.,stock,Industrial Services,Environmental Services,
-NAM_INDIA,Nippon Life India Asset Management Ltd.,stock,Finance,Investment Managers,28.077999999999996
+NAM_INDIA,Nippon Life India Asset Management Ltd.,stock,Finance,Investment Managers,28.085200000000004
 NARMADA,Narmada Agrobase Limited,stock,Process Industries,Agricultural Commodities/Milling,
 NATCAPSUQ,Natural Capsules Limited,stock,Health Technology,Pharmaceuticals: Other,43.2961
 NATCOPHARM,NATCO Pharma Limited,stock,Health Technology,Pharmaceuticals: Major,52.620999999999995
