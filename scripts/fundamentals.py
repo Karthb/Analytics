@@ -110,3 +110,61 @@ def fetch_tradingview(session: requests.Session) -> pd.DataFrame | None:
     df = df.drop_duplicates("tv")
     log(f"{len(df)} NSE instruments")
     return df
+
+
+# --------------------------------------------------------------------------- multi-year EPS growth
+# The Screener.in ratio card the screener was modelled on shows "EPS growth 3Years" and "EPS growth 5Years". TradingView
+# keeps each company's annual history (newest first, up to 20 years, split-adjusted), so both can be worked out:
+# compound growth of annual diluted EPS from N fiscal years ago to the latest reported year.
+EPS_HISTORY_FIELDS = ["earnings_per_share_diluted_fy_h", "fiscal_period_fy_h"]
+
+
+def fetch_eps_history(session: requests.Session) -> dict | None:
+    """{TradingView name: (annual diluted EPS newest first, fiscal-year labels newest first)}. Best effort: None when the
+    feed does not answer, and the two growth columns then stay blank."""
+    payload = {
+        "filter": [{"left": "exchange", "operation": "equal", "right": "NSE"}, {"left": "type", "operation": "equal", "right": "stock"}],
+        "options": {"lang": "en"}, "markets": ["india"], "symbols": {"query": {"types": []}, "tickers": []},
+        "columns": EPS_HISTORY_FIELDS, "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"}, "range": [0, 10000],
+    }
+    headers = {"Content-Type": "application/json", "Origin": "https://in.tradingview.com", "Referer": "https://in.tradingview.com/"}
+    try:
+        r = session.post(TV_SCAN_URL, json=payload, headers=headers, timeout=60)
+        r.raise_for_status()
+        data = r.json().get("data") or []
+    except Exception as exc:
+        log(f"annual EPS history not read: {exc}")
+        return None
+    out = {}
+    for item in data:
+        vals = item.get("d") or []
+        if vals and isinstance(vals[0], list):
+            out[str(item.get("s", "")).split(":", 1)[-1]] = (vals[0], vals[1] if len(vals) > 1 and isinstance(vals[1], list) else None)
+    log(f"annual EPS history for {len(out)} stocks")
+    return out or None
+
+
+def _f(x):
+    try:
+        f = float(x)
+    except (TypeError, ValueError):
+        return None
+    return f if f == f and abs(f) != float("inf") else None
+
+
+def eps_growth(eps_h, fy_h, years: int):
+    """Compound annual growth (%) of annual diluted EPS over `years` fiscal years: latest reported year against the
+    year `years` earlier. None unless both are positive (a growth rate from or to a loss means nothing)."""
+    if not isinstance(eps_h, list) or len(eps_h) < 2:
+        return None
+    if isinstance(fy_h, list) and len(fy_h) == len(eps_h) and _f(fy_h[0]) is not None:
+        want = int(_f(fy_h[0])) - years                       # by fiscal-year label, in case a year is missing in between
+        k = next((i for i, y in enumerate(fy_h) if _f(y) is not None and int(_f(y)) == want), None)
+    else:
+        k = years if years < len(eps_h) else None
+    if k is None:
+        return None
+    e0, ek = _f(eps_h[0]), _f(eps_h[k])
+    if e0 is None or ek is None or e0 <= 0 or ek <= 0:
+        return None
+    return ((e0 / ek) ** (1.0 / years) - 1) * 100

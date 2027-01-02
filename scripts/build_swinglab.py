@@ -282,6 +282,19 @@ def yearly_camarilla(dates_np, h, l, c):
     return cc + rng * 1.1 / 2, cc + rng * 1.1 / 4  # R4, R3
 
 
+def next_session_r4(dates_np, h, l, c, r4_last, next_year):
+    """Yearly Camarilla R4 in force at the NEXT session, which is what the radar's "ready" triggers are for.
+
+    Inside a year it is the last bar's own level. When the next session starts a new calendar year the levels
+    switch to the year just ended (its H / L / C), exactly as the backtest does on that session: without this the
+    radar built after the last session of December still quoted last year's R4 for the first session of January."""
+    y = int(pd.Timestamp(dates_np[-1]).year)
+    if next_year is None or next_year <= y:
+        return r4_last
+    m = pd.DatetimeIndex(dates_np).year.values == y
+    return float(c[m][-1] + (np.max(h[m]) - np.min(l[m])) * 1.1 / 2)
+
+
 # --------------------------------------------------------------------------- strategies: fn(f) -> (signal, stop)
 def s_breakout20(f):
     return X(f["c"] > f["hh20"]) & f["uptrend"], f["c"] - 2 * f["atr"]
@@ -619,7 +632,7 @@ def stock_job(j):
     trades = np.array(rows, dtype=float) if rows else np.zeros((0, len(TR_COLS)))
     radar = None
     if idx[-1] == T - 1 and elig[-1]:
-        radar = radar_state(f, n - 1, sigs)
+        radar = radar_state(f, n - 1, sigs, next_session_r4(G["dates_np"][idx], h, l, c, f["r4"][-1], G.get("next_year")))
     i = n - 1
     tech = {"uptrend": bool(f["uptrend"][i]), "rs63": r2(f["rs63"][i], 1), "atrp": r2(f["atrp"][i]),
             "from_high": r2((c[i] / f["h252i"][i] - 1) * 100, 1), "last": int(idx[-1])}
@@ -632,12 +645,15 @@ def max_down_vol(f, i):
     return float(max([vv[k] for k in range(max(1, i - 9), i + 1) if cc[k] < cc[k - 1]], default=0.0))
 
 
-def radar_state(f, i, sigs):
-    """Setups ready (waiting for the trigger) and rules that fired at the latest close, for one stock."""
+def radar_state(f, i, sigs, r4n=None):
+    """Setups ready (waiting for the trigger) and rules that fired at the latest close, for one stock.
+    r4n: the yearly R4 in force at the next session (see next_session_r4); default the latest bar's own."""
     c, atr = f["c"][i], f["atr"][i]
+    if r4n is None:
+        r4n = f["r4"][i]
     out = {"ready": [], "fired": [], "close": r2(c), "atrp": r2(f["atrp"][i]), "rsr": r2(f["rsr"][i], 0),
            "rs63": r2(f["rs63"][i], 1), "from_high": r2((c / f["h252i"][i] - 1) * 100, 1), "uptrend": bool(f["uptrend"][i]),
-           "r4": r2(f["r4"][i]), "vavg": r2(f["vavg"][i], 0), "rank": r2(f["rank"][i], 0)}
+           "r4": r2(r4n), "vavg": r2(f["vavg"][i], 0), "rank": r2(f["rank"][i], 0)}
     for sid, (sig, stop) in sigs.items():
         if sig[i] and np.isfinite(stop[i]) and stop[i] < c:
             out["fired"].append({"sid": sid, "entry": r2(c), "stop": r2(stop[i]), "risk": r2((c - stop[i]) / c * 100)})
@@ -682,7 +698,7 @@ def radar_state(f, i, sigs):
     gates = bool(k_gates(f)[i])
     if gates:
         trig = []
-        lvl = 1.01 * f["r4"][i]
+        lvl = 1.01 * r4n
         if np.isfinite(lvl) and float(np.max(f["c"][i - 14:i + 1])) < lvl:
             trig.append(lvl)
         if not (f["c"][i - 19:i + 1] > f["hh252"][i - 19:i + 1]).any():
@@ -691,7 +707,7 @@ def radar_state(f, i, sigs):
             t = min(trig)
             via_r4 = np.isfinite(lvl) and abs(t - lvl) < 1e-9
             ready("kbo", t, t * 0.9, None, "close >= 1.01 x yearly R4" if via_r4 else "first close at a new 52-week high")
-        if (np.nan_to_num(f["rank"][i]) >= 51) and c >= 1.05 * f["sma50"][i] and np.isfinite(f["r4"][i]) and abs(c / f["r4"][i] - 1) <= 0.10:
+        if (np.nan_to_num(f["rank"][i]) >= 51) and c >= 1.05 * f["sma50"][i] and np.isfinite(r4n) and abs(c / r4n - 1) <= 0.10:
             ready("kpp", c + 0.05, (c + 0.05) * 0.9, max_down_vol(f, i),
                   "a pocket-pivot day: up close in the upper half of the range, volume above the biggest down-day volume of 10 days")
     return out
@@ -1323,6 +1339,9 @@ def main() -> int:
     build_panels(df, tv_cls, ref, istore, start)
     del df
     T, dates, syms = G["T"], G["dates"], G["syms"]
+    # the year of the session the radar's triggers are for: the next weekday, or today's year once the calendar has
+    # turned (a build on 1 Jan before that day's NSE file arrives)
+    G["next_year"] = max(int(bd.next_weekday(pd.Timestamp(dates[-1])).year), int(now.year))
     ever = np.flatnonzero(G["elig"].any(axis=1))
     if not len(ever):
         log("ERROR: not enough history for the universe yet (need 252 sessions)")

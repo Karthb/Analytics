@@ -1207,6 +1207,7 @@ function openStock(sym) {
     <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm" target="_blank" rel="noopener" href="https://in.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(tvs)}">TradingView ↗</a>
     <a class="btn sm" target="_blank" rel="noopener" href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(sym)}">NSE ↗</a>
     <a class="btn sm" target="_blank" rel="noopener" href="https://www.screener.in/company/${encodeURIComponent(sym)}/">Screener ↗</a>
+    <a class="btn sm" href="swinglab.html#s=${encodeURIComponent(sym)}" title="Swing Lab chart: rule trades, smart-money layers, research note">Swing Lab ↗</a><a class="btn sm" href="research.html#s=${encodeURIComponent(sym)}" title="Research Desk report: scores, valuation scenarios, governance filings, risks and a verdict">Research ↗</a><a class="btn sm" href="ep.html#s=${encodeURIComponent(sym)}" title="Episodic Pivot page: this stock&#39;s gap-up days, their catalyst and score, and the follow-through">EP ↗</a>
     <button class="btn sm" id="dPine">Copy SMF zones (Pine)</button><button class="x" id="dClose">×</button></div></div>`;
   $("#dClose").onclick = closeStock;
   const kv = [["SMF (last session)", smfB(s.smf)], ["SMF 5D avg", smfB(s.smf5)], ["Streak ≥ 3.5", `${s.streak || 0}${s.rising ? " ↑" : ""}`], ["Days ≥ 3.5 (20)", s.n35 || 0],

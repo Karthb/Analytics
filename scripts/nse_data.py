@@ -4,7 +4,7 @@ Official NSE end-of-day data: download, normalise and store.
 Sources (all public files on nsearchives.nseindia.com, no login, no cookies):
   * UDiFF CM bhavcopy  -> daily OHLC, previous close, volume, value, trades, ISIN (from Jan 2024)
   * old CM bhavcopy    -> the same fields for days before 2024 (cmDDMONYYYYbhav.csv.zip; used by the
-                          5-year back-fill for the Swing Lab page)
+                          5- to 6-year back-fill for the Swing Lab, Momentum and Research Desk pages)
   * PR bundle (MCAP)   -> issue size (shares) per security  -> market cap + split/bonus detection
   * PR bundle (Bc)     -> corporate-action announcements (bonus / split text, for reference)
   * sec_bhavdata_full  -> delivery % (only fetched for recent days)
@@ -48,12 +48,17 @@ STORE_COLUMNS = [
 ]
 POLITE_DELAY = float(os.environ.get("NSE_DELAY", "0.25"))  # seconds between requests per worker
 UDIFF_FROM = dt.date(2024, 1, 1)   # NSE's UDiFF archive starts here; older days use the old CM bhavcopy
-STORE_YEARS = 4                    # keep NSE history from 1 Jan four years back (~5 years) for the Swing Lab
+STORE_YEARS = 5                    # keep NSE history from 1 Jan five years back: 5 to 6 years, never less than 5
 _MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
 
 def store_start(today: dt.date) -> dt.date:
-    """First day the EOD and index stores keep (the pages themselves read shorter windows)."""
+    """First day the EOD and index stores keep (the pages themselves read shorter windows).
+
+    Whole calendar years, so the first stored year is complete (yearly Camarilla levels of the second year need
+    it). With "four years back" the store fell from five years to four on every 1 Jan: on 1 Jan 2027 it deleted
+    2022, which cut a year of signals from the Swing Lab and Momentum backtests and a year from the Research
+    Desk's P/E history. Five years back keeps 5 years on 1 Jan and grows to 6 by December."""
     return dt.date(today.year - STORE_YEARS, 1, 1)
 
 INDEX_FILES = {

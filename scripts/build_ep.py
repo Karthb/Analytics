@@ -159,6 +159,14 @@ def yoy(a, k):
     return (x / y - 1) * 100
 
 
+def qoq(a, k):
+    """Growth of quarter k (0 = latest) over the quarter before it, %. None when the base is not positive."""
+    x, y = a[k] if k < len(a) else None, a[k + 1] if k + 1 < len(a) else None
+    if x is None or y is None or y <= 0:
+        return None
+    return (x / y - 1) * 100
+
+
 def month_end(y: int, m: int) -> dt.date:
     return dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1)
 
@@ -188,7 +196,10 @@ def growth_at(q: dict, k: int) -> dict | None:
     hist_e = [x for x in eps_[k + 1:] if x is not None]
     ath_s = bool(rev[k] is not None and len(hist_r) >= 4 and rev[k] > max(hist_r))
     ath_e = bool(eps_[k] is not None and eps_[k] > 0 and len(hist_e) >= 4 and eps_[k] > max(hist_e))
+    # quarter on quarter: TradeTM's starting screen asks for 30% in sales and EPS both year on year and quarter on quarter
+    sq, eq_ = qoq(rev, k), qoq(eps_, k)
     return {"sg": sg, "eg": eg if eg is not None else pg, "og": og, "pg": pg, "sg1": sg1, "eg1": eg1,
+            "sq": sq, "eq": eq_ if eq_ is not None else qoq(pat, k),
             "turn": turn, "narrow": narrow, "acc": acc, "ath_s": ath_s, "ath_e": ath_e}
 
 
@@ -804,7 +815,7 @@ def main() -> int:
     stocks, j_row = [], {}
     SC = ["s", "n", "sec", "ind", "u", "fo", "be", "band", "c", "pc", "o", "h", "l", "v", "v50", "v20", "lq", "mc", "ff", "adr", "e10", "e21", "s50",
           "s200", "h52", "r5", "r21", "r63", "r126", "bl", "dh", "a200", "ctx", "sx", "st", "age", "lr", "lrq", "nr", "sg", "eg", "og", "sg1", "eg1",
-          "gf", "gs", "an", "qe", "ann", "tv", "dp"]
+          "gf", "gs", "an", "qe", "ann", "tv", "dp", "sq", "eq"]
     ix_bits = {code: 1 << b for b, (code, _l) in enumerate(INDEX_BITS)}
     V50n = np.nanmean(np.where(np.isfinite(V[max(0, T0 - 50):T0]), V[max(0, T0 - 50):T0], np.nan), axis=0)
     V20n = np.nanmean(np.where(np.isfinite(V[max(0, T0 - 20):T0]), V[max(0, T0 - 20):T0], np.nan), axis=0)
@@ -852,6 +863,7 @@ def main() -> int:
             "sg1": r1(g["sg1"]) if g else None, "eg1": r1(g["eg1"]) if g else None, "gf": gflags(g), "gs": r1(growth_score(g)) if g else None,
             "an": q.get("an") if q else None, "qe": q["qe"].isoformat() if q else None,
             "ann": [[ts_, c_, tx_[:120], f_] for ts_, c_, tx_, f_ in recent] or None, "tv": tk, "dp": r1(DP[last, j]),
+            "sq": r1(g["sq"]) if g else None, "eq": r1(g["eq"]) if g else None,
         }
         j_row[j] = len(stocks)
         stocks.append([row[k] for k in SC])
@@ -869,14 +881,15 @@ def main() -> int:
                 iround(g.get("og")), gflags(e["g"]), iround(e["sc"]), [iround(e[k]) for k in ("sa", "sp", "sv", "sx", "st")],
                 iround(e["dp"]), e["reg"], iround(e["brd"]), i10(e["g1"])] + [i10(e["f"][k]) for k in FWD] + [
                 i10(e["mfe"]), i10(e["mae"]), e["kf"], i10(e["rk"]),
-                i10(sim["x10"][0]), sim["x10"][1], i10(sim["x21"][0]), sim["x21"][1], i10(sim["t20"][0]), sim["t20"][1]]
+                i10(sim["x10"][0]), sim["x10"][1], i10(sim["x21"][0]), sim["x21"][1], i10(sim["t20"][0]), sim["t20"][1],
+                iround(g.get("sq")), iround(g.get("eq")), i10((e["h"] / e["pc"] - 1) * 100 if e["pc"] and e["pc"] > 0 else None)]
         if recent_file:
             base += [e["when"], r2(e["o"]), r2(e["h"]), r2(e["l"]), r2(e["c"]), r2(e["pc"]), syms[e["j"]]]
         return base
 
     EC = ["t", "j", "ty", "gap", "chg", "clv", "rv", "fl", "mc", "lq", "adr", "r5", "r21", "r63", "r126", "dh", "a200", "bl", "age", "ctx", "res", "rday",
           "cats", "sg", "eg", "og", "gf", "sc", "parts", "dp", "reg", "brd", "g1"] + [f"f{k}" for k in FWD] + [
-          "mfe", "mae", "kf", "rk", "x10", "x10k", "x21", "x21k", "t20", "t20k"]
+          "mfe", "mae", "kf", "rk", "x10", "x10k", "x21", "x21k", "t20", "t20k", "sq", "eq", "hi"]
     hist_syms, hidx = [], {}
     for e in events:
         if e["j"] not in hidx:

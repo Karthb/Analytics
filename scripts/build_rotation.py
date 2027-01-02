@@ -41,6 +41,7 @@ import nse_indices as ni  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 IST = ZoneInfo("Asia/Kolkata")
 SME_SERIES = {"SM", "ST"}
+READ_SESSIONS = 760           # NSE sessions this page reads: the 500 it shows + 260 of look-back (see main)
 BREADTH_SESSIONS = 500        # history kept in breadth-data.js
 SERIES_SESSIONS = 500         # history kept in rotation-series.js
 RRG_N_WEEKLY = 10             # must match the page's default weekly lookback
@@ -51,6 +52,9 @@ BROAD_UNIVERSES = [  # (code, label, index code in members)
     ("NIFTY200", "Nifty 200"), ("NIFTY500", "Nifty 500"), ("NIFTYMIDCAP150", "Nifty Midcap 150"),
     ("NIFTYSMALLCAP250", "Nifty Smallcap 250"), ("NIFTYMICROCAP250", "Nifty Microcap 250"),
 ]
+# size groups that get a breadth universe only (the stock tables already offer them under "Index: ...")
+BREADTH_EXTRA = [("NIFTYTOTALMARKET", "Nifty Total Market"), ("NIFTYLARGEMIDCAP250", "Nifty LargeMidcap 250"),
+                 ("NIFTYMIDSMALLCAP400", "Nifty MidSmallcap 400")]
 OLD_BROAD_KEYS = {"N50": "NIFTY50", "NN50": "NIFTYNEXT50", "N100": "NIFTY100", "N200": "NIFTY200",
                   "N500": "NIFTY500", "MID150": "NIFTYMIDCAP150", "SML250": "NIFTYSMALLCAP250",
                   "MICRO250": "NIFTYMICROCAP250"}
@@ -271,10 +275,16 @@ def main() -> int:
 
     now = dt.datetime.fromisoformat(args.now).replace(tzinfo=IST) if args.now else dt.datetime.now(IST)
     today = now.date()
-    keep_from = dt.date(today.year - 2, 1, 1)      # this page reads two years
-    store_from = nse.store_start(today)              # the index store keeps ~5 years (Swing Lab)
+    store_from = nse.store_start(today)              # the index store keeps 5 to 6 years (Swing Lab, Momentum)
     data_dir = Path(args.data)
     store = nse.EodStore(data_dir)
+    # This page shows the last 500 sessions (breadth, stock series) and needs about 250 more in front of them so
+    # that the 200-day averages, 52-week highs / lows and the smoothed indicators are already warmed up on the first
+    # session shown. It used to read "from 1 Jan two years back": three years in December but only two years and a
+    # day on 1 Jan, so on 1 Jan 2027 the charts lost their first 200 sessions of 200-DMA / 52-week breadth. It now
+    # always reads the last READ_SESSIONS stored sessions: the same length every day, whatever the calendar says.
+    have = sorted(store.existing_dates())
+    keep_from = have[-READ_SESSIONS] if len(have) > READ_SESSIONS else (have[0] if have else dt.date(today.year - 3, 1, 1))
     istore = ni.IndexStore(data_dir)
     session = nse.make_session()
 
@@ -372,6 +382,8 @@ def main() -> int:
 
     # ---- 6. breadth / diffusion indicators
     universes = [(c, lbl, [col_of[s] for s in members.get(c, []) if s in col_of]) for c, lbl in BROAD_UNIVERSES]
+    universes += [(c, lbl, cols) for c, lbl in BREADTH_EXTRA
+                  for cols in [[col_of[s] for s in members.get(c, []) if s in col_of]] if len(cols) >= 5]
     fo = [col_of[s] for s in ref["fo"] if s in col_of] if ref.get("fo") else []
     universes.append(("FO", "F&O stocks", fo))
     universes.append(("ALL", "All NSE (main board)", [i for i in range(N) if not sme[i]]))
@@ -459,7 +471,7 @@ def main() -> int:
             "meta": idx_meta,
             "c": [[sig(x, 6) for x in IC[:, j]] for j in range(len(idx_codes))],
         },
-        "members": {k: v for k, v in members.items() if k in idx_codes or k in dict(BROAD_UNIVERSES)},
+        "members": {k: v for k, v in members.items() if k in idx_codes or k in dict(BROAD_UNIVERSES) or k in dict(BREADTH_EXTRA)},
         "member_src": member_src,
         "stocks": {"cols": stock_cols, "rows": rows},
     }

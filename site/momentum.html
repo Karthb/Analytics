@@ -1136,8 +1136,10 @@ function taxSettle(tx, keep) {
   return due;
 }
 function runBT(cfg, b, opt = {}) {
-  const S = H.snaps, end = S.length - 1, start = btStart(cfg, b);
+  const S = H.snaps, end = S.length - 1;
+  let start = btStart(cfg, b);
   if (start < 0) return null;
+  if (opt.from != null) start = Math.max(start, opt.from);      /* comparison table: every row from the same month-end */
   const c2 = b.cost / 200, idleM = Math.pow(1 + b.idle / 100, 1 / 12) - 1;
   const N = Math.max(1, Math.round(b.n)), lim = Math.max(N, Math.floor(N * b.buf + 1e-9))   /* keep while rank ≤ buffer × N */, detail = !opt.quick, useTax = opt.tax != null ? opt.tax : b.tax;
   let cash = b.cap, taxPaid = 0, traded = 0, wasOn = null, nTrades = 0, nWin = 0;
@@ -1461,11 +1463,17 @@ function renderDeciles(cfg) {
 function renderCompare(base) {
   const rows = [], b = BT, cur = cfgNow();
   const all = PRESETS.map(p => ({ l: p.l, w: p.w, skip: false })).concat(PRESETS2.map(p => ({ l: p.l, w: p.w, skip: p.skip })));
-  const seen = new Set();
+  const seen = new Set(), cfgs = [];
   for (const p of all) for (const m of ["ret", "pct", "vol"]) {
     const key = p.w.join("/") + m + p.skip; if (seen.has(key)) continue; seen.add(key);
-    const cfg = { w: p.w, method: m, skip: p.skip, young: cur.young };
-    const r = runBT(cfg, b, { quick: true }); if (!r) continue;
+    cfgs.push({ key, p, m, cfg: { w: p.w, method: m, skip: p.skip, young: cur.young } });
+  }
+  /* Weights without a 12-month leg can be scored about six months earlier than the others. Run on their own start dates,
+     the rows covered different periods and their CAGR / drawdown could not be compared. Every row now starts at the
+     first month-end on which all of them can be scored. */
+  const from = Math.max(-1, ...cfgs.map(c => btStart(c.cfg, b)));
+  for (const { key, p, m, cfg } of cfgs) {
+    const r = runBT(cfg, b, { quick: true, from }); if (!r) continue;
     const s = stats(r.curve);
     rows.push({ sym: key, l: p.l.replace(/ \(.*\)$/, ""), w: p.w, m, skip: p.skip, cagr: s.cagr, dd: s.dd, sh: s.sharpe, tr: r.nTrades / Math.max(0.5, s.yrs), from: r.curve[0].d, cur: sameW(p.w, cur.w) && m === cur.method && p.skip === cur.skip, cfg });
   }
@@ -1474,9 +1482,10 @@ function renderCompare(base) {
     { k: "l", l: "Weights", cls: "l", asc: true, f: r => `${r.cur ? "▶ " : ""}<b>${esc(r.w.join(" / "))}</b>${r.skip ? " <span class='tag r'>skip 1M</span>" : ""}<span class="nm">${esc(r.l)}</span>` },
     { k: "m", l: "Score", cls: "l", f: r => esc(METHOD_LABEL[r.m]) },
     { k: "cagr", l: "CAGR", f: r => `${r.cagr === best ? "🏆 " : ""}${pct(r.cagr)}` }, { k: "dd", l: "Max DD", f: r => pct(r.dd) }, { k: "sh", l: "Sharpe", f: r => num(r.sh, 2) },
-    { k: "tr", l: "Trades / yr", f: r => num(r.tr, 0) }, { k: "from", l: "From", f: r => fmtDate(r.from), title: "12-month weights need a year of history, so they start later" },
+    { k: "tr", l: "Trades / yr", f: r => num(r.tr, 0) }, { k: "from", l: "From", f: r => fmtDate(r.from), title: "every row starts on the same month-end: the first one on which all the weightings can be scored" },
   ], { sort: "cagr", limit: 50, resetSort: true, onRow: key => { const r = rows.find(x => x.sym === key); if (!r) return; Object.assign(ST, { w: r.w.slice(), method: r.m, skip: r.skip }); saveST(); syncWeights(); renderBT(); } });
-  $("#btCmp").insertAdjacentHTML("afterbegin", `<div class="sub" style="padding:8px 12px">Click a row to load those weights.</div>`);
+  const own = btStart(cur, b), late = from >= 0 && own >= 0 && own < from;
+  $("#btCmp").insertAdjacentHTML("afterbegin", `<div class="sub" style="padding:8px 12px">Click a row to load those weights. All rows run over the same period${rows.length ? `, from ${fmtDate(rows[0].from)}` : ""}, so they can be compared${late ? `; your own test above starts earlier (${fmtDate(H.snaps[own].x)}), so its figures differ from its row here` : ""}.</div>`);
 }
 
 /* ============================================================ WATCHLIST & ALERTS */
@@ -1650,7 +1659,7 @@ function drawHeader() {
   const tvs = sym.replace(/[^A-Z0-9&]/gi, "_");
   const links = `<a class="btn sm" target="_blank" rel="noopener" href="https://in.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(tvs)}">TradingView ↗</a>
     <a class="btn sm" target="_blank" rel="noopener" href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(sym)}">NSE ↗</a>
-    ${r && r.k === "S" ? `<a class="btn sm" target="_blank" rel="noopener" href="https://www.screener.in/company/${encodeURIComponent(sym)}/">Screener ↗</a><a class="btn sm" href="swinglab.html#s=${encodeURIComponent(sym)}" title="Same stock in the Swing Lab: rule trades, smart-money layers, research note">Swing Lab ↗</a><a class="btn sm" href="research.html#s=${encodeURIComponent(sym)}" title="Research Desk report: scores, valuation scenarios, governance filings, risks and a verdict">Research ↗</a>` : ""}`;
+    ${r && r.k === "S" ? `<a class="btn sm" target="_blank" rel="noopener" href="https://www.screener.in/company/${encodeURIComponent(sym)}/">Screener ↗</a><a class="btn sm" href="swinglab.html#s=${encodeURIComponent(sym)}" title="Same stock in the Swing Lab: rule trades, smart-money layers, research note">Swing Lab ↗</a><a class="btn sm" href="research.html#s=${encodeURIComponent(sym)}" title="Research Desk report: scores, valuation scenarios, governance filings, risks and a verdict">Research ↗</a><a class="btn sm" href="ep.html#s=${encodeURIComponent(sym)}" title="Episodic Pivot page: this stock&#39;s gap-up days, their catalyst and score, and the follow-through">EP ↗</a>` : ""}`;
   if (!r) { $("#dHead").innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px"><h2>${esc(sym)} ${starH(sym)}</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${links}<button class="x" id="dClose">×</button></div></div>`; $("#dClose").onclick = closeStock; return; }
   const x = r.x, ci = curItem(sym), st = r.stg, stl = { 1: "Stage 1 · Basing", 2: "Stage 2 · Advancing", 3: "Stage 3 · Topping", 4: "Stage 4 · Declining" }[st] || "Stage –";
   const rsd = isNum(r.rs) && isNum(r.rsp) ? r.rs - r.rsp : null;

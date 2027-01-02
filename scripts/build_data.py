@@ -5,7 +5,7 @@ Build site/data.js for the NSE Camarilla Screener.
     python scripts/build_data.py --no-download   # rebuild from stored data only
 
 Pipeline
-  1. Download missing NSE EOD days (the store keeps ~5 years, back-filled over the first few runs).
+  1. Download missing NSE EOD days (the store keeps 5 to 6 years, back-filled over the first few runs).
   2. Join history across symbol renames, adjust for splits / bonuses (TradingView-style).
   3. Optionally add today's provisional bar from TradingView during market hours.
   4. Per stock: previous / current Daily, Weekly, Monthly, Quarterly, Yearly H-L-C
@@ -124,10 +124,24 @@ def apply_symbol_changes(df: pd.DataFrame, changes: pd.DataFrame | None) -> pd.D
         return df
     sym = df["symbol"].to_numpy(dtype=object, copy=True)
     dates = df["date"].to_numpy()
+    # Row numbers of every symbol, found once. Each change then looks only at its own symbol's rows and keeps this
+    # index up to date, so chained renames (A -> B, later B -> C) still follow one another in date order. Comparing the
+    # whole symbol column for every change took most of the store's load time (a few hundred changes x millions of rows).
+    codes, uniq = pd.factorize(sym)
+    order = np.argsort(codes, kind="stable")
+    bounds = np.searchsorted(codes[order], np.arange(len(uniq) + 1))
+    rows = {u: order[bounds[i]:bounds[i + 1]] for i, u in enumerate(uniq)}
     for old, new, eff in ch[["old", "new", "date"]].itertuples(index=False):
-        mask = (sym == old) & (dates < np.datetime64(pd.Timestamp(eff)))
-        if mask.any():
-            sym[mask] = new
+        idx = rows.get(old)
+        if idx is None or not len(idx):
+            continue
+        before = dates[idx] < np.datetime64(pd.Timestamp(eff))
+        if before.any():
+            moved = idx[before]
+            sym[moved] = new
+            rows[old] = idx[~before]
+            have = rows.get(new)
+            rows[new] = moved if have is None or not len(have) else np.concatenate([have, moved])
     df = df.copy()
     df["symbol"] = sym
     log(f"applied {len(ch)} symbol change(s)")
@@ -147,7 +161,9 @@ def link_by_isin(df: pd.DataFrame) -> pd.DataFrame:
             rename[s] = isin_to_sym[i]
     if rename:
         df = df.copy()
-        df["symbol"] = df["symbol"].replace(rename)
+        # only the rows of the renamed symbols are touched (a dict replace over the whole column took seconds)
+        hit = df["symbol"].isin(list(rename))
+        df.loc[hit, "symbol"] = df.loc[hit, "symbol"].map(rename)
         log(f"linked {len(rename)} renamed symbol(s) by ISIN")
     return df
 
@@ -227,8 +243,14 @@ def adjust_corporate_actions(df: pd.DataFrame, unknown_days=(), notices=frozense
     loose = ((rc * k - 1).abs() < 0.3) & ((ro * k - 1).abs() < 0.3)
     tight = ((np.log((ro * k).where(big_k, 1.0)).abs() < np.maximum(0.25 * lk, 0.02))
              & (np.log((rc * k).where(big_k, 1.0)).abs() < np.maximum(0.5 * lk, 0.05)))
-    announced = pd.Series([(s, d) in notices for s, d in zip(df["symbol"], df["date"])], index=df.index) \
-        if notices else pd.Series(False, index=df.index)
+    # the announcement only matters on rows where the issue size jumped, so it is looked up for those rows only
+    # (looking it up for every row of the store took seconds and gave the same events)
+    ann = np.zeros(len(df), dtype=bool)
+    if notices:
+        sym_a = df["symbol"].to_numpy()
+        for i in np.flatnonzero(big_k.to_numpy()):
+            ann[i] = (sym_a[i], df["date"].iat[i]) in notices
+    announced = pd.Series(ann, index=df.index)
     ev_b = ~ev_a & big_k & ((announced & loose) | tight)
     factor[ev_b] = 1.0 / k[ev_b]
     ev_c = (~gap & ~ev_a & ~ev_b & k.isna() & prev_c.notna() & pc.gt(0)
@@ -238,7 +260,13 @@ def adjust_corporate_actions(df: pd.DataFrame, unknown_days=(), notices=frozense
         if s is not None:
             factor.iat[i] = s
     if ratios:
-        rf = pd.Series([ratios.get((s, d), np.nan) for s, d in zip(df["symbol"], df["date"])], index=df.index)
+        # same idea: only rows whose symbol and date both appear among the announced ratios can match
+        rfa = np.full(len(df), np.nan)
+        cand = (df["symbol"].isin({s for s, _ in ratios}) & df["date"].isin({d for _, d in ratios})).to_numpy()
+        sym_a = df["symbol"].to_numpy()
+        for i in np.flatnonzero(cand):
+            rfa[i] = ratios.get((sym_a[i], df["date"].iat[i]), np.nan)
+        rf = pd.Series(rfa, index=df.index)
         ev_d = (~gap & ~ev_a & ~ev_b & k.isna() & rf.notna() & prev_c.notna() & pc.gt(0)
                 & ((ro / rf - 1).abs() < 0.3) & ((rc / rf - 1).abs() < 0.3) & ((rf <= 0.95) | (rf >= 1.05)))
         factor[ev_d] = rf[ev_d]
@@ -495,8 +523,9 @@ def main() -> int:
     # Basing it on the newest session rather than today keeps yearly levels available on 1 Jan before the first
     # session of the new year is in the store (the old "today.year - 1" start left every yearly level empty then).
     start = dt.date.fromisoformat(args.start) if args.start else dt.date(today.year - 2, 1, 1)
-    # The store keeps ~5 years (from 1 Jan four years back): the Sector Rotation page reads two years and the
-    # Swing Lab backtest reads all of it. The screener itself still only reads from `start`.
+    # The store keeps 5 to 6 years (from 1 Jan five years back, nse.store_start): the Sector Rotation page reads
+    # its last 760 sessions and the Swing Lab, Momentum and Research Desk builds read all of it. The screener
+    # itself still only reads from `start`.
     keep_from = min(start, nse.store_start(today))
     store = nse.EodStore(Path(args.data))
     session = nse.make_session()
@@ -533,6 +562,7 @@ def main() -> int:
     df, events = adjust_corporate_actions(df, unknown, load_ca_notices(store.meta))
 
     tv = None if args.no_fundamentals else fnd.fetch_tradingview(session)
+    eps_hist = fnd.fetch_eps_history(session) if tv is not None else None      # for EPS growth over 3 and 5 years
     live = None
     if not args.no_live:
         df, live = add_live_bars(df, tv, now)
@@ -573,7 +603,7 @@ def main() -> int:
             "h52", "l52", "rsi", "ema20", "ema50", "ema200",
             "r_1w", "r_1m", "r_3m", "r_6m", "r_1y", "r_ytd",
             "mcap", "shares_cr", "fv", "pe", "pb", "bv", "dy", "roce", "roe", "roe_ttm", "roic", "roa",
-            "eps", "de", "sales_g", "profit_g", "eps_g", "sales_g_fy", "profit_g_fy", "peg", "pio",
+            "eps", "de", "sales_g", "profit_g", "eps_g", "eps_g3", "eps_g5", "sales_g_fy", "profit_g_fy", "peg", "pio",
             "mcap_sales", "cmp_fcf", "ind_pe", "holders", "opm", "npm", "cur_ratio", "int_cov",
             "ev_ebitda", "beta", "float_pct", "payout", "sales_cr", "profit_cr", "next_res", "listed", "ca",
             "rsi_up", "rsi_dn", "va_x", "va_i", "h52n", "l52n", "a_1w", "a_1m", "a_3m", "a_6m", "a_1y"]
@@ -594,6 +624,7 @@ def main() -> int:
             dy = dy * tv_close / close
         name = (e["company"] if e is not None else None) or ref["names"].get(sym) or tg("tv_desc") or sym
         nr = tg("next_res")
+        eh = (eps_hist or {}).get(fnd.tv_key(sym)) or (None, None)
         recs.append({
             "sym": sym, "name": name, "series": st["series"], "sme": int(st["series"] in SME_SERIES),
             "fo": int(sym in ref["fo"]), "idx": ",".join(sorted(idx_of.get(sym, []))),
@@ -613,6 +644,7 @@ def main() -> int:
             "pb": close / bv if bv and bv > 0 else None, "bv": bv, "dy": dy,
             "roce": tg("roce"), "roe": tg("roe"), "roe_ttm": tg("roe_ttm"), "roic": tg("roic"), "roa": tg("roa"),
             "eps": eps, "de": tg("de"), "sales_g": tg("sales_g"), "profit_g": tg("profit_g"), "eps_g": tg("eps_g"),
+            "eps_g3": fnd.eps_growth(eh[0], eh[1], 3), "eps_g5": fnd.eps_growth(eh[0], eh[1], 5),
             "sales_g_fy": tg("sales_g_fy"), "profit_g_fy": tg("profit_g_fy"), "peg": tg("peg"), "pio": tg("pio"),
             "mcap_sales": mcap / sales_cr if mcap and sales_cr and sales_cr > 0 else None,
             "cmp_fcf": mcap / (fcf / 1e7) if mcap and fcf and fcf > 0 else None,

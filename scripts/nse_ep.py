@@ -37,6 +37,7 @@ CAL_REFRESH_H = 6            # the window around today (reschedules, newly annou
 CAL_BACK_DAYS = 10
 CAL_AHEAD_DAYS = 75
 CAL_YEARS_PER_RUN = 2        # whole past years fetched per run until history is complete
+CAL_YEAR_TRIES = 3           # a past year NSE keeps refusing is given up after this many runs (its EP days read "not checked")
 RES_FIRST = dt.date(2025, 4, 1)   # NSE's integrated filing starts with the March 2025 quarter
 RES_WINDOW = 15              # days per back-fill call (about 3,000 filings at the peak of a results season)
 RES_BACKFILL = 6             # back-fill calls per run
@@ -282,7 +283,12 @@ def update_all(store: EpStore, session: requests.Session, now: dt.datetime, firs
         else:
             status["bands"] = "not available"
 
-    years_todo = [y for y in range(today.year - 1, first_year - 1, -1) if y not in store.state["cal_years"]]
+    # Past years still to fetch, newest first. The price store's first year moves (it now keeps five to six years), and
+    # NSE's calendar may not reach that far back: a year that fails is retried on a few runs only, so one refused year
+    # can neither repeat the whole calendar refresh on every run nor hold up the years after it.
+    fails = store.state.setdefault("cal_fail", {})
+    years_todo = [y for y in range(today.year - 1, first_year - 1, -1)
+                  if y not in store.state["cal_years"] and int(fails.get(str(y), 0)) < CAL_YEAR_TRIES]
     res_lo = store.state.get("res_from")
     res_backlog = not res_lo or res_lo > RES_FIRST.isoformat()
     need_cal = bool(years_todo) or store.due("cal", now_naive, CAL_REFRESH_H * 3600)
@@ -309,13 +315,23 @@ def update_all(store: EpStore, session: requests.Session, now: dt.datetime, firs
                     store.put_calendar(fy, lo_y.isoformat(), (lo - dt.timedelta(days=1)).isoformat())
                     n += len(fy)
                 store.state["cal_years"] = sorted(set(store.state["cal_years"]) | {today.year})
+            skipped = []
             for y in years_todo[:CAL_YEARS_PER_RUN]:
-                fy = fetch_calendar(www, dt.date(y, 1, 1), dt.date(y, 12, 31))
+                if www.blocked >= 3:                 # NSE is refusing everything in this run: not this year's fault
+                    break
+                try:
+                    fy = fetch_calendar(www, dt.date(y, 1, 1), dt.date(y, 12, 31))
+                except Exception as exc:
+                    fails[str(y)] = int(fails.get(str(y), 0)) + 1
+                    skipped.append(y)
+                    log(f"board-meeting calendar for {y} not read ({exc}); try {fails[str(y)]} of {CAL_YEAR_TRIES}")
+                    continue
                 store.put_calendar(fy, f"{y}-01-01", f"{y}-12-31")
                 store.state["cal_years"] = sorted(set(store.state["cal_years"]) | {y})
+                fails.pop(str(y), None)
                 n += len(fy)
             store.state["last"]["cal"] = stamp
-            status["cal"] = f"{n} rows read"
+            status["cal"] = f"{n} rows read" + (f", {', '.join(map(str, skipped))} not available" if skipped else "")
         except Exception as exc:
             status["cal"] = f"failed ({exc})"
             log(f"board-meeting calendar not refreshed: {exc}")

@@ -1096,7 +1096,8 @@ function openStock(sym) {
     <div><h2>${esc(sym)} <span class="sub" style="font-size:14px;font-weight:400">${esc(o.name)}</span></h2>
     <div style="margin-top:4px"><b style="font-size:19px">₹${fmtPx(o.close)}</b> ${pct(o.chg, 2)} <span class="sub">· ${esc(grpOf(o))}${o.industry ? " · " + esc(o.industry) : ""}${o.sec ? " · sector index: " + esc(idxLabel(o.sec)) : ""}</span></div>
     <div style="display:flex;gap:14px;margin-top:6px;font-size:13px;flex-wrap:wrap"><a href="https://in.tradingview.com/chart/?symbol=NSE:${tvk}" target="_blank" rel="noopener">TradingView chart ↗</a>
-    <a href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener">NSE quote ↗</a><a href="${scr}">Camarilla levels ↗</a></div></div>
+    <a href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener">NSE quote ↗</a><a href="${scr}">Camarilla levels ↗</a>
+    <a href="swinglab.html#s=${encodeURIComponent(sym)}" title="Swing Lab chart: rule trades, smart-money layers, research note">Swing Lab ↗</a><a href="momentum.html#s=${encodeURIComponent(sym)}" title="Same stock on the Momentum page: rank, RS line, pivot, trend template">Momentum ↗</a><a href="research.html#s=${encodeURIComponent(sym)}" title="Research Desk report: scores, valuation scenarios, governance filings, risks and a verdict">Research ↗</a><a href="ep.html#s=${encodeURIComponent(sym)}" title="Episodic Pivot page: this stock&#39;s gap-up days, their catalyst and score, and the follow-through">EP ↗</a></div></div>
     <button class="x" onclick="closeDrawer()">×</button></div>`;
   const kv = [
     ["RS Rating", isNum(o.rs) ? `${o.rs}${o.rs_part ? "*" : ""}` : "–"], ["Δ 1W / 4W / 13W", [o.rs1w, o.rs4w, o.rs13w].map(x => isNum(o.rs) && isNum(x) ? (o.rs - x >= 0 ? "+" : "") + (o.rs - x) : "–").join(" / ")],

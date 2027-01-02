@@ -100,8 +100,10 @@ filters sit in each zone (> R5, R4–R5 … < S5); click a zone to list its stoc
 month nearly every stock is between S1 and R1, because Camarilla levels are built around the previous close. Use
 *Last* under "Levels for" to keep working with the previous period's levels.
 
-**Stock detail:** click any row. You get a Screener.in-style ratio card, the full level table for all
-5 periods (nearest level highlighted), and links to Screener.in, the TradingView chart and NSE.
+**Stock detail:** click any row. You get a Screener.in-style ratio card (including EPS growth over 3 and 5 years),
+the full level table for all 5 periods (nearest level highlighted), links to Screener.in, the TradingView chart and NSE,
+and one-click links to the same stock on the Swing Lab, Momentum, Research Desk and Episodic Pivot pages. Every page's
+stock panel has these cross links.
 
 **Saving screens:** the page address holds all your filters, so bookmark it to keep a screen. Your
 last-used screen also comes back automatically.
@@ -137,8 +139,11 @@ Notes
 - During market hours, indices that TradingView doesn't carry are **estimated** from their
   constituents until NSE's official close arrives (the header shows how many).
 - Breadth history uses today's index constituents (survivorship bias).
-- The store now keeps NSE history from **1 Jan two years back**. The first run after this update
-  back-fills that extra year once (about 5 extra minutes).
+- This page always reads the **last 760 NSE sessions** (about three years). It shows the last 500 and uses the
+  260 before them only to warm up the 200-day averages, 52-week highs / lows and the smoothed indicators, so the
+  charts are complete from their first point on every day of the year. (It used to read "from 1 Jan two years
+  back", and the breadth charts lost their first 200 sessions of 200-DMA and 52-week readings on every 1 January.)
+- Breadth universes also include Nifty Total Market, Nifty LargeMidcap 250 and Nifty MidSmallcap 400.
 
 ## 2c. Smart Money & Institutional page
 
@@ -172,6 +177,12 @@ Notes
 - The first run back-fills about two years of delivery files and the last ~260 sessions of F&O and participant
   files (a few extra minutes; F&O completes over two runs). Deal history back-fill uses NSE's report API and
   fills a little each run where NSE allows it; FII/DII cash history starts on the day the page is installed.
+- The page's window starts on **1 Jan of last year** (delivery and F&O files older than that are deleted on the
+  first run of each January, so the SMF sheet, the signals and the statistics then reach back one year and grow to
+  two by December). Prices are read from at least 13 months earlier (never fewer than 760 sessions in all, the
+  same as the rotation page) as look-back only: the 52-week high, the 200-day average, the RS Rating and the
+  price-and-volume setups of the window's first months are therefore complete, and nothing before the window is
+  published. Setups that need delivery figures still start about three weeks into the window.
 
 ## 2d. Swing Lab page
 
@@ -201,9 +212,11 @@ Notes
   point in time and survivorship-free (delisted stocks stay in until their last session). Costs 0.341% a round
   trip (0.541% outside the 400 most liquid). Signals at the close; entry at the next open, and for your systems also
   at the signal day's close.
-- The NSE store now keeps ~5 years (from 1 Jan four years back). The first runs after installing back-fill
-  2022–23 from NSE's older bhavcopy files, ~420 calendar days per run (newest first), so the backtest grows to its
-  full length over two runs. For 2022–23, when NSE published no share counts, splits and bonuses also use the
+- The NSE store keeps **five to six years** (from 1 Jan five years back; the first year only warms up the
+  indicators, so the backtest covers four to five years of signals). On 1 January the oldest year is dropped: once a
+  year the test window shortens by a year and the numbers move. The first runs after installing (or after this
+  window was lengthened) back-fill the older years from NSE's older bhavcopy files, ~420 calendar days per run
+  (newest first). For 2022–23, when NSE published no share counts, splits and bonuses also use the
   ratios NSE announced in its corporate-action file.
 - Research notes use TradingView's screener feed (one request per run); company summaries come from Wikipedia,
   fetched by your browser. If TradingView does not answer, charts and the backtest still publish.
@@ -238,6 +251,10 @@ Notes
   hours for a full recording. Each browser keeps its own record; nothing is sent anywhere.
 - The workflow writes a small helper, `site/intraday-data.js`, after each NSE close (stock lists, the last 10
   sessions, ATR, 20-day volume, 52-week / yearly levels, free-float weights, Swing Lab setups ready at the close).
+- **Yearly levels** (R4, R3 and last year's R4) come from whole calendar years, rounded to the stock's NSE tick
+  like the screener. They switch for every stock on the first session of January; the page does that by itself
+  that morning. Presets: *Above yearly R4*, *Yearly R3–R4*, *Above last year's R4*.
+- The Stocks menu's size indices: Nifty 100, Next 50, Midcap 100, Smallcap 100, Nifty 200, Midcap 150, Smallcap 250.
 - Educational research, not a trading terminal: check your broker's live price before acting.
 
 ## 2f. Momentum page
@@ -269,6 +286,8 @@ Notes
   when needed) and `site/mo-hist/` (chart files, loaded per stock) after each NSE close, in about a minute.
 - In market hours the page reads TradingView's screener feed once a minute (≈15 min delayed); RS Rating and pivots stay
   on the last NSE close.
+- The backtest's comparison table runs every weighting over the same period (from the first month-end on which all of
+  them can be scored), so its CAGR and drawdown columns can be compared row with row.
 
 ## 2g. Research Desk page
 
@@ -320,7 +339,7 @@ and follow-through entries because most Indian EPs cannot be bought on the gap d
 |---|---|
 | **EP board** | *Results watch*: companies that declared results since the last close (tomorrow's gap candidates) and board meetings still to come, each with where the stock stands. Then the EP days of any recent session, or of today from the live feed: gap, day's move, where it closed in its range, volume multiple, what happened (results with sales / EPS growth, order wins, deals, approvals, industry-wide moves), the stock's context before the day, price band and an **EP score** out of 100. |
 | **Follow-through radar** | Every EP day of the last 30 sessions and where it stands now: second-day entry, pullback to the 10- or 21-day EMA, tight flag, failure reset, extended, or failed (closed below the EP-day low), with a buy-above level, stop and risk %. Live prices mark the ones trading above the buy level or below the stop. |
-| **EP database & what worked** | Every EP day in the store (about four years) with what followed: next open, 5 / 20 / 60-session returns, best and worst point, first close below the EP-day low, and three ways of holding it (10-day EMA trail, TradeTM's 21-day EMA trail, 20 sessions). Filter by catalyst, score, gap, volume, close position, context, market cap, market state or growth, then split the result by any of them. Returns are also shown against the average liquid stock over the same days. CSV export. |
+| **EP database & what worked** | Every EP day in the store (four to five years) with what followed: next open, 5 / 20 / 60-session returns, best and worst point, first close below the EP-day low, and three ways of holding it (10-day EMA trail, TradeTM's 21-day EMA trail, 20 sessions). Filter by catalyst, score, gap, volume, close position, context, market cap, market state or growth, then split the result by any of them. Returns are also shown against the average liquid stock over the same days. CSV export. |
 | **Watchlist** | The ★ list shared with the Intraday, Momentum and Research pages: context, next results date, latest EP day and radar state. |
 | **Methodology** | Every rule, the score's weights and why, what cannot be tested on daily bars, sources (with the three reference videos) and how far back each data list reaches. |
 
@@ -332,6 +351,9 @@ Notes
 - **EP day** = a gap of 3% or more at the open on at least 1.5× the 50-session average volume (stocks locked at the upper circuit
   are kept and marked), or a no-gap move: a close 5% or more up on 5× volume in the top 40% of the day's range. Universe: main-board
   stocks with a previous close of ₹20 or more, ₹1 cr traded a day and a market cap of ₹300 cr or more; the page starts at ₹1,000 cr.
+- Two of TradeTM's screens are shown but not scored: the **growth screen** (sales and EPS both up 30% or more, year on year
+  and quarter on quarter) on the checklist of a results EP, and the **12% limit** (skip a gap-day entry that would be more than
+  12% above the previous close, because the circuit caps the rest of the day). The database can be split by either.
 - **EP score** = catalyst 30 + price action 25 + volume 10 + context 25 + tradability 10. The weights follow what the store shows:
   a gap alone has had no edge on NSE; results behind the gap, a strong close, a stock near its highs rather than in a downtrend,
   no run-up before and a mid-sized company are what separated the good ones. The *what worked* tab lets you check that yourself.
@@ -344,6 +366,22 @@ Notes
   minute. Charts reuse the Momentum page's files (`site/mo-hist`).
 - In market hours the board is rebuilt every minute from TradingView's feed (≈15 min delayed): it is for preparing and ranking,
   not for timing the first minutes of a gap. `python tests/check_ep.py` repeats the scores and the outcome figures independently.
+
+---
+
+## 2i. What changes on 1 January
+
+Several things are tied to the calendar year. This is what to expect on the first session of January, and what the
+pages do about it.
+
+| Page | What changes with the new year | What stays the same |
+|---|---|---|
+| Screener | Yearly Camarilla levels switch for every stock (new levels from the year just ended), so "Above R4" empties and nearly every stock sits between S1 and R1. *Levels for → Last* and the "last year's R4" quick screens show the old levels. | Formulas; weekly / monthly / daily levels |
+| Intraday Pulse | Yearly R4 / R3 switch the same way (the page does it itself on the morning of the first session); last year's R4 stays available. | Daily levels, sectors, events |
+| Swing Lab | The radar built after the last December session already quotes the new year's R4 for its "R4 / 52-week breakout" and "Pocket pivot R4" triggers. The oldest stored year is dropped, so the test window is one year shorter (never below four years of signals). | Rules, exits, costs |
+| Momentum, Research Desk, Episodic Pivot | They read the same store: the oldest year drops (the Momentum backtest and the EP database start a year later; the P/E history keeps its five years). | Ranking, scores |
+| Sector Rotation | Nothing: it always reads the last 760 sessions and shows the last 500. | Everything |
+| Smart Money | Delivery and F&O files of the year before last are deleted, so the sheet, signals and statistics reach back one year instead of two; delivery-based setups of the window's first three weeks go with them. | RS Rating, 52-week high, Institutional Score and the price-and-volume setups of the sessions that remain |
 
 ---
 
@@ -382,10 +420,12 @@ build detects them from the jump in NSE's share count and back-adjusts history t
 does. Example: Bajaj Finance's 1:2 split + 4:1 bonus on 16-Jun-2025 becomes a ×0.1 adjustment. The stock
 detail panel lists every adjustment applied.
 
-**Screener.in metrics:** almost all have a direct equivalent (see the detail panel). Three don't, because
-no free source publishes them: **pledged %**, **3/5-year EPS growth** and **ROE 5-yr variance**. Values
-come from TradingView's definitions, so they can differ slightly from Screener.in's. For example,
-TIPSMUSIC ROCE shows 111.8 % here and 118 % on Screener.in.
+**Screener.in metrics:** almost all have a direct equivalent (see the detail panel). Two don't, because
+no free source publishes them: **pledged %** and **ROE 5-yr variance**. **EPS growth over 3 and 5 years** is the
+compound growth of annual diluted EPS (TradingView's annual history) from 3 / 5 fiscal years ago to the latest
+reported year; it is blank when either year was a loss. Values come from TradingView's definitions, so they can
+differ slightly from Screener.in's. For example, TIPSMUSIC ROCE shows 111.8 % here and 118 % on Screener.in, and its
+3- and 5-year EPS growth 42.1 % and 39.0 % here against 40.3 % and 37.7 % there.
 
 ---
 
@@ -472,7 +512,7 @@ site/ep.html                   Episodic Pivot page (results watch, EP board, rad
 tests/check_ep.py              independent re-run of the EP days, scores and outcome figures; store parsers
 tests/sm_fixture_server.py     local stand-in for NSE/TradingView to test the smart-money build offline
 site/vendor/echarts.min.js     Apache ECharts 5.6 (charting library used by rotation.html)
-data/                          stored NSE history (kept from 1 Jan four years back, ~5 years; older files pruned)
+data/                          stored NSE history (kept from 1 Jan five years back, 5 to 6 years; older files pruned)
 tests/                         synthetic fixtures + checks (python tests/make_fixtures.py, etc.)
 run_local.bat                  optional Windows launcher
 workflow-update.yml            copy of the workflow, for pasting into GitHub if needed

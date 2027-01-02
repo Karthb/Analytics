@@ -53,8 +53,9 @@ SECTORS = [
     ("NIFTYINDIADIGITAL", "Digital"), ("NIFTYTRANSPORTATIONLOGISTICS", "Transport"), ("NIFTYCOREHOUSING", "Housing"),
     ("NIFTYINDIAMANUFACTURING", "Manufacturing"), ("NIFTYMNC", "MNC"), ("NIFTYMOBILITY", "Mobility"),
     ("NIFTY50", "Nifty 50"), ("NIFTYNEXT50", "Next 50"), ("NIFTYMIDCAP100", "Midcap 100"), ("NIFTYSMALLCAP100", "Smallcap 100"),
+    ("NIFTY200", "Nifty 200"), ("NIFTYMIDCAP150", "Midcap 150"), ("NIFTYSMALLCAP250", "Smallcap 250"),
 ]
-SIZE_LISTS = {"NIFTY50", "NIFTYNEXT50", "NIFTYMIDCAP100", "NIFTYSMALLCAP100"}
+SIZE_LISTS = {"NIFTY50", "NIFTYNEXT50", "NIFTYMIDCAP100", "NIFTYSMALLCAP100", "NIFTY200", "NIFTYMIDCAP150", "NIFTYSMALLCAP250"}
 INDEX_LABEL = {"NIFTY50": "Nifty 50", "NIFTYBANK": "Nifty Bank", "NIFTYIT": "Nifty IT", "NIFTY500": "Nifty 500", "NIFTYENERGY": "Nifty Energy",
                "NIFTYFINANCIALSERVICES": "Fin Services", "NIFTYNEXT50": "Next 50", "NIFTYSMALLCAP100": "Smallcap 100",
                "NIFTYMIDCAP100": "Midcap 100", "NIFTYMIDCAPSELECT": "Midcap Select", "INDIAVIX": "India VIX"}
@@ -84,7 +85,10 @@ def main() -> int:
     store, istore = nse.EodStore(data_dir), ni.IndexStore(data_dir)
     meta = store.meta
     ref = bd.load_reference(None, meta, offline=True)
-    start = dt.date(now.year - 2, 1, 1)                   # previous calendar year complete + 52 weeks
+    # Three calendar years back: the year in progress, the year before it (this year's Camarilla levels) and the one
+    # before that (last year's levels, "yq"). Counting from today and not from the newest session keeps all three
+    # complete on 1 Jan too, before the first session of the new year is in the store.
+    start = dt.date(now.year - 3, 1, 1)
     loaded = sl.load_history(store, ref, start)
     if loaded is None:
         log("ERROR: no NSE data in the store")
@@ -149,7 +153,7 @@ def main() -> int:
             "fo": int(sym in fo), "n50": int(sym in lists.get("NIFTY50", set())), "n500": int(sym in n500),
             "hist": hist, "o0": r2(o[-1]), "v0": int(v[-1]),
             "va_i": r2(v[-20:].mean(), 0), "va_x": r2(v[-21:-1].mean(), 0) if k > 21 else r2(v[:-1].mean(), 0),
-            "atr": r2(atr), "h52x": r2(h52x), "l52x": r2(l52x), "yp": yhlc(y0 - 1), "yc": yhlc(y0),
+            "atr": r2(atr), "h52x": r2(h52x), "l52x": r2(l52x), "yp": yhlc(y0 - 1), "yc": yhlc(y0), "yq": yhlc(y0 - 2),
             "sma50": r2(pd.Series(c).rolling(50).mean().iloc[-1]), "sma200": r2(pd.Series(c).rolling(200).mean().iloc[-1]),
             "w": r2(w, 0), "tv": tk,
         })

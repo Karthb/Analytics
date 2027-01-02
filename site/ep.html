@@ -389,7 +389,7 @@ const r2 = v => isNum(v) ? Math.round(v * 100) / 100 : null;
 /* ============================================================ data */
 let D = null, H = null, HEV = null, ROWS = [], BY = {}, DATES = [], EV = [], RADAR = [];
 const UB = {};
-const T10 = ["gap", "chg", "rv", "lq", "adr", "r5", "r21", "dh", "a200", "age", "g1", "f5", "f10", "f20", "f40", "f60", "mfe", "mae", "rk", "x10", "x21", "t20"];
+const T10 = ["gap", "chg", "rv", "lq", "adr", "r5", "r21", "dh", "a200", "age", "g1", "f5", "f10", "f20", "f40", "f60", "mfe", "mae", "rk", "x10", "x21", "t20", "hi"];
 const CTX = ["Base near highs", "Mild uptrend", "Extended", "Recovering", "Downtrend", "New listing", "Other"];
 const CTX_TIP = ["Within 25% of the 52-week high, above the 200-day average, and at least 25 sessions inside a 15% band: a base in a healthy stock",
   "Within 25% of the 52-week high and above the 200-day average, without a long base", "Up more than 10% in the 5 sessions before, or more than 25% in the month before: the gap comes after a run",
@@ -477,10 +477,30 @@ function scoreCell(e) {
   return `<span title="${esc(tipTxt)}"><span class="bdg ${grade(e.sc)}">${Math.round(e.sc)}</span><span class="parts">${PARTS.map(([, m], i) => `<i><b style="height:${clamp((p[i] || 0) / m * 100, 0, 100)}%"></b></i>`).join("")}</span></span>`;
 }
 const pctG = v => isNum(v) ? `${v > 0 ? "+" : ""}${Math.round(v)}%` : "–";
+/* TradeTM's starting screen (the Stockbee rule): sales and EPS both up 30% or more, year on year and quarter on quarter.
+   true / false, or null when the feed does not have all four figures (older data files carry no quarter-on-quarter growth). */
+const TM_G = 30;
+function tmGrowth(e) {
+  const v = [e.sg, e.eg, e.sq, e.eq];
+  if (!v.every(isNum)) return null;
+  return v.every(x => x >= TM_G);
+}
+/* TradeTM skips a gap-day entry when the gap plus the 5-minute opening range puts the entry more than 12% up: the circuit
+   limit then caps what is left of the day. The opening range is not in daily data, so: the open alone above 12% = skip (2);
+   the whole day's high within 12% = fine (0); in between = depends on the first minutes (1). F&O stocks have no band (3). */
+const TM_LIM = 12;
+function tmLimit(e) {
+  if (e.ty !== 0) return 4;
+  if (e.fo) return 3;
+  const hi = isNum(e.h) && isNum(e.pc) && e.pc > 0 ? (e.h / e.pc - 1) * 100 : e.hi;
+  if (isNum(e.gap) && e.gap > TM_LIM) return 2;
+  if (!isNum(hi)) return 4;
+  return hi <= TM_LIM ? 0 : 1;
+}
 function growthTxt(e) {
   const bits = [];
-  if (isNum(e.sg)) bits.push(`Sales ${pctG(e.sg)}`);
-  if (e.gf & 8) bits.push("loss → profit"); else if (isNum(e.eg)) bits.push(`EPS ${pctG(e.eg)}`);
+  if (isNum(e.sg)) bits.push(`Sales ${pctG(e.sg)}${isNum(e.sq) ? ` (QoQ ${pctG(e.sq)})` : ""}`);
+  if (e.gf & 8) bits.push("loss → profit"); else if (isNum(e.eg)) bits.push(`EPS ${pctG(e.eg)}${isNum(e.eq) ? ` (QoQ ${pctG(e.eq)})` : ""}`);
   if (isNum(e.og)) bits.push(`EBITDA ${pctG(e.og)}`);
   if (e.gf & 1) bits.push("accelerating");
   if ((e.gf & 6) === 6) bits.push("record quarter");
@@ -925,6 +945,8 @@ const GROUPS = {
   brd: ["Breadth that morning (% of stocks above 50 DMA)", e => bucket(e.brd, [30, 50, 70], [0, 0, 0, 0, 0]), ["Under 30%", "30 – 50%", "50 – 70%", "Above 70%", "n/a"]],
   sg: ["Sales growth of the quarter (YoY)", e => bucket(e.sg, [0, 15, 25], [0, 0, 0, 0, 0]), ["Falling", "0 – 15%", "15 – 25%", "25% and more", "Not in the feed"]],
   eg: ["EPS growth of the quarter (YoY)", e => (e.gf & 8) ? 4 : bucket(e.eg, [0, 25, 40], [0, 0, 0, 0, 0, 0]), ["Falling", "0 – 25%", "25 – 40%", "40% and more", "Loss to profit", "Not in the feed"]],
+  tm: [`TradeTM growth screen (sales and EPS up ${TM_G}%, YoY and QoQ)`, e => { const v = tmGrowth(e); return v == null ? 2 : v ? 0 : 1; }, ["Met", "Not met", "Not in the feed"]],
+  lim: [`Room to the circuit on the gap day (TradeTM's ${TM_LIM}% limit)`, e => tmLimit(e), [`Day's high within ${TM_LIM}%`, `Opened within ${TM_LIM}%, traded above it`, `Opened more than ${TM_LIM}% up`, "F&O stock (no band)", "n/a"]],
   yr: ["Year", e => e.date.slice(0, 4), null],
   qtr: ["Quarter", e => e.date.slice(0, 4) + " Q" + (Math.floor((+e.date.slice(5, 7) - 1) / 3) + 1), null],
   ty: ["Type", e => e.ty, ["Gap-ups", "No-gap moves"]],
@@ -1113,7 +1135,7 @@ function drawHeader() {
     <a class="btn sm" target="_blank" rel="noopener" href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(sym)}">NSE ↗</a>
     <a class="btn sm" target="_blank" rel="noopener" href="https://www.screener.in/company/${encodeURIComponent(sym)}/">Screener ↗</a>
     <a class="btn sm" href="research.html#s=${encodeURIComponent(sym)}" title="Research Desk report: scores, valuation scenarios, governance filings, risks and a verdict">Research ↗</a>
-    <a class="btn sm" href="swinglab.html#s=${encodeURIComponent(sym)}" title="Swing Lab chart: rule trades, smart-money layers, research note">Swing Lab ↗</a>`;
+    <a class="btn sm" href="swinglab.html#s=${encodeURIComponent(sym)}" title="Swing Lab chart: rule trades, smart-money layers, research note">Swing Lab ↗</a><a class="btn sm" href="momentum.html#s=${encodeURIComponent(sym)}" title="Same stock on the Momentum page: rank, RS line, pivot, trend template">Momentum ↗</a>`;
   if (!r) { $("#dHead").innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px"><h2>${esc(sym)} ${starH(sym)}</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${links}<button class="x" id="dClose">×</button></div></div>
       <div class="dline">Not on today's list (not liquid enough, below ₹${D.meta.rules.min_mcap} cr, or no longer traded). Its past EP days are in the database.</div>`; $("#dClose").onclick = closeStock; return; }
   const px = q ? q.c : r.c, ch = q ? (q.c / r.c - 1) * 100 : (r.pc > 0 ? (r.c / r.pc - 1) * 100 : null);
@@ -1229,6 +1251,10 @@ function drawCards() {
     chk = `<div class="panel"><h5>Latest EP day · ${fmtDate(e.date)}${e.live ? " (live)" : ""} · score ${scoreCell(e)}</h5><ul class="chk">
       ${li(isRes || e.catl.some(c => ["ORD", "MNA", "LIC", "CAP", "AGR"].includes(c)), isRes ? `Catalyst: results ${e.res === 2 ? "after the previous close" : "during the session"}` : e.catl.length ? `Catalyst: ${esc(e.catl.map(c => CAT[c] || c).join(", "))}` : "Catalyst: no filing found for the day")}
       ${isRes ? li(strongG, growthTxt(e) ? `Growth of the quarter: ${esc(growthTxt(e))}` : "Growth of the quarter: not in the feed yet") : ""}
+      ${isRes && tmGrowth(e) != null ? li(tmGrowth(e), `TradeTM's starting screen (sales and EPS up ${TM_G}% or more, year on year and quarter on quarter): ${tmGrowth(e) ? "met" : "not met"}`) : ""}
+      ${[0, 1, 2].includes(tmLimit(e)) && !e.lock ? li(tmLimit(e) === 0, tmLimit(e) === 0 ? `Room to the circuit: the day's high stayed within ${TM_LIM}% of the previous close (TradeTM's limit for a gap-day entry)`
+        : tmLimit(e) === 2 ? `Room to the circuit: opened ${pctT(e.gap)}, above TradeTM's ${TM_LIM}% limit for a gap-day entry (price band ${bandTxt(e.band)})`
+        : `Room to the circuit: opened ${pctT(e.gap)} and traded more than ${TM_LIM}% up; TradeTM skips the entry if the first 5 minutes' high is already above ${TM_LIM}%`) : ""}
       ${li(e.ty === 0, e.ty === 0 ? `Gap ${pctT(e.gap)} at the open (rule: ${D.meta.rules.gap}% or more)` : `No gap: the move (${pctT(e.chg)}) came during the day`)}
       ${li(e.lock || e.clv >= 0.5, e.lock ? "Locked at the upper circuit all day (not buyable)" : `Closed at ${Math.round(e.clv * 100)}% of the day's range${e.ucc ? " (at the upper circuit)" : ""}`)}
       ${li(e.lock || (e.rv >= 3 && e.rv <= 12), e.lock ? "Volume: locked, little traded" : `Volume ${isNum(e.rv) ? e.rv.toFixed(1) : "–"}× its 50-day average${e.rv > 12 ? " (very large multiples have marked blow-offs more often)" : ""}`)}
@@ -1344,6 +1370,8 @@ function renderMethod() {
     <li><b>A 3% gap is the cut-off.</b> US traders ask for 8–10%. On NSE many stocks cannot open that far (price bands), so TradeTM's objective qualifier is a gap of ${r.gap}% or more on the session after the results. The board keeps that rule and lets you raise it.</li>
     <li><b>Results timing decides the setup.</b> Results declared after 15:30 give a clean gap the next morning. Results declared in market hours move the stock the same day, with no gap to plan around; those are traded later, through follow-through entries. The page reads the board-meeting date from NSE's event calendar and, from April 2025, the minute the results were broadcast.</li>
     <li><b>Circuit limits.</b> A stock in a 5% band cannot make an EP move; a strong gap in a 10% or 20% band can lock at the upper circuit, where there is nothing to buy. Locked days are marked and left out of the statistics by default. F&amp;O stocks have no fixed band.</li>
+    <li><b>Growth screen.</b> TradeTM starts from the Stockbee rule: sales and EPS both up ${TM_G}% or more, year on year and quarter on quarter (a starting point, not a hard rule: what matters is growth nobody expected). The checklist of a results EP says whether the quarter met it, and the database can be split by it.</li>
+    <li><b>The ${TM_LIM}% limit.</b> TradeTM skips a gap-day entry when the gap plus the first 5 minutes' range puts the entry more than ${TM_LIM}% above the previous close: the circuit limit then caps the rest of the day, so the trade cannot be made safe the same day. Daily data has no 5-minute range, so the page marks three cases: the day's high stayed within ${TM_LIM}% (fine), the open alone was above ${TM_LIM}% (skip), or in between (depends on the first minutes). It does not apply to F&amp;O stocks.</li>
     <li><b>Size.</b> TradeTM skips companies below about ₹1,000 cr (most sit in a 5% band); the store keeps everything above ₹${r.min_mcap} cr so you can look lower if you want.</li>
     <li><b>Entries.</b> With a 15-minute delayed feed this page cannot time the first minutes of a gap. It is for preparing (who reported, where the stock stands), for ranking the day's gaps, and for the entries that come after day one.</li>
   </ul>

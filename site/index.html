@@ -327,6 +327,8 @@ const FIELDS = [
   {k:"sales_g",l:"Sales growth % (TTM)",g:"Growth",f:"pctS",r:1},
   {k:"profit_g",l:"Profit growth % (TTM)",g:"Growth",f:"pctS",r:1},
   {k:"eps_g",l:"EPS growth % (TTM)",g:"Growth",f:"pctS",r:1},
+  {k:"eps_g3",l:"EPS growth % (3 years)",g:"Growth",f:"pctS",r:1},
+  {k:"eps_g5",l:"EPS growth % (5 years)",g:"Growth",f:"pctS",r:1},
   {k:"sales_g_fy",l:"Sales growth % (last FY)",g:"Growth",f:"pctS",r:1},
   {k:"profit_g_fy",l:"Profit growth % (last FY)",g:"Growth",f:"pctS",r:1},
   {k:"sales_cr",l:"Sales ₹Cr (TTM)",g:"Growth",f:"cr",r:1},
@@ -1172,11 +1174,12 @@ function openDetail(o){
     r("ROCE", o.roce, "pct", "%"), r("ROE", o.roe, "pct", "%"), r("Face Value", o.fv, "p"),
     r("No. Eq. Shares (Cr)", o.shares_cr, "x"), r("EPS (TTM)", o.eps, "p"), r("No. of Share Holders", o.holders, "int"),
     r("Price to book value", o.pb, "x"), r("Market Cap to Sales", o.mcap_sales, "x"), r("Industry PE", o.ind_pe, "x"),
-    r("EPS growth (TTM)", o.eps_g, "pctS", "%"), r("PEG Ratio", o.peg, "x"), r("Return on equity (TTM)", o.roe_ttm, "pct", "%"),
+    r("EPS growth 3 Years", o.eps_g3, "pctS", "%"), r("PEG Ratio", o.peg, "x"), r("Return on equity (TTM)", o.roe_ttm, "pct", "%"),
     r("ROIC", o.roic, "pct", "%"), r("Piotroski score", o.pio, "int"), r("Debt to equity", o.de, "x"),
     r("OPM", o.opm, "pct", "%"), r("CMP / FCF", o.cmp_fcf, "x"), r("Sales growth (TTM)", o.sales_g, "pctS", "%"),
-    r("Interest coverage", o.int_cov, "x"), r("Current ratio", o.cur_ratio, "x"), r("Profit growth (TTM)", o.profit_g, "pctS", "%"),
+    r("EPS growth 5 Years", o.eps_g5, "pctS", "%"), r("Current ratio", o.cur_ratio, "x"), r("Profit growth (TTM)", o.profit_g, "pctS", "%"),
     r("RSI (14)", o.rsi, "x"), r("Delivery %", o.deliv, "pct", "%"), r("Volume ÷ 20D avg", o.vol_ratio, "x"),
+    r("EPS growth (TTM)", o.eps_g, "pctS", "%"), r("Interest coverage", o.int_cov, "x"), r("Sales growth (last FY)", o.sales_g_fy, "pctS", "%"),
   ].join("");
   const tfs = ["D","W","M","Q","Y"];
   const LV = {}; tfs.forEach(t => LV[t] = levelsFor(o, S.type, t, S.basis));
@@ -1214,6 +1217,12 @@ function openDetail(o){
             <a href="https://www.screener.in/company/${encodeURIComponent(o.sym)}/" target="_blank" rel="noopener">Screener.in ↗</a>
             <a href="https://in.tradingview.com/chart/?symbol=NSE%3A${encodeURIComponent(tvSym)}" target="_blank" rel="noopener">TradingView chart ↗</a>
             <a href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(o.sym)}" target="_blank" rel="noopener">NSE quote ↗</a>
+          </div>
+          <div class="links">
+            <a href="swinglab.html#s=${encodeURIComponent(o.sym)}" title="Swing Lab chart: rule trades, smart-money layers, research note">Swing Lab ↗</a>
+            <a href="momentum.html#s=${encodeURIComponent(o.sym)}" title="Same stock on the Momentum page: rank, RS line, pivot, trend template">Momentum ↗</a>
+            <a href="research.html#s=${encodeURIComponent(o.sym)}" title="Research Desk report: scores, valuation scenarios, governance filings, risks and a verdict">Research ↗</a>
+            <a href="ep.html#s=${encodeURIComponent(o.sym)}" title="Episodic Pivot page: this stock&#39;s gap-up days, their catalyst and score, and the follow-through">EP ↗</a>
           </div></div>
         <button class="x" style="font-size:28px" onclick="closeAll()">×</button>
       </div>
@@ -1260,7 +1269,7 @@ function openHelp(){
     <p><b>Camarilla formulas</b> (H, L, C of the previous period): R1/S1 = C ± 1.1×(H−L)/12 · R2/S2 = C ± 1.1×(H−L)/6 · R3/S3 = C ± 1.1×(H−L)/4 · R4/S4 = C ± 1.1×(H−L)/2 · R5 = (H/L)×C, S5 = C − (R5 − C) · P = (H+L+C)/3. Example: Angel One 2026 H/L/C 410.85 / 208.63 / 388.80 gives the 2027 R4 = 500.02, shown as 500.00 (₹0.05 tick).</p>
     <p><b>Conditions.</b> "Crossed above R4 (N days)" = today's close is above R4 and at least one of the previous N closes was at or below it. "Period high so far" lets you find stocks that touched a level intraday during the period even if they closed back below.</p>
     <p><b>Splits &amp; bonuses.</b> History is adjusted using NSE's daily share count (MCAP file) so yearly highs/lows match TradingView's adjusted charts.</p>
-    <p><b>Fundamentals</b> (P/E, ROCE, ROE, growth, Piotroski…) come from TradingView's screener feed in one request; definitions can differ slightly from Screener.in. Not available from free sources: pledged %, 3/5-year EPS growth, ROE 5-yr variance. Market cap = NSE share count × price. P/E = price ÷ TTM EPS. Industry P/E = median P/E of profitable stocks in the same industry.</p>
+    <p><b>Fundamentals</b> (P/E, ROCE, ROE, growth, Piotroski…) come from TradingView's screener feed in one request; definitions can differ slightly from Screener.in. EPS growth over 3 and 5 years = compound growth of annual diluted EPS from 3 / 5 fiscal years ago to the latest reported year (blank when either year was a loss). Not available from free sources: pledged %, ROE 5-yr variance. Market cap = NSE share count × price. P/E = price ÷ TTM EPS. Industry P/E = median P/E of profitable stocks in the same industry.</p>
     <p><b>Can't find a stock?</b> Type its symbol or name in <i>Find any stock</i> above the table. It searches every stock whatever filters are on, says whether the stock is in your list, and opens its panel with a checklist of your filters: a ✗ marks the filter that hides it, with the stock's own numbers (for example "CMP 1,335.10 is below R2 1,480.30"). The <i>Zones</i> row shows how many of the stocks that pass your other filters sit in each zone; click a zone to list them. At the start of a year, quarter or month nearly every stock is between S1 and R1, because the new levels are built around the previous close; use <i>Last</i> under "Levels for" to keep working with the previous period's levels. Charts that show only P, R3, R4 and S4 still have R1 and R2 in between.</p>
     <p><b>Tips.</b> Click a column header to sort, a row for full detail, <i>Columns</i> to add metrics, <i>Export CSV</i> to take the list to Excel. Your filters are saved in the page link — bookmark it to keep a screen.</p>
     <p class="sub">For research only — not investment advice. Verify levels on your chart before trading.</p>`;

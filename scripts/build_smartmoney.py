@@ -60,6 +60,8 @@ SHEET_SESSIONS = 60
 SHEET_HIST_SESSIONS = 520   # smartmoney-sheet.js: every stored session (the store keeps one to two years)
 HIST_SESSIONS = 250
 MARKET_SESSIONS = 250
+PRICE_WARMUP_DAYS = 400     # calendar days of prices read in front of the delivery window (look-back only, see main)
+PRICE_SESSIONS = 760        # ... and never fewer sessions of prices than this in all (the rotation page reads as many)
 SHARDS = 128
 LIQ_VALUE = 1e7             # Rs 1 crore average daily traded value for statistics / default screens
 HORIZONS = (1, 3, 5, 10, 20)
@@ -248,9 +250,22 @@ def main() -> int:
 
     now = dt.datetime.fromisoformat(args.now).replace(tzinfo=IST) if args.now else dt.datetime.now(IST)
     today = now.date()
+    # `start` is the window this page shows and keeps delivery / F&O files for: from 1 Jan of last year.
+    # Prices are read from PRICE_WARMUP_DAYS earlier (the shared EOD store keeps years of them) and are used only as
+    # look-back, so the 52-week high, the 200-day average, the RS Rating legs (up to 252 sessions) and the other
+    # rolling measures are complete from the first session of the window. Without it the window was at its shortest
+    # right after each 1 Jan (247 sessions on 1 Jan 2027): every RS Rating lost its 12-month leg, "vs 52-week high"
+    # used a shorter high, and the setups of the whole window were re-read against partial highs and averages.
+    # Nothing before `start` is published: the sheet, the signals, the statistics and the charts still begin there.
+    # The price panel is also never shorter than PRICE_SESSIONS sessions, the length the rotation page reads, so a
+    # thinly traded stock gets the same RS Rating legs on both pages and on both sides of 1 Jan.
     start = dt.date(today.year - 1, 1, 1)
+    px_start = start - dt.timedelta(days=PRICE_WARMUP_DAYS)
     data_dir = Path(args.data)
     store = nse.EodStore(data_dir)
+    have_px = sorted(store.existing_dates())
+    if len(have_px) > PRICE_SESSIONS:
+        px_start = min(px_start, have_px[-PRICE_SESSIONS])
     sms = sm.SmStore(data_dir)
     session = nse.make_session()
 
@@ -260,11 +275,14 @@ def main() -> int:
         sms.prune(start)
 
     ref = bd.load_reference(session, store.meta, offline=True)
-    loaded = load_history(store, session, start, now, args, ref)
+    loaded = load_history(store, session, px_start, now, args, ref)
     if loaded is None:
         log("ERROR: no NSE stock data in the store")
         return 1
     df, live, nse_date, tv = loaded
+    if not (df["date"] >= pd.Timestamp(start)).any():
+        log("ERROR: no NSE stock data in the store for the window")
+        return 1
 
     # ---- universe (screener rules) ------------------------------------------------------------
     eq = ref["equity"]
@@ -273,6 +291,8 @@ def main() -> int:
     tv_type = dict(zip(tv["tv"], tv["tv_type"])) if tv is not None and "tv_type" in tv.columns else {}
     latest = df["date"].max()
     last_seen = df.groupby("symbol")["date"].max()
+    # sessions traded, look-back included: a stock with 25 sessions of history no longer drops out of the universe
+    # just because the window began on 1 Jan
     nb = df.groupby("symbol")["date"].count()
     series_last = df.groupby("symbol")["series"].last()
     keep = []
@@ -290,9 +310,10 @@ def main() -> int:
     T, N = len(dates), len(syms)
     col_of = {s: i for i, s in enumerate(syms)}
     t_eod = int(np.searchsorted(dates.values, np.datetime64(nse_date)))  # last session with NSE files
+    t0 = int(np.searchsorted(dates.values, np.datetime64(pd.Timestamp(start))))   # first session of the window
     is_live = live is not None and t_eod < T - 1
-    log(f"universe: {N} stocks x {T} sessions {dates[0].date()} .. {dates[-1].date()}"
-        + (f" (live {live['time']})" if is_live else ""))
+    log(f"universe: {N} stocks x {T - t0} sessions {dates[t0].date()} .. {dates[-1].date()}"
+        + (f" (live {live['time']})" if is_live else "") + f"; prices for look-back from {dates[0].date()} ({t0} sessions)")
 
     def wide(frame, col):
         return (frame.pivot(index="date", columns="symbol", values=col)
@@ -327,7 +348,8 @@ def main() -> int:
         DP = np.full((T, N), np.nan)
         AP = np.full((T, N), np.nan)
         deliv_days = 0
-    DPe = wide(df, "deliv_pct")  # the screener's own store has delivery % for its most recent sessions
+    DPe = wide(df, "deliv_pct").copy()  # the screener's own store has delivery % for its most recent sessions
+    DPe[:t0] = np.nan                   # look-back sessions carry prices only: delivery starts with the window
     DP = np.where(np.isfinite(DP), DP, np.where(traded, DPe, np.nan))
     log(f"delivery history: {deliv_days} session(s)")
     DQ = DP / 100.0 * V
@@ -354,6 +376,7 @@ def main() -> int:
     TRDok = np.where(TRD > 0, TRD, np.nan)
     DPT = div(DQ, TRDok)
     VPT = div(V, TRDok)
+    VPT[:t0] = np.nan            # the SMF fallback also starts with the window, exactly as the delivery model does
     with np.errstate(invalid="ignore"):
         smf_a = SMF_A[0] * np.power(div(DPT, roll(DPT, SMF_N, minp=10, shift=1)), SMF_A[1])
         smf_b = SMF_B[0] * np.power(div(VPT, roll(VPT, SMF_N, minp=10, shift=1)), SMF_B[1])
@@ -526,7 +549,9 @@ def main() -> int:
     cool = {"INFLOW": 5, "SPIKE": 5, "SMFBUY": 5, "SMFSELL": 5, "ABSORB": 5, "RETEST": 10, "POCKET": 3, "DLVBO": 10,
             "QUIET": 10, "SPRING": 10, "UPTHRUST": 10, "VCP": 10, "EP": 10, "NR7": 5, "LONGBU": 3, "SHORTCOV": 3,
             "SHORTBU": 3, "INSTBUY": 1}
-    SIG = {k: first_trigger(np.nan_to_num(conds[k].astype(float)) > 0, cool[k]) & traded for k in SETUP_CODES}
+    in_window = (np.arange(T) >= t0)[:, None]      # signals are published from the window's first session; the cool-down
+    SIG = {k: first_trigger(np.nan_to_num(conds[k].astype(float)) > 0, cool[k]) & traded & in_window   # still sees the look-back
+           for k in SETUP_CODES}
     if is_live:  # delivery / OI are published after the close: those setups only run on NSE's EOD files
         for k in NEEDS_DELIV | {"LONGBU", "SHORTCOV", "SHORTBU", "INSTBUY"}:
             if k != "RETEST":
@@ -590,6 +615,7 @@ def main() -> int:
 
     base = LIQ & traded
     base[t_eod + 1:] = False
+    base[:t0] = False
     baseline = stats_of(base)
     setup_stats = []
     for code, label, side, desc in SETUPS:
@@ -760,7 +786,7 @@ def main() -> int:
     log(f"stock rows: {len(rows)}")
 
     # ---- SMF sheet: last 60 EOD sessions ---------------------------------------------------------
-    s0 = max(0, te - SHEET_SESSIONS + 1)
+    s0 = max(t0, te - SHEET_SESSIONS + 1)
     sheet = {
         "dates": [str(d.date()) for d in dates[s0: te + 1]],
         "syms": row_syms,
@@ -771,7 +797,7 @@ def main() -> int:
 
     # ---- recent signals with outcomes so far -----------------------------------------------------
     recent = []
-    t_from = max(0, te - 40)
+    t_from = max(t0, te - 40)
     for code in SETUP_CODES:
         tt, ii = np.nonzero(SIG[code][t_from:])
         for t, i in zip(tt + t_from, ii):
@@ -816,14 +842,14 @@ def main() -> int:
         for t, i, px, sf, bs, rv, hi, lo, lq in zip(tt.tolist(), ii.tolist(), c0.tolist(), SMF[tt, ii].tolist(),
                                                     BIAS[tt, ii].tolist(), rt.tolist(), mx.tolist(), mn.tolist(),
                                                     LIQ[tt, ii].tolist()):
-            sig_hist.append((t, syms[i], ci, i, i100(px), i100(sf), i100(bs), i100(rv), i100(hi), i100(lo), int(lq)))
+            sig_hist.append((t - t0, syms[i], ci, i, i100(px), i100(sf), i100(bs), i100(rv), i100(hi), i100(lo), int(lq)))
     sig_hist.sort(key=lambda x: (x[0], x[1]), reverse=True)
 
     # ---- SMF sheet history: the sheet for every stored session (the main file keeps the last 60) --------------
     hcols = [col_of[s] for s in row_syms]
     any_smf = np.isfinite(SMF[:e1][:, hcols]).any(axis=1) if hcols else np.zeros(e1, dtype=bool)
     g0 = int(np.argmax(any_smf)) if any_smf.any() else s0
-    g0 = min(max(g0, te - SHEET_HIST_SESSIONS + 1, 0), s0)
+    g0 = min(max(g0, te - SHEET_HIST_SESSIONS + 1, t0), s0)
 
     def pack_smf(col):                                           # SMF x 100 per session, empty = no value
         return ",".join("" if v is None else str(v) for v in map(i100, col))
@@ -839,7 +865,7 @@ def main() -> int:
     }
 
     # ---- market series ----------------------------------------------------------------------------
-    m0 = max(0, te - MARKET_SESSIONS + 1)
+    m0 = max(t0, te - MARKET_SESSIONS + 1)
     mk_dates = [str(d.date()) for d in dates[m0: te + 1]]
     liq_t = LIQ[m0: te + 1] & traded[m0: te + 1]
     S_ = SMF[m0: te + 1]
@@ -906,7 +932,7 @@ def main() -> int:
     meta = {
         "generated": gen, "nse_date": str(nse_date.date()), "latest": str(dates[-1].date()),
         "live": live if is_live else None, "live_vol_fraction": r(vfrac, 3) if is_live else None,
-        "history_from": str(dates[0].date()), "deliv_sessions": deliv_days,
+        "history_from": str(dates[t0].date()), "price_from": str(dates[0].date()), "deliv_sessions": deliv_days,
         "fo_sessions": int(fo["date"].nunique()) if len(fo) else 0,
         "deals_rows": int(len(deals)), "fiidii_rows": int(len(fii)) if len(fii) else 0,
         "smf_model": {"a": SMF_A, "b": SMF_B, "n": SMF_N, "r2": 0.945, "r2_fallback": 0.74, "calib_obs": 5366},
@@ -915,7 +941,7 @@ def main() -> int:
         "inst_classes": sorted(INST_CLASSES),
         "index_bits": [[k, lbl] for k, lbl in ix_bits],
         "sheet_hist": {"from": sheet_hist["dates"][0] if sheet_hist["dates"] else None, "sessions": len(sheet_hist["dates"])},
-        "signals_hist": {"from": str(dates[0].date()), "sessions": e1, "rows": len(sig_hist)},
+        "signals_hist": {"from": str(dates[t0].date()), "sessions": e1 - t0, "rows": len(sig_hist)},
     }
     core = {
         "meta": meta,
@@ -923,7 +949,7 @@ def main() -> int:
         "stocks": {"cols": stock_cols, "rows": rows},
         "sheet": sheet,
         "stats": {"baseline": baseline, "setups": setup_stats, "smf": smf_stats, "runs": inflow_runs,
-                  "from": str(dates[0].date()), "to": str(dates[te].date())},
+                  "from": str(dates[t0].date()), "to": str(dates[te].date())},
         "recent": {"cols": ["date", "sym", "setup", "px", "smf", "bias", "ret", "mfe", "mae", "age", "liq", "live"], "rows": recent},
         "market": market, "participant": participant, "fiidii": fiidii,
         "deals": {"cols": ["date", "kind", "sym", "client", "side", "qty", "price", "val_cr", "cls", "intraday", "vs_now"], "rows": deals_out},
@@ -938,7 +964,7 @@ def main() -> int:
     (site / "smartmoney-sheet.js").write_text(js, encoding="utf-8")
     log(f"wrote smartmoney-sheet.js ({len(js) / 1e6:.2f} MB, {len(sheet_hist['dates'])} sessions)")
     scols = ["d", "s", "c", "px", "smf", "bias", "ret", "mfe", "mae", "liq"]      # d/s/c index dates/syms/setups
-    sig_out = {"meta": hmeta, "dates": [str(d.date()) for d in dates[:e1]], "syms": syms, "setups": SETUP_CODES,
+    sig_out = {"meta": hmeta, "dates": [str(d.date()) for d in dates[t0:e1]], "syms": syms, "setups": SETUP_CODES,
                "scale": 100, "cols": scols}
     for k, j in zip(scols, (0, 3, 2, 4, 5, 6, 7, 8, 9, 10)):
         sig_out[k] = [x[j] for x in sig_hist]
@@ -966,7 +992,7 @@ def main() -> int:
     # per-stock history shards
     hdir = site / "sm-hist"
     hdir.mkdir(parents=True, exist_ok=True)
-    h0 = max(0, T - HIST_SESSIONS)
+    h0 = max(t0, T - HIST_SESSIONS)
     hdates = [str(d.date()) for d in dates[h0:]]
     shards = {k: {} for k in range(SHARDS)}
     for s in row_syms:

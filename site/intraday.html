@@ -453,11 +453,21 @@ function refs(rec) {
     out.va = fresh ? rec.va_i : rec.va_x;
     out.h52 = fresh && last ? Math.max(rec.h52x || 0, last[0]) : rec.h52x;
     out.l52 = fresh && last ? Math.min(rec.l52x || Infinity, last[1]) : rec.l52x;
-    const yr = +CTX.day.slice(0, 4), base = yr === +nd.slice(0, 4) ? rec.yp : yr === +nd.slice(0, 4) + 1 ? rec.yc : null;
-    if (base) { const [yh, yl, yc] = base, R = yh - yl; out.yR4 = yc + 1.1 * R / 2; out.yR3 = yc + 1.1 * R / 4; }
+    // Yearly Camarilla. yp / yc / yq = H, L, C of the year before the file's last session, of that session's own year
+    // and of the year before yp. A session in the file's year uses yp (and yq for last year's levels); the first
+    // sessions of a new year, before the evening build has them, use yc (and yp). Levels are rounded to the stock's
+    // NSE tick like the screener and TradingView do, so the same R4 shows on all three.
+    const yr = +CTX.day.slice(0, 4), ny = +nd.slice(0, 4);
+    const base = yr === ny ? rec.yp : yr === ny + 1 ? rec.yc : null, lbase = yr === ny ? rec.yq : yr === ny + 1 ? rec.yp : null;
+    const tk = tickSize(isNum(out.pc) ? out.pc : last ? last[2] : NaN);
+    if (base) { const [yh, yl, yc] = base, R = yh - yl; out.yR4 = roundTick(yc + 1.1 * R / 2, tk); out.yR3 = roundTick(yc + 1.1 * R / 4, tk); }
+    if (lbase) { const [yh, yl, yc] = lbase; out.lyR4 = roundTick(yc + 1.1 * (yh - yl) / 2, tk); }
   }
   return (REFC[key] = out);
 }
+// NSE tick size by price (circular NSE/CMTR/67133), as in the screener: TradingView prints pivot levels rounded to it
+function tickSize(px) { return !isNum(px) ? null : px < 250 ? 0.01 : px <= 1000 ? 0.05 : px <= 5000 ? 0.1 : px <= 10000 ? 0.5 : px <= 20000 ? 1 : 5; }
+function roundTick(x, t) { return !isNum(x) || !t ? x : +(Math.floor(x / t + 0.5 + 1e-9) * t).toFixed(2); }
 function zoneOf(c, r) {
   if (!isNum(c) || !r.ok) return null;
   if (c > r.R4) return { z: 5, k: "> R4", t: "above daily R4 (breakout zone)" };
@@ -669,7 +679,7 @@ function uniOptions(sel, withSectors = true) {
   const opts = [["fo", "F&O stocks"], ["n50", "Nifty 50"], ["n500", "Nifty 500"], ["all", "All tracked stocks"], ["watch", "★ My watchlist"]];
   const secs = withSectors ? IP.sectors.filter(x => !x.size).map(x => [`sec:${x.code}`, x.label]) : [];
   // size lists the data file carries (Nifty 50 is offered above); Nifty 100 = Nifty 50 + Next 50
-  const sizes = (SECT.NIFTYNEXT50 ? [["n100", "Nifty 100"]] : []).concat(IP.sectors.filter(x => x.size && x.code !== "NIFTY50").map(x => [`sec:${x.code}`, "Nifty " + x.label]));
+  const sizes = (SECT.NIFTYNEXT50 ? [["n100", "Nifty 100"]] : []).concat(IP.sectors.filter(x => x.size && x.code !== "NIFTY50").map(x => [`sec:${x.code}`, /^Nifty /.test(x.label) ? x.label : "Nifty " + x.label]));
   const grp = (label, list) => list.length ? `<optgroup label="${label}">${list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</optgroup>` : "";
   $(sel).innerHTML = opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("") + grp("Size indices", sizes) + grp("Sectors", secs);
 }
@@ -874,6 +884,8 @@ const PRESETS = [
   ["drive", "Opening drive (+2%, near high)", x => x.so >= 2 && x.c >= x.q.h * 0.995], ["rvol", "Heavy volume (RVOL ≥ 2)", x => x.rvol >= 2],
   ["orb", "Opening-range breakout", x => REC.or && REC.or[x.sym] && x.c > REC.or[x.sym][0]],
   ["h52", "At a 52-week high", x => isNum(x.r.h52) && x.c >= x.r.h52 * 0.99], ["yr4", "Above yearly R4", x => isNum(x.r.yR4) && x.c > x.r.yR4],
+  ["yr34", "Yearly R3–R4", x => isNum(x.r.yR3) && isNum(x.r.yR4) && x.c > x.r.yR3 && x.c <= x.r.yR4],
+  ["lyr4", "Above last year's R4", x => isNum(x.r.lyR4) && x.c > x.r.lyR4],
   ["sw", "Near a Swing Lab trigger", x => (x.rec.sw || []).some(([, tg]) => x.c >= tg * 0.99)], ["watch", "★ Watchlist", x => WATCH.has(x.sym)],
 ];
 let PRE = LS.get("pre", "all");
@@ -891,11 +903,12 @@ function renderLevels() {
     `<tr><td class="l"><b>${esc(o.x.label)}</b></td><td>${fmtPx(o.c)}</td><td>${pct(o.so, 2)}</td><td>${pct(o.sp, 2)}</td><td>${zoneChip(o.zone)}</td>${["S4", "S3", "R3", "R4", "R5", "pdh", "pdl"].map(k => `<td>${o.r.ok ? fmt(o.r[k], 1) : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   // stocks
   const U = uniList($("#lU").value).map(snap).filter(Boolean), q = $("#lQ").value.trim().toUpperCase();
-  $("#lChips").innerHTML = PRESETS.map(([k, l, f]) => `<button data-p="${k}" class="${PRE === k ? "on" : ""}">${esc(l)}<i>${U.filter(f).length}</i></button>`).join("");
+  const hasLast = IP.stocks.some(s => s.yq);        // an older intraday-data.js has no H / L / C for the year before last
+  $("#lChips").innerHTML = PRESETS.filter(([k]) => k !== "lyr4" || hasLast).map(([k, l, f]) => `<button data-p="${k}" class="${PRE === k ? "on" : ""}">${esc(l)}<i>${U.filter(f).length}</i></button>`).join("");
   $$("#lChips button").forEach(b => b.onclick = () => { PRE = b.dataset.p; LS.set("pre", PRE); renderLevels(); });
   const f = (PRESETS.find(p => p[0] === PRE) || PRESETS[0])[2];
   const rows = U.filter(f).filter(x => !q || x.sym.includes(q) || (x.name || "").toUpperCase().includes(q) || (x.sector || "").toUpperCase().includes(q));
-  rows.forEach(x => { x.near = nearest(x); x.yd = isNum(x.r.yR4) ? (x.c / x.r.yR4 - 1) * 100 : null; x.hd = isNum(x.r.h52) ? (x.c / x.r.h52 - 1) * 100 : null; });
+  rows.forEach(x => { x.near = nearest(x); x.yd = isNum(x.r.yR4) ? (x.c / x.r.yR4 - 1) * 100 : null; x.y3d = isNum(x.r.yR3) ? (x.c / x.r.yR3 - 1) * 100 : null; x.lyd = isNum(x.r.lyR4) ? (x.c / x.r.lyR4 - 1) * 100 : null; x.hd = isNum(x.r.h52) ? (x.c / x.r.h52 - 1) * 100 : null; });
   table("lTable", rows, L_COLS(), { sort: "so", limit: 150, more: "lMore", empty: "No stock matches this preset right now." });
   $("#lSub").textContent = `${rows.length} of ${U.length} · levels from the previous session (${CTX.day > IP.meta.nse_date ? fmtDate(IP.meta.nse_date) : "the session before " + fmtDate(CTX.day)})`;
   renderTape();
@@ -910,7 +923,9 @@ const L_COLS = () => [
   { k: "rvol", l: "RVOL", title: "volume projected to the close ÷ 20-day average", f: x => isNum(x.rvol) ? x.rvol.toFixed(1) + "×" : "–" },
   { k: "zone", l: "Camarilla", sv: x => x.zone ? x.zone.z : null, f: x => zoneChip(x.zone), csv: x => x.zone ? x.zone.k : "" },
   { k: "near", l: "Nearest level", sv: x => x.near ? Math.abs(x.near.d) : null, f: x => x.near ? `${x.near.k} ${fmtPx(x.near.v)} <span class="sub">${x.near.d > 0 ? "+" : ""}${x.near.d.toFixed(2)}%</span>` : "–", csv: x => x.near ? `${x.near.k} ${x.near.v}` : "" },
-  { k: "yd", l: "vs yearly R4", f: x => pct(x.yd, 1) },
+  { k: "yd", l: "vs yearly R4", title: "price against this year's Camarilla R4 (from last year's high, low and close)", f: x => pct(x.yd, 1) },
+  { k: "y3d", l: "vs yearly R3", title: "price against this year's Camarilla R3", f: x => pct(x.y3d, 1) },
+  { k: "lyd", l: "vs last yr R4", title: "price against last year's Camarilla R4 (from the year before)", f: x => pct(x.lyd, 1) },
   { k: "hd", l: "vs 52W high", f: x => pct(x.hd, 1) },
   { k: "sw", l: "Swing Lab", cls: "l", nosort: true, f: x => (x.rec.sw || []).map(([sid, tg]) => `<span class="sc${x.c >= tg ? " live" : ""}" title="${esc(IP.swing_names[sid] || sid)}: buy above ${fmt(tg, 2)}">${esc(sid.toUpperCase())} ${fmt(tg, tg >= 1000 ? 0 : 1)}</span>`).join("") },
   { k: "sector", l: "Sector", cls: "l", asc: true, f: x => `<span class="nm" style="max-width:130px">${esc(x.sector || "")}</span>` },
@@ -948,7 +963,7 @@ function renderDrawer() {
   $("#dHead").innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
     <div><h2>${starH(s.s)} ${esc(s.s)} <span style="font-size:15px;font-weight:600">${x ? fmtPx(x.c) + " " + pct(x.sp, 2) : ""}</span></h2>
     <div class="sub">${esc(s.n)} · ${esc(s.sec || "")}${s.ind ? " · " + esc(s.ind) : ""}${s.fo ? " · F&amp;O" : ""}</div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm" href="swinglab.html#s=${encodeURIComponent(s.s)}" title="Daily chart with smart-money layers, past trades and the research note">Swing Lab chart ↗</a><a class="btn sm" href="research.html#s=${encodeURIComponent(s.s)}" title="Research Desk report: scores, valuation scenarios, governance filings, risks and a verdict">Research ↗</a>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm" href="swinglab.html#s=${encodeURIComponent(s.s)}" title="Daily chart with smart-money layers, past trades and the research note">Swing Lab chart ↗</a><a class="btn sm" href="research.html#s=${encodeURIComponent(s.s)}" title="Research Desk report: scores, valuation scenarios, governance filings, risks and a verdict">Research ↗</a><a class="btn sm" href="ep.html#s=${encodeURIComponent(s.s)}" title="Episodic Pivot page: this stock&#39;s gap-up days, their catalyst and score, and the follow-through">EP ↗</a>
     <a class="btn sm" target="_blank" rel="noopener" href="https://in.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(tvs)}">TradingView ↗</a>
     <a class="btn sm" target="_blank" rel="noopener" href="https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(s.s)}">NSE ↗</a><button class="x" id="dClose">×</button></div></div>`;
   $("#dClose").onclick = closeStock;
@@ -964,6 +979,7 @@ function renderDrawer() {
       ${kv("Daily R3 / R4", r.ok ? `${fmtPx(r.R3)} / ${fmtPx(r.R4)}` : "–")}${kv("Daily S3 / S4", r.ok ? `${fmtPx(r.S3)} / ${fmtPx(r.S4)}` : "–")}
       ${kv("Prev-day high / low", r.ok ? `${fmtPx(r.pdh)} / ${fmtPx(r.pdl)}` : "–")}${kv("Prev-week high / low", isNum(r.pwh) ? `${fmtPx(r.pwh)} / ${fmtPx(r.pwl)}` : "–")}
       ${kv("52-week high", isNum(r.h52) ? `${fmtPx(r.h52)} ${pct((x.c / r.h52 - 1) * 100, 1)}` : "–")}${kv("Yearly R4", isNum(r.yR4) ? `${fmtPx(r.yR4)} ${pct((x.c / r.yR4 - 1) * 100, 1)}` : "–")}
+      ${kv("Yearly R3", isNum(r.yR3) ? `${fmtPx(r.yR3)} ${pct((x.c / r.yR3 - 1) * 100, 1)}` : "–")}${kv("Last year's R4", isNum(r.lyR4) ? `${fmtPx(r.lyR4)} ${pct((x.c / r.lyR4 - 1) * 100, 1)}` : "–")}
       ${kv("50 / 200-day SMA", `${fmtPx(s.sma50)} / ${fmtPx(s.sma200)}`)}${kv("Swing Lab setups", (s.sw || []).map(([sid, tg]) => `${esc(IP.swing_names[sid] || sid)} above ${fmtPx(tg)}`).join("<br>") || "–")}
       </div></div></div>
       <div class="card" style="margin:0"><div class="ch">Today's events for ${esc(s.s)}</div><div class="tape" style="max-height:360px">${evs.map(([m, , type, txt]) => { const d = EV[type] || [type, ""];
@@ -974,7 +990,7 @@ function renderDrawer() {
   const lo = Math.min(...path.map(p => p[1]), x.q.l), hi = Math.max(...path.map(p => p[1]), x.q.h), pad = (hi - lo) * 0.25 || hi * 0.01;
   const lv = [["Prev close", r.pc, t.muted, "dashed"], ["Open", o, t.text2, "dotted"], ["VWAP", x.q.vw, t.s[0], "solid"], ["PDH", r.pdh, t.s[3], "dashed"], ["PDL", r.pdl, t.s[3], "dashed"],
     ["R3", r.R3, t.s[5], "dashed"], ["R4", r.R4, t.pos, "solid"], ["R5", r.R5, t.pos, "dotted"], ["S3", r.S3, t.s[5], "dashed"], ["S4", r.S4, t.neg, "solid"], ["S5", r.S5, t.neg, "dotted"],
-    ["Yearly R4", r.yR4, t.s[1], "solid"], ["52W high", r.h52, t.s[6], "dashed"]]
+    ["Yearly R4", r.yR4, t.s[1], "solid"], ["Yearly R3", r.yR3, t.s[1], "dashed"], ["Last yr R4", r.lyR4, t.s[1], "dotted"], ["52W high", r.h52, t.s[6], "dashed"]]
     .concat(REC.or && REC.or[s.s] ? [["OR high", REC.or[s.s][0], t.s[2], "dotted"], ["OR low", REC.or[s.s][1], t.s[2], "dotted"]] : [])
     .concat((s.sw || []).map(([sid, tg]) => [`Swing ${sid.toUpperCase()}`, tg, t.accent, "dashed"]))
     .filter(([, v]) => isNum(v) && v >= lo - pad && v <= hi + pad)
@@ -1010,7 +1026,7 @@ function renderMethod() {
   <h3>Measures</h3><ul>
   <li><b>Since the open</b>: price ÷ today's opening price − 1. <b>Vs previous close</b>: price ÷ the last NSE close − 1. <b>In ATRs</b>: (price − open) ÷ the 14-day average true range, which puts a ₹100 and a ₹5,000 stock on the same footing.</li>
   <li><b>RVOL</b>: today's volume, projected to the close with a typical NSE intraday volume curve, ÷ the 20-day average volume. <b>VWAP</b> is TradingView's session VWAP.</li>
-  <li><b>Daily Camarilla</b> from the previous session's high, low and close (same formulas as the screener): R3/S3 = C ± 1.1×(H−L)/4, R4/S4 = C ± 1.1×(H−L)/2, R5 = (H/L)×C, S5 = C − (R5 − C). <b>Yearly R4</b> uses the previous calendar year.</li>
+  <li><b>Daily Camarilla</b> from the previous session's high, low and close (same formulas as the screener): R3/S3 = C ± 1.1×(H−L)/4, R4/S4 = C ± 1.1×(H−L)/2, R5 = (H/L)×C, S5 = C − (R5 − C). <b>Yearly R4 and R3</b> use the previous calendar year's high, low and close, so they change for every stock on the first session of January (the page switches by itself that morning, before the evening build). <b>Last year's R4</b> is the level that applied during the previous year (from the year before it): a stock still above it has held last year's breakout. Yearly levels are rounded to the stock's NSE tick size, as on the screener and on TradingView.</li>
   <li><b>Sectors</b>: NSE sector and theme index members, each stock weighted by its free-float market cap, so the line tracks the real index closely. Where TradingView carries the index itself (Bank, IT, Energy, Financial Services, Nifty 50, Next 50, Midcap, Smallcap), the actual index move is shown too.</li>
   <li><b>Opening range</b>: the high and low of the first 30 minutes, captured only if the page saw 09:45.</li></ul>
   <h3>Events</h3><p>Every minute the page compares each stock with the minute before and logs, the first time each happens today: a cross above daily R4 or below S4, a break of the previous day's high / low,
