@@ -80,6 +80,14 @@ jobs:
         continue-on-error: true
         run: python scripts/build_research.py
 
+      - name: Build the Episodic Pivot page data
+        # EP days (gap-ups on results and news) with their catalyst and score, the follow-through radar and the EP
+        # database, from the NSE price store, NSE's board-meeting calendar and results filings (kept in data/ep) and
+        # TradingView's quarterly figures. Runs after the Momentum step because the stock charts reuse its chart files.
+        # A failure here never blocks the other pages; ep.html then shows "data not found" until the next good run.
+        continue-on-error: true
+        run: python scripts/build_ep.py
+
       - name: Save new NSE data to the repository
         run: |
           git config user.name "screener-bot"

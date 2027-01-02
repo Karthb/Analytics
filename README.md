@@ -308,6 +308,43 @@ Notes
   few weeks per run, so a new repository fills in over several runs; the page shows what is stored so far.
 - `python tests/check_research.py` repeats the valuation engine in Python and recomputes every section score.
 
+## 2h. Episodic Pivot page
+
+The eighth page, **`https://<your-github-username>.github.io/<repo>/ep.html`** (linked from every header as **EP ↗**), finds
+stocks in the *episodic pivot* setup: a gap up on heavy volume because something changed, most often quarterly results. The
+setup is Pradeep Bonde's (Stockbee) and Kristjan Kullamägi's (Qullamaggie); the rules for NSE follow TradeTM's EP playbook and
+masterclass (a 3% gap as the cut-off, results timing from NSE's board-meeting calendar, circuit limits, a market-cap floor,
+and follow-through entries because most Indian EPs cannot be bought on the gap day).
+
+| Tab | What it shows |
+|---|---|
+| **EP board** | *Results watch*: companies that declared results since the last close (tomorrow's gap candidates) and board meetings still to come, each with where the stock stands. Then the EP days of any recent session, or of today from the live feed: gap, day's move, where it closed in its range, volume multiple, what happened (results with sales / EPS growth, order wins, deals, approvals, industry-wide moves), the stock's context before the day, price band and an **EP score** out of 100. |
+| **Follow-through radar** | Every EP day of the last 30 sessions and where it stands now: second-day entry, pullback to the 10- or 21-day EMA, tight flag, failure reset, extended, or failed (closed below the EP-day low), with a buy-above level, stop and risk %. Live prices mark the ones trading above the buy level or below the stop. |
+| **EP database & what worked** | Every EP day in the store (about four years) with what followed: next open, 5 / 20 / 60-session returns, best and worst point, first close below the EP-day low, and three ways of holding it (10-day EMA trail, TradeTM's 21-day EMA trail, 20 sessions). Filter by catalyst, score, gap, volume, close position, context, market cap, market state or growth, then split the result by any of them. Returns are also shown against the average liquid stock over the same days. CSV export. |
+| **Watchlist** | The ★ list shared with the Intraday, Momentum and Research pages: context, next results date, latest EP day and radar state. |
+| **Methodology** | Every rule, the score's weights and why, what cannot be tested on daily bars, sources (with the three reference videos) and how far back each data list reaches. |
+
+Click a stock for its chart with every EP day marked by its score, the latest EP day's high and low, the radar's buy level and
+stop, a checklist of the EP day, a position-size calculator, last / next results and recent filings, eight quarters of sales,
+EBITDA, profit and EPS with year-on-year growth, and the stock's own EP history with outcomes.
+
+Notes
+- **EP day** = a gap of 3% or more at the open on at least 1.5× the 50-session average volume (stocks locked at the upper circuit
+  are kept and marked), or a no-gap move: a close 5% or more up on 5× volume in the top 40% of the day's range. Universe: main-board
+  stocks with a previous close of ₹20 or more, ₹1 cr traded a day and a market cap of ₹300 cr or more; the page starts at ₹1,000 cr.
+- **EP score** = catalyst 30 + price action 25 + volume 10 + context 25 + tradability 10. The weights follow what the store shows:
+  a gap alone has had no edge on NSE; results behind the gap, a strong close, a stock near its highs rather than in a downtrend,
+  no run-up before and a mid-sized company are what separated the good ones. The *what worked* tab lets you check that yourself.
+- Results dates come from NSE's event calendar (board meetings, back to the start of the price store, plus the weeks ahead) and,
+  from April 2025, the minute each result was broadcast (NSE integrated filings). Price bands come from NSE's daily price-band
+  list. These are kept in `data/ep/` and filled a few windows per run, so on a new installation older EP days read "not checked"
+  for the first few runs. Order wins, deals and approvals come from the Research Desk's announcement store; quarterly figures
+  and analyst counts from TradingView (one request per run). If a source does not answer, the page says which one is missing.
+- The workflow writes `site/ep-data.js` (~0.9 MB) and `site/ep-hist.js` (the database, ~3 MB, loaded when needed) in about a
+  minute. Charts reuse the Momentum page's files (`site/mo-hist`).
+- In market hours the board is rebuilt every minute from TradingView's feed (≈15 min delayed): it is for preparing and ranking,
+  not for timing the first minutes of a gap. `python tests/check_ep.py` repeats the scores and the outcome figures independently.
+
 ---
 
 ## 3. Where the numbers come from
@@ -329,6 +366,7 @@ Notes
 | FII / DII cash | NSE provisional figures (www.nseindia.com API, best effort) |
 | 5–8 year financials, quarterly results, cash flow, analyst estimates (research page) | TradingView screener feed, history fields |
 | Promoter holding, announcements, credit ratings, result filing dates, GSM / ASM lists (research page) | NSE corporate-filings lists (www.nseindia.com API, best effort; stored in `data/research/`) |
+| Board-meeting calendar (results dates, past and upcoming), results broadcast times, price bands (EP page) | NSE event calendar and integrated-filing lists (www.nseindia.com API, best effort), NSE daily price-band list; stored in `data/ep/` |
 
 **Camarilla formulas** (previous period H, L, C):
 `R1/S1 = C ± 1.1(H−L)/12 · R2/S2 = C ± 1.1(H−L)/6 · R3/S3 = C ± 1.1(H−L)/4 · R4/S4 = C ± 1.1(H−L)/2 ·
@@ -367,7 +405,8 @@ python scripts/build_swinglab.py      # swing backtest, radar, charts, research 
 python scripts/build_intraday.py      # small helper for the intraday page (live prices load in the browser)
 python scripts/build_momentum.py      # momentum ranking inputs, month-end history, chart files
 python scripts/build_research.py      # research reports: fundamentals, NSE filings lists, scores, scenarios
-# then open site/index.html, rotation.html, smartmoney.html, swinglab.html, intraday.html, momentum.html or research.html in a browser
+python scripts/build_ep.py            # episodic pivots: EP days, catalysts, score, radar, database
+# then open site/index.html, rotation.html, smartmoney.html, swinglab.html, intraday.html, momentum.html, research.html or ep.html in a browser
 ```
 Useful flags: `--no-download` (rebuild offline), `--no-fundamentals`, `--no-live`, `--start 2025-01-01`.
 
@@ -388,6 +427,8 @@ Useful flags: `--no-download` (rebuild offline), `--no-fundamentals`, `--no-live
 | Intraday page shows *Live prices unavailable* | TradingView's feed didn't answer (ad blockers or office networks can block `scanner.tradingview.com`). The page retries every minute; the levels and last session still show. |
 | Swing Lab says *swinglab-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Swing Lab* step failed (open the run log). The other pages are unaffected. |
 | Momentum page says *momentum-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Momentum page* step failed (open the run log). The other pages are unaffected. |
+| EP page says *ep-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Episodic Pivot* step failed (open the run log). The other pages are unaffected. |
+| EP page shows *not loaded yet: results calendar* | NSE's filings site did not answer GitHub on that run. Prices, gaps and the radar still work; the next runs try again and fill the history a few windows at a time. |
 | Rotation page says *rotation-data.js was not found* | The workflow hasn't run since you added the page, or its *Build the Sector Rotation* step failed (open the run log). The screener is unaffected. |
 | Scheduled runs stopped | GitHub pauses schedules after 60 days without commits. The daily data commits normally prevent this. If it happens, click *Enable workflow* in Actions. |
 
@@ -424,6 +465,11 @@ scripts/build_research.py      nine-section research report per stock: scores, s
                                site/research-data.js, site/rd-hist/ (per-stock report, on demand)
 site/research.html             Research Desk page (coverage, company report, compare, red flags, Claude brief)
 tests/check_research.py        independent re-run of the valuation engine, section scores and filings parsers
+scripts/nse_ep.py              NSE board-meeting calendar, results broadcast times and price bands (data/ep/)
+scripts/build_ep.py            episodic pivots: EP days, catalysts, EP score, follow-through radar, outcomes →
+                               site/ep-data.js, site/ep-hist.js (the EP database, on demand)
+site/ep.html                   Episodic Pivot page (results watch, EP board, radar, database & what worked)
+tests/check_ep.py              independent re-run of the EP days, scores and outcome figures; store parsers
 tests/sm_fixture_server.py     local stand-in for NSE/TradingView to test the smart-money build offline
 site/vendor/echarts.min.js     Apache ECharts 5.6 (charting library used by rotation.html)
 data/                          stored NSE history (kept from 1 Jan four years back, ~5 years; older files pruned)
