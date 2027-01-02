@@ -53,6 +53,8 @@ select:focus,input:focus{outline:2px solid var(--accent-soft);border-color:var(-
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:#fff;padding:5px 10px;cursor:pointer;font-size:12.5px}
 .seg button.on{background:var(--accent);color:#fff}
+#basis button{white-space:nowrap}
+#basis button:disabled{opacity:.45;cursor:not-allowed}
 .check{display:flex;gap:7px;align-items:center;font-size:13px;margin:4px 0;cursor:pointer}
 details{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
 details:first-of-type{border-top:0;margin-top:0;padding-top:0}
@@ -160,9 +162,10 @@ code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12.5px}
     <h3>Pivot levels</h3>
     <div class="row"><label>Type</label><select id="pivType"></select></div>
     <div class="row"><label>Period</label><select id="tf"></select></div>
-    <div class="row"><label>Levels for</label>
-      <div class="seg" id="basis"><button data-v="cur" class="on">Current period</button><button data-v="next">Next period</button></div></div>
-    <div class="sub" id="periodNote" style="margin:-2px 0 10px"></div>
+    <div class="row" style="flex-wrap:wrap"><label>Levels for</label>
+      <div class="seg" id="basis" title="This period = TradingView's current segment · Last period = its previous segment · Next = developing"><button data-v="cur" class="on">This period</button><button data-v="prev">Last period</button><button data-v="next">Next period</button></div></div>
+    <div class="sub" id="periodNote" style="margin:-2px 0 6px"></div>
+    <label class="check" style="margin:0 0 10px" title="TradingView shows levels rounded to the stock's NSE tick size (₹0.01 below ₹250, ₹0.05 up to ₹1,000, ₹0.10 up to ₹5,000 …). Untick to see the exact formula values."><input type="checkbox" id="tickRound" checked> Round levels to tick size (as on TradingView)</label>
     <div id="conds"></div>
     <div class="row" style="justify-content:space-between">
       <button class="btn sm" id="addCond">+ Add condition</button>
@@ -232,6 +235,8 @@ const TYPES = {
 };
 const EXTRA_LEVELS = [["PH","Prev period high"],["PL","Prev period low"],["PC","Prev period close"]];
 const SUBJECTS = [["cmp","Price (CMP)"],["phigh","Period high so far"],["plow","Period low so far"],["popen","Period open"]];
+const SUBJECTS_PREV = {phigh:"Last period's high", plow:"Last period's low", popen:"Last period's open"};   // "Last period" basis
+const subjLabel = k => (S.basis === "prev" && SUBJECTS_PREV[k]) || SUBJECTS.find(s => s[0] === k)[1];
 const OPS = [["above","is above"],["below","is below"],["between","is between"],["near","is within ±% of"],
              ["xup","crossed above (last N days)"],["xdown","crossed below (last N days)"]];
 const PRESETS = [
@@ -247,6 +252,9 @@ const PRESETS = [
   {id:"s34", label:"Between S3 & S4", conds:[{s:"cmp",op:"between",a:"S3",b:"S4"}]},
   {id:"bs3", label:"Below S3", conds:[{s:"cmp",op:"below",a:"S3"}]},
   {id:"bs4", label:"Below S4 (breakdown)", conds:[{s:"cmp",op:"below",a:"S4"}]},
+  // last period's levels: keep following last year's R4 / R3 setups after the new year starts
+  {id:"ly4", label:"Above last year's R4", tf:"Y", basis:"prev", conds:[{s:"cmp",op:"above",a:"R4"}]},
+  {id:"ly34", label:"Between last year's R3 & R4", tf:"Y", basis:"prev", conds:[{s:"cmp",op:"between",a:"R3",b:"R4"}]},
 ];
 /* fmt: p=price, x=multiple, pct=%, pctS=signed %, cr=₹ crore, int, txt, date */
 const FIELDS = [
@@ -310,6 +318,18 @@ const FIELDS = [
   {k:"industry",l:"Industry",g:"Other",f:"txt"},
   {k:"next_res",l:"Next results",g:"Other",f:"txt"},
   {k:"last",l:"Last traded",g:"Other",f:"txt"},
+  // Yearly Camarilla breakout tracker (build: compute_breakouts; first daily close above the level, split-adjusted)
+  {k:"bk_r4d",l:"First close above R4 (this year)",g:"Yearly R4 breakout",f:"date"},
+  {k:"bk_r4days",l:"Days since R4 breakout (this year)",g:"Yearly R4 breakout",f:"int",r:1},
+  {k:"bk_r4run",l:"Max run-up since R4 breakout % (this year)",g:"Yearly R4 breakout",f:"pct",r:1},
+  {k:"bk_r3d",l:"First close above R3 (this year)",g:"Yearly R4 breakout",f:"date"},
+  {k:"bk_r3run",l:"Max run-up since R3 breakout % (this year)",g:"Yearly R4 breakout",f:"pct",r:1},
+  {k:"ly_r4_vs",l:"CMP vs last year's R4 %",g:"Yearly R4 breakout",f:"pctS",r:1},
+  {k:"bkp_r4d",l:"First close above R4 (last year)",g:"Yearly R4 breakout",f:"date"},
+  {k:"bkp_r4days",l:"Days since R4 breakout (last year)",g:"Yearly R4 breakout",f:"int",r:1},
+  {k:"bkp_r4run",l:"Max run-up since R4 breakout % (last year)",g:"Yearly R4 breakout",f:"pct",r:1},
+  {k:"bkp_r3d",l:"First close above R3 (last year)",g:"Yearly R4 breakout",f:"date"},
+  {k:"bkp_r3run",l:"Max run-up since R3 breakout % (last year)",g:"Yearly R4 breakout",f:"pct",r:1},
 ];
 const FIELD = Object.fromEntries(FIELDS.map(f=>[f.k,f]));
 const DEFAULT_COLS = ["close","chg","mcap","pe","roce","roe","sales_g","profit_g","de","rsi","industry"];
@@ -324,7 +344,7 @@ function inIndex(o, v){
   if (v === "NOTNTM") return !INDEX_ANY.NTM.some(c => o.idxs.has(c));
   return INDEX_ANY[v] ? INDEX_ANY[v].some(c => o.idxs.has(c)) : o.idxs.has(v);
 }
-const DEFAULT_STATE = () => ({type:"Camarilla",tf:"Y",basis:"cur",match:"all",
+const DEFAULT_STATE = () => ({type:"Camarilla",tf:"Y",basis:"cur",tick:true,match:"all",
   conds:[{s:"cmp",op:"above",a:"R4",b:"R5",pct:2,n:5}], q:"",index:"",sector:"",fo:false,sme:false,bebz:true,stale:true,
   ranges:{}, sort:{k:"mcap",d:-1}, cols:DEFAULT_COLS.slice(), lvl:["R2","R3","R4"], dist:"R4"});
 
@@ -343,6 +363,8 @@ function loadState(){
   }catch(e){}
   if (!TYPES[s.type]) s.type = "Camarilla";
   if (!TF_NAMES[s.tf]) s.tf = "Y";
+  if (!["cur","prev","next"].includes(s.basis)) s.basis = "cur";
+  if (typeof s.tick !== "boolean") s.tick = true;
   return s;
 }
 function saveState(){
@@ -376,7 +398,21 @@ function derive(o){
   o.vs_ema50 = o.ema50 ? (o.close / o.ema50 - 1) * 100 : null;
   o.pe_vs_ind = o.pe && o.ind_pe ? o.pe / o.ind_pe : null;
   o.stale = o.last !== LATEST;
+  // yearly Camarilla R3/R4: this year's from last year's H/L/C, last year's from the year before (unrounded)
+  const y = PIV && PIV.Y ? PIV.Y[o.i] : null, bk = o.bk || [];
+  const lc = camYR(y), lp = y && y.length > 10 ? camYR(y.slice(7)) : null;
+  const run = (mx, lvl) => mx > 0 && lvl > 0 ? (mx / lvl - 1) * 100 : null;
+  o.bk_r3d = bk[0] || null; o.bk_r3run = bk[0] ? run(bk[1], lc && lc.r3) : null;
+  o.bk_r4d = bk[2] || null; o.bk_r4run = bk[2] ? run(bk[3], lc && lc.r4) : null;
+  o.bkp_r3d = bk[4] || null; o.bkp_r3run = bk[4] ? run(bk[5], lp && lp.r3) : null;
+  o.bkp_r4d = bk[6] || null; o.bkp_r4run = bk[6] ? run(bk[7], lp && lp.r4) : null;
+  o.bk_r4days = o.bk_r4d ? dayDiff(o.bk_r4d, LATEST) : null;
+  o.bkp_r4days = o.bkp_r4d ? dayDiff(o.bkp_r4d, LATEST) : null;
+  o.ly_r4_vs = lp ? (o.close / lp.r4 - 1) * 100 : null;
 }
+const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+// yearly Camarilla R3/R4 from a [O, H, L, C, …] array (exact values, as the build's breakout tracker uses)
+function camYR(p){ return p && p[1] > 0 && p[2] > 0 && p[3] > 0 ? {r3: p[3] + 1.1 * (p[1] - p[2]) / 4, r4: p[3] + 1.1 * (p[1] - p[2]) / 2} : null; }
 function init(data){
   D = data; PIV = data.piv; PER = data.meta.periods; LATEST = data.meta.latest;
   const cols = data.cols;
@@ -385,6 +421,7 @@ function init(data){
     o.i = i;
     o.idxs = new Set((o.idx || "").split(",").filter(Boolean));
     o.cl = data.cl[i] || [];
+    o.bk = data.bk ? data.bk[i] : null;     // yearly Camarilla breakout tracker (newer files only)
     o.tvk = o.sym.toUpperCase().replace(/[^A-Z0-9&]/g, "_");  // TradingView ticker (BAJAJ-AUTO -> BAJAJ_AUTO, M&M stays)
     o.b = {}; for (const k of LIVE_KEYS) o.b[k] = o[k];        // published values; live prices are applied on top
     derive(o);
@@ -418,7 +455,7 @@ const LIVE_URL = "https://scanner.tradingview.com/india/scan";
 const LIVE_EVERY = 60e3;                       // refresh interval in market hours
 const LIVE_OPEN = 9 * 60 + 15, LIVE_STOP = 16 * 60 + 15;   // IST minutes; delayed feed shows the close by ~15:45
 const LIVE_KEYS = ["close","chg","prev","open","high","low","vol","vol_ratio","last","h52","l52","rsi","rsi_up","rsi_dn",
-  "ema20","ema50","ema200","r_1w","r_1m","r_3m","r_6m","r_1y","r_ytd","mcap","pe","pb","dy","mcap_sales","cmp_fcf","cl"];
+  "ema20","ema50","ema200","r_1w","r_1m","r_3m","r_6m","r_1y","r_ytd","mcap","pe","pb","dy","mcap_sales","cmp_fcf","cl","bk"];
 const RET_KEYS = ["r_1w","r_1m","r_3m","r_6m","r_1y","r_ytd"], SCALE_KEYS = ["mcap","pe","pb","mcap_sales","cmp_fcf"];
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const LIVE = {on:true, state:"wait", applied:false, busy:false, date:null, time:null, last:0, n:0, fails:0, offDone:false};
@@ -522,24 +559,38 @@ function applyLive(map, ld){
     o.cl = rep ? b.cl.slice(0, -1).concat(c) : b.cl.concat(c).slice(-11);
     for (const tf of TFS){
       const p = D.piv[tf][o.i] || [null,null,null,null,null,null,null], kS = pkey(b.last, tf);
-      if (kS === kL[tf]) piv[tf][o.i] = [p[0], p[1], p[2], p[3], tf === "D" ? o_ : (p[4] ?? o_), tf === "D" ? h : Math.max(p[5] ?? h, h), tf === "D" ? l : Math.min(p[6] ?? l, l)];
-      else if (kS === k0[tf]) piv[tf][o.i] = [p[4], p[5], p[6], b.close, o_, h, l];   // the file's current period has ended
-      else piv[tf][o.i] = [p[0], p[1], p[2], p[3], o_, h, l];                         // stock had not traded in it
+      const q = p.length > 10 ? p.slice(7, 11) : [null, null, null, null];           // period before the previous one
+      if (kS === kL[tf]) piv[tf][o.i] = [p[0], p[1], p[2], p[3], tf === "D" ? o_ : (p[4] ?? o_), tf === "D" ? h : Math.max(p[5] ?? h, h), tf === "D" ? l : Math.min(p[6] ?? l, l)].concat(q);
+      else if (kS === k0[tf]) piv[tf][o.i] = [p[4], p[5], p[6], b.close, o_, h, l, p[0], p[1], p[2], p[3]];   // the file's current period has ended
+      else piv[tf][o.i] = [p[0], p[1], p[2], p[3], o_, h, l].concat(q);                                       // stock had not traded in it
+    }
+    // yearly breakout tracker: a new year moves this year's tracker to "last year"; then test today's close
+    if (D.bk){
+      let bk = (b.bk || [null,null,null,null,null,null,null,null]).slice();
+      if (!rep && kL.Y !== k0.Y) bk = [null, null, null, null].concat(bk.slice(0, 4));
+      if (rep) for (const j of [0, 2]) if (bk[j] === ld){ bk[j] = null; bk[j + 1] = null; }   // the provisional bar is replaced
+      const lv = camYR(piv.Y[o.i]);
+      if (lv) for (const [j, R] of [[0, lv.r3], [2, lv.r4]]){
+        if (bk[j]) bk[j + 1] = Math.max(bk[j + 1] ?? h, h);
+        else if (c > R){ bk[j] = ld; bk[j + 1] = h; }
+      }
+      for (const j of [4, 6]) if (bk[j]) bk[j + 1] = Math.max(bk[j + 1] ?? h, h);          // last year's run-up continues
+      o.bk = bk;
     }
     used++;
   }
   if (!used){ ROWS.forEach(restore); return false; }
   PIV = piv; LATEST = ld;
   PER = {};
-  for (const tf of TFS) PER[tf] = kL[tf] === k0[tf] ? D.meta.periods[tf] : {cur: plabel(ld, tf), prev: D.meta.periods[tf].cur};
+  for (const tf of TFS) PER[tf] = kL[tf] === k0[tf] ? D.meta.periods[tf] : {cur: plabel(ld, tf), prev: D.meta.periods[tf].cur, prev2: D.meta.periods[tf].prev};
   for (const o of ROWS) derive(o);
   LIVE.n = used;
   return true;
 }
 
 function unapplyLive(){
+  PIV = D.piv; PER = D.meta.periods; LATEST = D.meta.latest; LIVE.applied = false;   // first: derive() reads LATEST and PIV
   ROWS.forEach(o => { restore(o); derive(o); });
-  PIV = D.piv; PER = D.meta.periods; LATEST = D.meta.latest; LIVE.applied = false;
 }
 
 function refreshViews(){
@@ -594,13 +645,21 @@ function livePill(){
 }
 
 /* ------------------------------------------------------------------ pivots */
+// NSE tick size by price (circular NSE/CMTR/67133, from 15 Apr 2025). TradingView prints pivot levels rounded
+// to the stock's tick, e.g. Camarilla R4 704.875 shows as 704.90 and 1515.6 (₹0.10 tick) as 1515.6.
+function tickSize(px){ return px < 250 ? 0.01 : px <= 1000 ? 0.05 : px <= 5000 ? 0.1 : px <= 10000 ? 0.5 : px <= 20000 ? 1 : 5; }
+function roundTick(x, t){ return x == null || !isFinite(x) ? x : +(Math.floor(x / t + 0.5 + 1e-9) * t).toFixed(2); }
+const hasPrev2 = () => !!(D && D.piv && D.piv.Y && D.piv.Y.some(p => p && p.length > 10));
 function levelsFor(o, type, tf, basis){
   const p = PIV[tf][o.i]; if (!p) return null;
   let O,H,L,C,cO;
   if (basis === "next"){ if (p[5] == null) return null; O = p[4]; H = p[5]; L = p[6]; C = o.close; cO = o.close; }
+  else if (basis === "prev"){   // levels that applied during the previous period (from the period before it)
+    if (p.length < 11 || p[8] == null) return null; O = p[7]; H = p[8]; L = p[9]; C = p[10]; cO = p[0] ?? C; }
   else { if (p[1] == null) return null; [O,H,L,C] = p; cO = p[4] ?? C; }
   if (!(H > 0 && L > 0)) return null;
   const lv = TYPES[type].f(H, L, C, O, cO);
+  if (S.tick){ const t = tickSize(o.close); for (const k in lv) lv[k] = roundTick(lv[k], t); }
   lv.PH = H; lv.PL = L; lv.PC = C;
   return lv;
 }
@@ -623,7 +682,8 @@ function recompute(keep){
     const z = zoneOf(o.close, o.L, S.type); o.zone = z.z; o.zr = z.r; o.zcls = z.cls;
     o.dist = o.L && o.L[S.dist] ? (o.close / o.L[S.dist] - 1) * 100 : null;
     const p = PIV[S.tf][o.i];
-    o.pH = p ? p[5] : null; o.pLo = p ? p[6] : null; o.pO = p ? p[4] : null;
+    if (S.basis === "prev"){ o.pH = p ? p[1] : null; o.pLo = p ? p[2] : null; o.pO = p ? p[0] : null; }   // the period those levels applied to
+    else { o.pH = p ? p[5] : null; o.pLo = p ? p[6] : null; o.pO = p ? p[4] : null; }
   }
   applyFilters(keep);
 }
@@ -694,6 +754,7 @@ function fmt(v, f){
     case "pctS": return `<span class="${v>0?"up":v<0?"down":""}">${v>0?"+":""}${v.toFixed(1)}</span>`;
     case "cr": return Math.round(v).toLocaleString("en-IN");
     case "int": return Math.round(v).toLocaleString("en-IN");
+    case "date": return esc(fmtDate(v));
     default: return esc(v);
   }
 }
@@ -707,7 +768,7 @@ function columns(){
   cols.push({k:"zone", l:`Zone (${TF_NAMES[S.tf]})`, cls:"l"});
   for (const n of S.lvl) if (TYPES[S.type].levels.includes(n) || ["PH","PL","PC"].includes(n)) cols.push({k:"L:"+n, l:n, f:"p"});
   cols.push({k:"dist", l:`Δ% vs ${S.dist}`, f:"pctS"});
-  for (const k of rest) if (FIELD[k]) cols.push({k, l:FIELD[k].l, f:FIELD[k].f, cls:FIELD[k].f==="txt"?"l":""});
+  for (const k of rest) if (FIELD[k]) cols.push({k, l:FIELD[k].l, f:FIELD[k].f, cls:FIELD[k].f==="txt"||FIELD[k].f==="date"?"l":""});
   return cols;
 }
 function renderTable(){
@@ -730,7 +791,7 @@ function renderTable(){
 }
 function renderActive(){
   const a = [];
-  a.push(`${S.type} · ${TF_NAMES[S.tf]} · ${S.basis === "cur" ? "current period" : "next period"}`);
+  a.push(`${S.type} · ${TF_NAMES[S.tf]} · ${basisText()}${S.tick ? "" : " · exact (not tick-rounded)"}`);
   S.conds.filter(c=>c.a).forEach(c => a.push(condText(c)));
   if (S.index) a.push(INDEXES.find(x=>x[0]===S.index)[1]);
   if (S.sector) a.push(S.sector);
@@ -742,7 +803,7 @@ function renderActive(){
   $("activeFilters").innerHTML = a.map(x => `<span class="af">${esc(x)}</span>`).join("");
 }
 function condText(c){
-  const subj = SUBJECTS.find(s=>s[0]===c.s)[1].replace(" (CMP)","");
+  const subj = subjLabel(c.s).replace(" (CMP)","");
   const op = {above:"above",below:"below",between:"between",near:"within ±"+c.pct+"% of",xup:`crossed above (${c.n}d)`,xdown:`crossed below (${c.n}d)`}[c.op];
   return `${subj} ${op} ${c.a}${c.op==="between"?" & "+c.b:""}`;
 }
@@ -762,7 +823,7 @@ function renderConds(){
   $("conds").innerHTML = S.conds.map((c, i) => `
     <div class="cond" data-i="${i}">
       <div class="line">
-        <select data-f="s">${SUBJECTS.map(s=>`<option value="${s[0]}" ${s[0]===c.s?"selected":""} ${S.basis==="next"&&s[0]!=="cmp"?"disabled":""}>${s[1]}</option>`).join("")}</select>
+        <select data-f="s">${SUBJECTS.map(s=>`<option value="${s[0]}" ${s[0]===c.s?"selected":""} ${S.basis==="next"&&s[0]!=="cmp"?"disabled":""}>${subjLabel(s[0])}</option>`).join("")}</select>
         <select data-f="op">${OPS.map(s=>`<option value="${s[0]}" ${s[0]===c.op?"selected":""}>${s[1]}</option>`).join("")}</select>
       </div>
       <div class="line2">
@@ -776,7 +837,8 @@ function renderConds(){
     </div>`).join("") || '<div class="sub" style="margin-bottom:8px">No level conditions – showing all stocks.</div>';
   document.querySelectorAll("#presets .chip").forEach(ch => {
     const p = PRESETS.find(x=>x.id===ch.dataset.id);
-    ch.classList.toggle("on", S.conds.length===1 && p.conds.length===1 && sameCond(S.conds[0], p.conds[0]));
+    ch.classList.toggle("on", S.conds.length===1 && p.conds.length===1 && sameCond(S.conds[0], p.conds[0])
+      && (p.basis ? S.basis === p.basis && S.tf === p.tf : S.basis !== "prev"));
   });
 }
 const sameCond = (a, b) => a.s===b.s && a.op===b.op && a.a===b.a && (b.op!=="between"||a.b===b.b) && (b.op!=="near"||+a.pct===+b.pct) && (!/^x/.test(b.op)||+a.n===+b.n);
@@ -797,17 +859,33 @@ function renderLevelChips(){
   $("lvlChips").innerHTML = all.map(n => `<span class="chip ${S.lvl.includes(n)?"on":""}" data-l="${n}" style="padding:3px 8px">${n}</span>`).join("");
   $("distLvl").innerHTML = all.map(n => `<option ${n===S.dist?"selected":""}>${n}</option>`).join("");
 }
+function basisText(){
+  const p = PER[S.tf] || {};
+  return S.basis === "cur" ? `this period (${p.cur ?? "–"})` : S.basis === "prev" ? `last period (${p.prev ?? "–"})` : "next period";
+}
+function renderBasis(){
+  const p = PER[S.tf] || {}, prevOk = hasPrev2();
+  const sh = x => !x ? "" : " " + x.replace(/^Week of (\d+ \w+) \d{4}$/, "wk $1").replace(/^(\d+ \w+) \d{4}$/, "$1");
+  const lab = {cur: `This${sh(p.cur)}`, prev: `Last${sh(p.prev)}`, next: "Next"};
+  document.querySelectorAll("#basis button").forEach(b => {
+    b.textContent = lab[b.dataset.v]; b.classList.toggle("on", b.dataset.v === S.basis);
+    if (b.dataset.v === "prev"){ b.disabled = !prevOk; b.title = prevOk ? "The levels that applied during the previous period (TradingView's previous segment)" : "Needs the updated data file (next GitHub run)"; }
+  });
+}
 function renderPeriodNote(){
   const p = PER[S.tf];
+  renderBasis();
   $("periodNote").textContent = S.basis === "cur"
-    ? `Levels from ${p.prev ?? "–"} H/L/C, valid for ${p.cur}${S.tf==="Y"?" (same as TradingView 'Auto' on a weekly chart)":""}.`
+    ? `Levels from ${p.prev ?? "–"} H/L/C, valid for ${p.cur}${S.tf==="Y"?" (same as TradingView 'Auto' on a weekly chart)":""}. They roll over when a new ${TF_NAMES[S.tf].toLowerCase().replace("daily","day").replace("ly","")} starts.`
+    : S.basis === "prev"
+    ? `Levels from ${p.prev2 ?? "–"} H/L/C, the ones that applied during ${p.prev ?? "–"} (TradingView's previous segment). CMP is compared with them, so last period's R3/R4 setups stay visible after the roll-over.`
     : `Levels from ${p.cur} so far (developing) – they apply to the next ${TF_NAMES[S.tf].toLowerCase().replace("daily","day").replace("ly","")} period.`;
 }
 function buildControls(){
   $("presets").innerHTML = PRESETS.map(p => `<span class="chip" data-id="${p.id}">${esc(p.label)}</span>`).join("");
   $("pivType").innerHTML = Object.keys(TYPES).map(t => `<option ${t===S.type?"selected":""}>${t}</option>`).join("");
   $("tf").innerHTML = ["Y","Q","M","W","D"].map(t => `<option value="${t}" ${t===S.tf?"selected":""}>${TF_NAMES[t]}</option>`).join("");
-  document.querySelectorAll("#basis button").forEach(b => b.classList.toggle("on", b.dataset.v === S.basis));
+  $("tickRound").checked = S.tick;
   document.querySelectorAll("#match button").forEach(b => b.classList.toggle("on", b.dataset.v === S.match));
   $("q").value = S.q;
   $("index").innerHTML = INDEXES.map(([v,l]) => `<option value="${v}" ${v===S.index?"selected":""}>${l}</option>`).join("");
@@ -827,16 +905,19 @@ function wire(){
     S.conds = p.conds.map(c => Object.assign({b:"R5",pct:2,n:5}, c));
     const need = p.conds.map(c=>c.a).concat(p.conds.map(c=>c.b).filter(Boolean));
     if (need.some(n => !TYPES[S.type].levels.includes(n))) { S.type = "Camarilla"; $("pivType").value = "Camarilla"; renderLevelChips(); }
+    if (p.basis){ S.basis = p.basis; S.tf = p.tf || S.tf; S.type = "Camarilla"; $("pivType").value = "Camarilla"; $("tf").value = S.tf; }
+    else if (S.basis === "prev") S.basis = "cur";   // the original screens are about this period's levels
     S.dist = p.conds[0].a; renderLevelChips();
-    renderConds(); recompute();
+    renderConds(); renderPeriodNote(); recompute();
   });
   $("pivType").onchange = e => { S.type = e.target.value; S.lvl = S.lvl.filter(n => TYPES[S.type].levels.includes(n) || n==="PH"||n==="PL");
     if (!TYPES[S.type].levels.includes(S.dist)) S.dist = TYPES[S.type].levels[0];
     renderConds(); renderLevelChips(); recompute(); };
   $("tf").onchange = e => { S.tf = e.target.value; renderPeriodNote(); recompute(); };
-  $("basis").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.basis = b.dataset.v;
+  $("basis").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; S.basis = b.dataset.v;
     if (S.basis === "next") S.conds.forEach(c => c.s = "cmp");
-    document.querySelectorAll("#basis button").forEach(x => x.classList.toggle("on", x === b)); renderConds(); renderPeriodNote(); recompute(); };
+    renderConds(); renderPeriodNote(); recompute(); };
+  $("tickRound").onchange = e => { S.tick = e.target.checked; recompute(); if (OPEN_I != null && $("drawer").classList.contains("open")) openDetail(ROWS[OPEN_I]); };
   $("match").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.match = b.dataset.v;
     document.querySelectorAll("#match button").forEach(x => x.classList.toggle("on", x === b)); applyFilters(); };
   $("addCond").onclick = () => { S.conds.push({s:"cmp",op:"above",a:"R3",b:"R4",pct:2,n:5}); renderConds(); applyFilters(); };
@@ -857,14 +938,14 @@ function wire(){
     const v = S.ranges[el.dataset.r] || ["",""]; v[+el.dataset.j] = el.value; S.ranges[el.dataset.r] = v;
     el.parentElement.classList.toggle("active", v[0] !== "" || v[1] !== ""); later(applyFilters); });
   $("clearRanges").onclick = () => { S.ranges = {}; renderRanges(); applyFilters(); };
-  $("reset").onclick = () => { S = DEFAULT_STATE(); buildControls(); recompute(); };
+  $("reset").onclick = () => { S = DEFAULT_STATE(); buildControls(); renderPeriodNote(); recompute(); };
   $("lvlChips").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; const n = c.dataset.l;
     S.lvl = S.lvl.includes(n) ? S.lvl.filter(x=>x!==n) : S.lvl.concat(n);
     const order = TYPES[S.type].levels.concat(["PH","PL"]); S.lvl.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
     renderLevelChips(); renderTable(); saveState(); };
   $("distLvl").onchange = e => { S.dist = e.target.value; recompute(); };
   $("thead").onclick = e => { const th = e.target.closest("th"); if (!th) return; const k = th.dataset.k;
-    S.sort = {k, d: S.sort.k === k ? -S.sort.d : (k==="sym"||FIELD[k]?.f==="txt" ? 1 : -1)}; sortView(); renderTable(); saveState(); };
+    S.sort = {k, d: S.sort.k === k ? -S.sort.d : (k==="sym"||FIELD[k]?.f==="txt"||FIELD[k]?.f==="date" ? 1 : -1)}; sortView(); renderTable(); saveState(); };
   $("tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr) openDetail(ROWS[+tr.dataset.i]); };
   $("more").onclick = e => { if (e.target.id === "showMore"){ LIMIT = 1e9; renderTable(); } };
   $("btnReload").onclick = loadData;
@@ -904,7 +985,24 @@ function openDetail(o){
   const nearest = {}; tfs.forEach(t => { if (!LV[t]) return; let b=null,bd=1e18; names.forEach(n => { const d = Math.abs(LV[t][n]-o.close); if (d<bd){bd=d;b=n;} }); nearest[t]=b; });
   const zoneRow = tfs.map(t => `<td><span class="zone ${zoneOf(o.close, LV[t], S.type).cls}">${esc(zoneOf(o.close, LV[t], S.type).z)}</span></td>`).join("");
   const lvRows = names.map(n => `<tr><td class="l"><b>${n}</b></td>${tfs.map(t => `<td class="${nearest[t]===n?"hit":""}">${fmt(LV[t]?LV[t][n]:null,"p")}</td>`).join("")}</tr>`).join("");
-  const per = tfs.map(t => `<th>${TF_NAMES[t]}<div class="sub" style="font-weight:400">${esc(S.basis==="cur"?(PER[t].cur):"next")}</div></th>`).join("");
+  const per = tfs.map(t => `<th>${TF_NAMES[t]}<div class="sub" style="font-weight:400">${esc(S.basis==="cur"?PER[t].cur:S.basis==="prev"?(PER[t].prev||"–"):"next")}</div></th>`).join("");
+  // yearly Camarilla R4 setup card: this year's and last year's levels with the breakout tracker
+  const yr = PER.Y || {}, yLv = levelsFor(o, "Camarilla", "Y", "cur"), pLv = levelsFor(o, "Camarilla", "Y", "prev");
+  const vs = lv => lv && lv.R4 ? fmt((o.close / lv.R4 - 1) * 100, "pctS") + "%" : fmt(null);
+  const bkRow = (label, a, b) => `<tr><td class="l">${label}</td><td>${a}</td><td>${b}</td></tr>`;
+  const runTxt = (d, r) => d ? `${fmtDate(d)}${r != null ? ` · max run-up <b>${r >= 0 ? "+" : ""}${r.toFixed(1)}%</b>` : ""}` : '<span class="na">not yet</span>';
+  const setup = `
+      <div class="card" style="padding:4px 0 8px;margin-bottom:14px">
+        <div style="padding:12px 16px 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Yearly Camarilla R4 setup</b><span class="sub">first daily close above the level · run-up = highest high since ÷ level</span></div>
+        <div style="overflow:auto"><table class="lvls"><thead><tr><th class="l"></th><th>This year · ${esc(yr.cur || "–")}</th><th>Last year · ${esc(yr.prev || "–")}</th></tr></thead><tbody>
+          ${bkRow("R4", fmt(yLv && yLv.R4, "p"), fmt(pLv && pLv.R4, "p"))}
+          ${bkRow("R3", fmt(yLv && yLv.R3, "p"), fmt(pLv && pLv.R3, "p"))}
+          ${bkRow("CMP vs R4", vs(yLv), vs(pLv))}
+          ${bkRow("Broke R4", runTxt(o.bk_r4d, o.bk_r4run), runTxt(o.bkp_r4d, o.bkp_r4run))}
+          ${bkRow("Broke R3", runTxt(o.bk_r3d, o.bk_r3run), runTxt(o.bkp_r3d, o.bkp_r3run))}
+        </tbody></table></div>
+        ${o.bk ? "" : '<div class="sub" style="padding:4px 16px">Breakout dates appear after the next GitHub run builds the new data file.</div>'}
+      </div>`;
   const tvSym = o.sym.replace(/[^A-Za-z0-9&]/g, "_");   // TradingView keeps "&" (M&M)
   $("drawer").innerHTML = `
     <div class="dhead">
@@ -924,11 +1022,12 @@ function openDetail(o){
     <div class="dbody">
       <div class="card"><div class="ratios">${ratios}</div></div>
       <div class="sub" style="margin:8px 2px 18px">${esc(o.sector||"")}${o.industry?" · "+esc(o.industry):""}${o.next_res?" · Next results ~"+fmtDate(o.next_res):""}${o.ca?" · Price history adjusted for: "+esc(o.ca):""}</div>
+      ${setup}
       <div class="card" style="padding:4px 0 8px">
-        <div style="padding:12px 16px 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>${S.type} pivot levels — ${S.basis==="cur"?"current periods":"next periods (developing)"}</b><span class="sub">Highlighted = level nearest to CMP</span></div>
+        <div style="padding:12px 16px 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>${S.type} pivot levels — ${S.basis==="cur"?"this period":S.basis==="prev"?"last period (what applied in the previous period)":"next periods (developing)"}${S.tick?"":" · exact values"}</b><span class="sub">Highlighted = level nearest to CMP</span></div>
         <div style="overflow:auto"><table class="lvls"><thead><tr><th class="l">Level</th>${per}</tr></thead>
           <tbody><tr class="cmp"><td class="l">CMP zone</td>${zoneRow}</tr>${lvRows}
-          <tr><td class="l sub">Prev H / L / C</td>${tfs.map(t=>{const p=S.basis==="cur"?PIV[t][o.i]:null;return `<td class="sub">${p&&p[1]!=null?`${fmt(p[1],"p")}<br>${fmt(p[2],"p")}<br>${fmt(p[3],"p")}`:"–"}</td>`}).join("")}</tr>
+          <tr><td class="l sub">H / L / C used</td>${tfs.map(t=>{const p=PIV[t][o.i];const v=!p?null:S.basis==="cur"?[p[1],p[2],p[3]]:S.basis==="prev"?(p.length>10?[p[8],p[9],p[10]]:null):[p[5],p[6],o.close];return `<td class="sub">${v&&v[0]!=null?`${fmt(v[0],"p")}<br>${fmt(v[1],"p")}<br>${fmt(v[2],"p")}`:"–"}</td>`}).join("")}</tr>
           </tbody></table></div>
       </div>
       <p class="sub" style="margin-top:14px">Fundamentals: TradingView feed (may differ slightly from Screener.in, which uses its own definitions). Prices &amp; levels: NSE official bhavcopy, split/bonus-adjusted. Not investment advice.</p>
@@ -955,8 +1054,10 @@ function openHelp(){
   $("mbody").innerHTML = `
     <p><b>Data.</b> Prices come from NSE's official end-of-day bhavcopy (nsearchives.nseindia.com). A GitHub Action downloads each new day after market close (~7 pm IST) and, during market hours, refreshes prices every ~30 minutes from TradingView (about 15 min delayed). Every time you open this page it loads the newest file.</p>
     <p><b>Live prices.</b> While this page is open in market hours (Mon–Fri 09:15–16:15 IST) it also fetches every NSE stock's price from TradingView itself once a minute (same ~15-minute-delayed feed) and updates CMP, change, volume, the developing pivot periods, EMAs, RSI, returns, 52-week high/low and price-based ratios — no need to wait for the next build. The green <i>Live</i> badge shows when it last refreshed; click it to pause. If the published file is more than one session old (a missed build or a holiday in between), 1W–1Y returns and the 52-week high/low are approximate until the next build. NSE's official bhavcopy replaces the live prices after the evening build.${m?` Current file: NSE data up to <b>${fmtDate(m.nse_date)}</b>${m.live?`, live prices at <b>${m.live.time} IST</b>`:""}; history from ${fmtDate(m.history_from)}.`:""}</p>
-    <p><b>Pivot periods.</b> "Current period" levels use the previous completed period's High, Low and Close — exactly what TradingView's <i>Pivot Points Standard</i> draws. With pivots set to <i>Auto</i>, TradingView uses Daily levels on ≤15-min charts, Weekly on other intraday charts, Monthly on daily charts and <b>Yearly on weekly/monthly charts</b>. "Next period" builds levels from the period in progress (they firm up when it ends).</p>
-    <p><b>Camarilla formulas</b> (H, L, C of the previous period): R1/S1 = C ± 1.1×(H−L)/12 · R2/S2 = C ± 1.1×(H−L)/6 · R3/S3 = C ± 1.1×(H−L)/4 · R4/S4 = C ± 1.1×(H−L)/2 · R5 = (H/L)×C, S5 = C − (R5 − C) · P = (H+L+C)/3. TradingView rounds levels to the tick size (₹0.05), so 704.875 displays there as 704.90.</p>
+    <p><b>Pivot periods.</b> "This period" levels use the previous completed period's High, Low and Close — exactly what TradingView's <i>Pivot Points Standard</i> draws for the current segment. With pivots set to <i>Auto</i>, TradingView uses Daily levels on ≤15-min charts, Weekly on other intraday charts, Monthly on daily charts and <b>Yearly on weekly/monthly charts</b>. Levels roll over when a new period starts: on 1 January every stock's yearly R1–R5 / S1–S5 move to the new year's values (built from last year's H/L/C), just like TradingView starts a new segment. "Last period" shows the levels that applied during the previous period (TradingView's previous segment, e.g. the 2026 levels in 2027), so last year's R4/R3 breakouts stay searchable. "Next period" builds levels from the period in progress (they firm up when it ends).</p>
+    <p><b>Tick rounding.</b> TradingView prints levels rounded to the stock's NSE tick size (₹0.01 below ₹250, ₹0.05 up to ₹1,000, ₹0.10 up to ₹5,000, ₹0.50 up to ₹10,000, ₹1 up to ₹20,000, ₹5 above), so this page does the same by default; untick <i>Round levels to tick size</i> for the exact formula values. The tick is taken from today's price, so a stock sitting right on a price-band boundary can differ by one tick.</p>
+    <p><b>Yearly R4 breakout tracker.</b> For the yearly Camarilla levels of this year and last year: the first session that <i>closed</i> above R4 (and R3), the days since, and the maximum run-up = highest high since that session ÷ the level (the same measure as TradingView's ruler from the R4 line). Find them under <i>Columns</i> and the <i>Yearly R4 breakout</i> filters, e.g. "Max run-up since R4 breakout" max 10 for breakouts that have not reached +10% yet. Every stock's detail panel has a summary card.</p>
+    <p><b>Camarilla formulas</b> (H, L, C of the previous period): R1/S1 = C ± 1.1×(H−L)/12 · R2/S2 = C ± 1.1×(H−L)/6 · R3/S3 = C ± 1.1×(H−L)/4 · R4/S4 = C ± 1.1×(H−L)/2 · R5 = (H/L)×C, S5 = C − (R5 − C) · P = (H+L+C)/3. Example: Angel One 2026 H/L/C 410.85 / 208.63 / 388.80 gives the 2027 R4 = 500.02, shown as 500.00 (₹0.05 tick).</p>
     <p><b>Conditions.</b> "Crossed above R4 (N days)" = today's close is above R4 and at least one of the previous N closes was at or below it. "Period high so far" lets you find stocks that touched a level intraday during the period even if they closed back below.</p>
     <p><b>Splits &amp; bonuses.</b> History is adjusted using NSE's daily share count (MCAP file) so yearly highs/lows match TradingView's adjusted charts.</p>
     <p><b>Fundamentals</b> (P/E, ROCE, ROE, growth, Piotroski…) come from TradingView's screener feed in one request; definitions can differ slightly from Screener.in. Not available from free sources: pledged %, 3/5-year EPS growth, ROE 5-yr variance. Market cap = NSE share count × price. P/E = price ÷ TTM EPS. Industry P/E = median P/E of profitable stocks in the same industry.</p>

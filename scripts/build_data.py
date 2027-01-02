@@ -317,7 +317,9 @@ def period_label(tf: str, key: int) -> str:
 
 
 def compute_periods(df: pd.DataFrame):
-    """For every symbol and timeframe: previous period O/H/L/C and current period O/H/L."""
+    """For every symbol and timeframe: previous period O/H/L/C, current period O/H/L and the period before the
+    previous one (O/H/L/C). The last one gives the levels that were valid during the previous period
+    ("Last period" on the page, i.e. TradingView's previous segment)."""
     latest = df["date"].max()
     out, labels = {}, {}
     for tf in TFS:
@@ -328,11 +330,50 @@ def compute_periods(df: pd.DataFrame):
         agg = tmp.groupby(["symbol", "key"], sort=True).agg(
             o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last")).reset_index()
         cur_df = agg[agg["key"] == cur].set_index("symbol")
-        prev_df = agg[agg["key"] < cur].groupby("symbol").tail(1).set_index("symbol")
-        out[tf] = (prev_df, cur_df)
-        prev_keys = sorted(set(agg.loc[agg["key"] < cur, "key"]))
-        labels[tf] = {"cur": period_label(tf, cur), "prev": period_label(tf, prev_keys[-1]) if prev_keys else None}
+        past = agg[agg["key"] < cur].copy()
+        past["rk"] = past.groupby("symbol").cumcount(ascending=False)   # 0 = latest period before the current one
+        prev_df = past[past["rk"] == 0].set_index("symbol")
+        prev2_df = past[past["rk"] == 1].set_index("symbol")
+        out[tf] = (prev_df, cur_df, prev2_df)
+        prev_keys = sorted(set(past["key"]))
+        labels[tf] = {"cur": period_label(tf, cur), "prev": period_label(tf, prev_keys[-1]) if prev_keys else None,
+                      "prev2": period_label(tf, prev_keys[-2]) if len(prev_keys) > 1 else None}
     return out, labels
+
+
+def compute_breakouts(df: pd.DataFrame) -> dict:
+    """Yearly Camarilla breakout tracker (daily closes, split-adjusted prices).
+
+    For the year in progress (levels from last year's H/L/C) and for last year (levels from the year before):
+    the first session that closed above R3 and above R4, and the highest high from that session up to the latest
+    session (so a breakout late last year keeps counting its run-up into this year).
+    Returns symbol -> [r3_date, r3_max_high, r4_date, r4_max_high] * 2 (this year first, then last year);
+    dates as YYYY-MM-DD, None when the level was never closed above."""
+    latest = df["date"].max()
+    y_cur = latest.year
+    d = df[["symbol", "date", "high", "low", "close"]].copy()
+    d["year"] = d["date"].dt.year
+    ya = d.groupby(["symbol", "year"], sort=True).agg(h=("high", "max"), l=("low", "min"), c=("close", "last")).reset_index()
+    g = ya.groupby("symbol", sort=False)
+    ya["ph"], ya["pl"], ya["pc"] = g["h"].shift(1), g["l"].shift(1), g["c"].shift(1)
+    ya["r3"] = ya["pc"] + 1.1 * (ya["ph"] - ya["pl"]) / 4
+    ya["r4"] = ya["pc"] + 1.1 * (ya["ph"] - ya["pl"]) / 2
+    ya = ya[ya["year"] >= y_cur - 1].dropna(subset=["r4"])
+    d = d[d["year"] >= y_cur - 1].merge(ya[["symbol", "year", "r3", "r4"]], on=["symbol", "year"], how="inner")
+    d = d.sort_values(["symbol", "date"])
+    out: dict = {}
+    for lv in ("r3", "r4"):
+        above = d[d["close"] > d[lv]]
+        first = above.groupby(["symbol", "year"])["date"].min().rename("first").reset_index()
+        m = d[["symbol", "date", "high"]].merge(first, on="symbol", how="inner")   # all later sessions, any year
+        mx = m[m["date"] >= m["first"]].groupby(["symbol", "year"])["high"].max()
+        first = first.set_index(["symbol", "year"])["first"]
+        for (sym, yr), fdt in first.items():
+            slot = (0 if yr == y_cur else 4) + (0 if lv == "r3" else 2)
+            rec = out.setdefault(sym, [None] * 8)
+            rec[slot] = f"{pd.Timestamp(fdt):%Y-%m-%d}"
+            rec[slot + 1] = rnd(mx.get((sym, yr)))
+    return out
 
 
 def _rsi_parts(c: np.ndarray, n: int = 14) -> tuple[float | None, float | None]:
@@ -437,7 +478,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=str(ROOT / "data"))
     ap.add_argument("--out", default=str(ROOT / "site" / "data.js"))
-    ap.add_argument("--start", help="first date to keep, YYYY-MM-DD (default 1 Jan of previous year)")
+    ap.add_argument("--start", help="first date to read, YYYY-MM-DD (default 1 Jan two years before the newest session)")
     ap.add_argument("--now", help="pretend current IST time, e.g. 2026-11-20T20:00 (testing)")
     ap.add_argument("--no-download", action="store_true", help="do not contact NSE, use stored data")
     ap.add_argument("--no-fundamentals", action="store_true")
@@ -449,7 +490,11 @@ def main() -> int:
 
     now = (dt.datetime.fromisoformat(args.now).replace(tzinfo=IST) if args.now else dt.datetime.now(IST))
     today = now.date()
-    start = dt.date.fromisoformat(args.start) if args.start else dt.date(today.year - 1, 1, 1)
+    # The screener reads from 1 Jan two years before the newest stored session: the year in progress, the previous
+    # year (this year's levels) and the year before it ("Last period" levels and last year's breakout tracker).
+    # Basing it on the newest session rather than today keeps yearly levels available on 1 Jan before the first
+    # session of the new year is in the store (the old "today.year - 1" start left every yearly level empty then).
+    start = dt.date.fromisoformat(args.start) if args.start else dt.date(today.year - 2, 1, 1)
     # The store keeps ~5 years (from 1 Jan four years back): the Sector Rotation page reads two years and the
     # Swing Lab backtest reads all of it. The screener itself still only reads from `start`.
     keep_from = min(start, nse.store_start(today))
@@ -463,6 +508,10 @@ def main() -> int:
             log(f"pruned {pruned} file(s) older than {keep_from}")
     ref = load_reference(session, store.meta, offline=args.no_download)
 
+    if not args.start:
+        have_days = store.existing_dates()
+        if have_days:
+            start = dt.date(max(have_days).year - 2, 1, 1)
     raw = store.load(start)
     if raw.empty:
         log("ERROR: no NSE data in the store yet")
@@ -605,15 +654,20 @@ def main() -> int:
     piv = {}
     order = frame["sym"].tolist()
     for tf in TFS:
-        prev_df, cur_df = periods[tf]
+        prev_df, cur_df, prev2_df = periods[tf]
         arr = []
         for s in order:
             p = prev_df.loc[s] if s in prev_df.index else None
             q = cur_df.loc[s] if s in cur_df.index else None
+            r = prev2_df.loc[s] if s in prev2_df.index else None
+            # [prev O,H,L,C, current O,H,L, period-before-prev O,H,L,C]
             arr.append([None if p is None else rnd(p[k]) for k in "ohlc"] +
-                       [None if q is None else rnd(q[k]) for k in "ohl"])
+                       [None if q is None else rnd(q[k]) for k in "ohl"] +
+                       [None if r is None else rnd(r[k]) for k in "ohlc"])
         piv[tf] = arr
     closes = [stats.loc[s, "closes"] for s in order]
+    bk_all = compute_breakouts(df[df["symbol"].isin(keep)])
+    breakouts = [bk_all.get(s) for s in order]
 
     payload = {
         "meta": {
@@ -637,6 +691,7 @@ def main() -> int:
         "rows": rows,
         "piv": piv,
         "cl": closes,
+        "bk": breakouts,   # yearly Camarilla breakout tracker, see compute_breakouts()
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
