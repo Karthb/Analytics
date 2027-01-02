@@ -59,7 +59,8 @@ To refresh by hand at any time, use **Actions → Update screener data → Run w
 ## 2. Using the screener
 
 **Quick screens** (one click): Above R4 (breakout) · Between R3 & R4 · Between R2 & R3 · Near R3/R4 (±2%) ·
-Crossed above R4/R3 in last 5 days · Touched R4 this period · Above R5 · Between S3 & S4 · Below S3/S4.
+Crossed above R4/R3 in last 5 days · Touched R4 this period · Above R5 · Between S3 & S4 · Below S3/S4 ·
+Above last year's R4 · Between last year's R3 & R4.
 
 **Pivot levels panel**
 - **Type:** Camarilla (default), Traditional, Classic, Fibonacci, Woodie, DM. These are the same formulas as
@@ -67,8 +68,17 @@ Crossed above R4/R3 in last 5 days · Touched R4 this period · Above R5 · Betw
 - **Period:** Yearly (default), Quarterly, Monthly, Weekly, Daily.
   *Your TradingView chart is on 1W with pivots on "Auto". On a weekly chart, Auto means **Yearly** levels,
   which is why the default here is Yearly.*
-- **Levels for:** *Current period* is exactly what the chart shows. *Next period* builds developing levels
-  from the period in progress, for example tomorrow's daily levels after today's close.
+- **Levels for:** *This period* is exactly what the chart shows (TradingView's current segment). Levels roll
+  over when a new period starts: on 1 January every stock's yearly levels switch to the new year's values, built
+  from last year's H/L/C, just like TradingView starts a new segment. *Last period* shows the levels that applied
+  during the previous period (TradingView's previous segment, e.g. the 2026 levels during 2027), so last year's
+  R4/R3 setups stay searchable. *Next period* builds developing levels from the period in progress, for example
+  tomorrow's daily levels after today's close.
+- **Round levels to tick size** (on by default): levels are shown rounded to the stock's NSE tick (₹0.01 below
+  ₹250, ₹0.05 up to ₹1,000, ₹0.10 up to ₹5,000 …), exactly as TradingView prints them (704.875 → 704.90).
+- **Yearly R4 breakout tracker** (*Columns* and the *Yearly R4 breakout* filters, plus a card in each stock's
+  detail panel): for this year's and last year's yearly Camarilla levels, the first session that closed above R4
+  and R3, days since, and the maximum run-up since (highest high ÷ level, like TradingView's ruler from the R4 line).
 - **Conditions:** build any rule you like, and combine several with *Match all / Any*.
   `[Price | Period high | Period low | Period open] [above | below | between | within ±% of | crossed above | crossed below] [R1…R5, S1…S5, P, prev-period High/Low/Close]`
 
@@ -80,6 +90,15 @@ Microcap 250 / outside Nifty 500), sector, F&O only, SME on/off, BE/BZ series on
 **Table:** click a header to sort. Use the level chips (R5 … PL) to choose which levels appear as columns.
 *Δ% vs* shows the distance from any level. **Columns** adds or removes any of the ~60 metrics, and
 **Export CSV** opens the list in Excel.
+
+**Can't find a stock?** Type its symbol or name in *Find a missing stock* above the table. It searches every
+stock whatever filters are on, says whether the stock is in your list, and opens its panel with a checklist of
+your filters: a ✗ marks the filter that hides it, with the stock's own numbers (for example "CMP 1,335.10 is below
+R2 1,480.30"). The Universe search box does the same for its matches: stocks that match the text but are hidden by
+another filter are listed above the table. The **Zones** row shows how many of the stocks that pass your other
+filters sit in each zone (> R5, R4–R5 … < S5); click a zone to list its stocks. At the start of a year, quarter or
+month nearly every stock is between S1 and R1, because Camarilla levels are built around the previous close. Use
+*Last* under "Levels for" to keep working with the previous period's levels.
 
 **Stock detail:** click any row. You get a Screener.in-style ratio card, the full level table for all
 5 periods (nearest level highlighted), and links to Screener.in, the TradingView chart and NSE.

@@ -73,7 +73,43 @@ main{min-width:0}
 .active-filters{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12px}
 .active-filters:empty{display:none}
 .af{background:var(--soft);border-radius:6px;padding:3px 8px;color:#344054}
-.tablewrap{overflow:auto;max-height:calc(100vh - 210px)}
+.tablewrap{overflow:auto;max-height:calc(100vh - 262px)}
+/* find any stock (ignores the filters) */
+.finder{position:relative;flex:0 1 250px;min-width:190px}
+.finder input{width:100%;padding:7px 10px;border-radius:8px}
+.findlist{display:none;position:absolute;left:0;top:calc(100% + 4px);width:min(480px,92vw);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(16,24,40,.18);z-index:30;overflow:hidden}
+.findlist.open{display:block}
+.fitem{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line);font-size:13px;line-height:1.45}
+.fitem .fl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fitem:last-child{border-bottom:0}
+.fitem:hover,.fitem.sel{background:var(--accent-soft)}
+.fitem .nm2{color:var(--muted);font-size:12px}
+.fitem .fin{display:block;color:var(--up);font-size:12px;font-weight:600}
+.fitem .fout{display:block;color:var(--warn);font-size:12px}
+.fnone{padding:12px;font-size:12.5px;color:var(--muted);line-height:1.45}
+/* zone counts */
+.zonebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12px}
+.zonebar:empty{display:none}
+.zchip{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;cursor:pointer;white-space:nowrap;color:#344054}
+.zchip b{margin-left:4px}
+.zchip:hover{border-color:var(--accent)}
+.zchip.zero{opacity:.45;cursor:default}
+.zchip.zero:hover{border-color:var(--line)}
+.zchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.zchip.hiR{background:#f1faf4}.zchip.loS{background:#fef5f5}.zchip.on.hiR,.zchip.on.loS{background:var(--accent)}
+.zonenote{flex-basis:100%;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:5px 9px;line-height:1.4}
+.hiddennote{padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;background:#fffdf5;line-height:1.6}
+.hiddennote:empty{display:none}
+.hiddennote a{font-weight:600;cursor:pointer}
+/* "is it in my list?" card in the stock panel */
+.why{padding:12px 16px;margin-bottom:14px}
+.why.no{border-color:#f6d9a8;background:#fffdf5}
+.why.yes{border-color:#bfe5cd;background:#f6fcf8}
+.why h4{margin:0 0 2px;font-size:15px}
+.whyrow{display:grid;grid-template-columns:20px 1fr;gap:6px;padding:5px 0;border-top:1px dashed var(--line);font-size:13px;line-height:1.4}
+.whyrow:first-of-type{border-top:0;margin-top:6px}
+.whyrow .ok{color:var(--up);font-weight:700}.whyrow .bad{color:var(--down);font-weight:700}
+.whyrow .d{color:var(--muted)}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
 th{position:sticky;top:0;background:#fafbfc;z-index:2;font-weight:600;color:#475467;cursor:pointer;user-select:none;font-size:12px}
@@ -196,13 +232,17 @@ code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12.5px}
   <div class="card">
     <div class="toolbar">
       <div class="count" id="count"></div>
+      <div class="finder"><input type="search" id="findBox" placeholder="Find a missing stock…" autocomplete="off" spellcheck="false"
+        title="Searches every stock in the screener, whatever filters are on, and tells you why a stock is not in your list">
+        <div class="findlist" id="findList"></div></div>
       <div class="spacer"></div>
       <span class="sub">Level columns</span>
       <div class="chips" id="lvlChips"></div>
-      <span class="sub">Δ% vs</span>
-      <select id="distLvl" style="width:auto"></select>
+      <span class="sub" style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap">Δ% vs <select id="distLvl" style="width:auto"></select></span>
     </div>
     <div class="active-filters" id="activeFilters"></div>
+    <div class="zonebar" id="zoneBar"></div>
+    <div class="hiddennote" id="hiddenNote"></div>
     <div class="tablewrap" id="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
       <div class="more" id="more"></div></div>
   </div>
@@ -346,10 +386,11 @@ function inIndex(o, v){
 }
 const DEFAULT_STATE = () => ({type:"Camarilla",tf:"Y",basis:"cur",tick:true,match:"all",
   conds:[{s:"cmp",op:"above",a:"R4",b:"R5",pct:2,n:5}], q:"",index:"",sector:"",fo:false,sme:false,bebz:true,stale:true,
-  ranges:{}, sort:{k:"mcap",d:-1}, cols:DEFAULT_COLS.slice(), lvl:["R2","R3","R4"], dist:"R4"});
+  ranges:{}, sort:{k:"mcap",d:-1}, cols:DEFAULT_COLS.slice(), lvl:["R2","R3","R4"], dist:"R4", zone:null});
 
 /* ------------------------------------------------------------------ state */
 let D = null, ROWS = [], VIEW = [], LIMIT = 300;
+let ZONES = new Map(), POOL_N = 0;   // zone counts of the stocks that pass every filter except the level ones
 let PIV = null, PER = null, LATEST = null, OPEN_I = null;   // pivot inputs / period labels / latest session, after live prices
 let S = loadState();
 const $ = id => document.getElementById(id);
@@ -365,6 +406,7 @@ function loadState(){
   if (!TF_NAMES[s.tf]) s.tf = "Y";
   if (!["cur","prev","next"].includes(s.basis)) s.basis = "cur";
   if (typeof s.tick !== "boolean") s.tick = true;
+  if (typeof s.zone !== "string" || !s.zone) s.zone = null;
   return s;
 }
 function saveState(){
@@ -707,32 +749,151 @@ function testCond(o, c){
   }
   return true;
 }
-function applyFilters(keep){   // keep = live refresh: keep "Show all" and scroll as they are
+// Every filter that is switched on. The table, the zone counts and the "why is this stock not in my list"
+// check all use this one list, so they cannot disagree. lvl = a pivot-level filter (conditions, zone).
+function filterList(){
+  const F = [], has = x => x !== "" && x != null;
   const q = S.q.trim().toUpperCase();
+  if (q) F.push({id:"q", label:`Search “${S.q.trim()}”`, test:o => o.sym.includes(q) || (o.name || "").toUpperCase().includes(q),
+    why:(o, ok) => ok ? "matches" : "the symbol and company name do not contain it; clear the search box under Universe"});
+  if (!S.sme) F.push({id:"sme", label:"SME stocks left out", test:o => !o.sme,
+    why:(o, ok) => ok ? "not an SME stock" : "it is an SME-platform stock; tick “Include SME stocks”"});
+  if (!S.bebz) F.push({id:"bebz", label:"BE / BZ series left out", test:o => !(o.series === "BE" || o.series === "BZ"),
+    why:(o, ok) => ok ? `series ${o.series}` : `it trades in the ${o.series} series; tick “Include BE / BZ series”`});
+  if (S.stale) F.push({id:"stale", label:"Traded on the latest day", test:o => !o.stale,
+    why:(o, ok) => ok ? fmtDate(o.last) : `last traded ${fmtDate(o.last)}, the latest session is ${fmtDate(LATEST)}; untick “Hide stocks not traded on latest day”`});
+  if (S.fo) F.push({id:"fo", label:"F&O stocks only", test:o => !!o.fo,
+    why:(o, ok) => ok ? "in the F&O segment" : "not in the F&O segment; untick “F&O stocks only”"});
+  if (S.index) F.push({id:"index", label:"Index: " + ((INDEXES.find(x => x[0] === S.index) || [])[1] || S.index), test:o => inIndex(o, S.index),
+    why:(o, ok) => `it is in ${o.idx ? o.idx.replace(/,/g, ", ") : "no Nifty size index"}`});
+  if (S.sector) F.push({id:"sector", label:"Sector: " + S.sector, test:o => o.sector === S.sector,
+    why:(o, ok) => `its sector is ${o.sector || "not known"}`});
+  for (const [k, v] of Object.entries(S.ranges)){
+    if (!v || !(has(v[0]) || has(v[1]))) continue;
+    const [mn, mx] = v, name = FIELD[k]?.l || k;
+    F.push({id:"r:" + k, label:`${name} ${has(mn) && has(mx) ? `${mn} – ${mx}` : has(mn) ? `≥ ${mn}` : `≤ ${mx}`}`,
+      test:o => { const x = o[k]; if (x == null) return false; if (has(mn) && x < +mn) return false; if (has(mx) && x > +mx) return false; return true; },
+      why:(o, ok) => o[k] == null ? "no value for this stock, so it cannot pass a min/max filter" : `it is ${fval(k, o[k])}`});
+  }
   const conds = S.conds.filter(c => c.a);
-  const rng = Object.entries(S.ranges).filter(([k,v]) => v && (v[0] !== "" && v[0] != null || v[1] !== "" && v[1] != null));
-  VIEW = ROWS.filter(o => {
-    if (q && !(o.sym.includes(q) || (o.name || "").toUpperCase().includes(q))) return false;
-    if (!S.sme && o.sme) return false;
-    if (!S.bebz && (o.series === "BE" || o.series === "BZ")) return false;
-    if (S.stale && o.stale) return false;
-    if (S.fo && !o.fo) return false;
-    if (S.index && !inIndex(o, S.index)) return false;
-    if (S.sector && o.sector !== S.sector) return false;
-    for (const [k,[mn,mx]] of rng){
-      const v = o[k];
-      if (v == null) return false;
-      if (mn !== "" && mn != null && v < +mn) return false;
-      if (mx !== "" && mx != null && v > +mx) return false;
-    }
-    if (conds.length){
-      const res = conds.map(c => testCond(o, c));
-      if (S.match === "all" ? !res.every(Boolean) : !res.some(Boolean)) return false;
-    }
-    return true;
-  });
-  sortView(); if (!keep) LIMIT = 300; renderTable(); renderActive(); saveState();
+  if (conds.length) F.push({id:"conds", lvl:true, label:conds.map(condText).join(S.match === "all" ? " and " : " or "),
+    parts:conds, any:S.match !== "all",
+    test:o => { const res = conds.map(c => testCond(o, c)); return S.match === "all" ? res.every(Boolean) : res.some(Boolean); }});
+  if (S.zone) F.push({id:"zone", lvl:true, label:"Zone " + S.zone, test:o => o.zone === S.zone,
+    why:(o, ok) => ok ? "CMP is in this zone" : `CMP ${pnum(o.close)} is in zone ${o.zone === "–" ? "“no levels”" : o.zone}`});
+  return F;
 }
+const fval = (k, v) => { const f = FIELD[k]?.f;   // a field's value in plain text
+  return typeof v !== "number" ? (f === "date" ? fmtDate(v) : String(v)) : (f === "cr" || f === "int") ? Math.round(v).toLocaleString("en-IN") : (+v.toFixed(2)).toLocaleString("en-IN"); };
+const findRank = (o, t) => o.sym === t ? 0 : o.sym.startsWith(t) ? 1 : o.sym.includes(t) ? 2 : (o.name || "").toUpperCase().includes(t) ? 3 : 9;
+const pnum = x => x == null || !isFinite(x) ? "–" : x.toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2});
+// plain-words result of one level condition for one stock (same rules as testCond)
+function condWhy(o, c){
+  const subj = c.s === "cmp" ? "CMP" : subjLabel(c.s);
+  if (!o.L) return `no ${TF_NAMES[S.tf].toLowerCase()} levels for ${basisText()}: the stock needs a complete earlier period (recently listed?)`;
+  const A = o.L[c.a], v = subjVal(o, c.s);
+  if (A == null || !isFinite(A)) return `level ${c.a} is not available`;
+  if (v == null) return `${subj} is not available for this period yet`;
+  const need = x => { const g = (x / v - 1) * 100; return `${g >= 0 ? "+" : ""}${g.toFixed(1)}% from here`; };
+  switch (c.op){
+    case "above": return v > A ? `${subj} ${pnum(v)} is above ${c.a} ${pnum(A)}` : `${subj} ${pnum(v)} is below ${c.a} ${pnum(A)} (${c.a} is ${need(A)})`;
+    case "below": return v < A ? `${subj} ${pnum(v)} is below ${c.a} ${pnum(A)}` : `${subj} ${pnum(v)} is above ${c.a} ${pnum(A)} (${c.a} is ${need(A)})`;
+    case "between": {
+      const B = o.L[c.b]; if (B == null) return `level ${c.b} is not available`;
+      const lo = A <= B ? [c.a, A] : [c.b, B], hi = A <= B ? [c.b, B] : [c.a, A];
+      if (v < lo[1]) return `${subj} ${pnum(v)} is below ${lo[0]} ${pnum(lo[1])} (${lo[0]} is ${need(lo[1])})`;
+      if (v > hi[1]) return `${subj} ${pnum(v)} is above ${hi[0]} ${pnum(hi[1])}`;
+      return `${subj} ${pnum(v)} is between ${lo[0]} ${pnum(lo[1])} and ${hi[0]} ${pnum(hi[1])}`;
+    }
+    case "near": { const d = Math.abs(v / A - 1) * 100; return `${subj} ${pnum(v)} is ${d.toFixed(1)}% away from ${c.a} ${pnum(A)} (limit ±${+c.pct || 0}%)`; }
+    case "xup": case "xdown": {
+      const n = Math.max(1, Math.min(10, +c.n || 5)), prior = o.cl.slice(-1 - n, -1), up = c.op === "xup";
+      if (up ? !(o.close > A) : !(o.close < A)) return `the close ${pnum(o.close)} is not ${up ? "above" : "below"} ${c.a} ${pnum(A)}`;
+      if (!prior.some(x => up ? x <= A : x >= A)) return `the close was already ${up ? "above" : "below"} ${c.a} ${pnum(A)} on each of the previous ${n} sessions (no fresh cross)`;
+      return `closed ${up ? "above" : "below"} ${c.a} ${pnum(A)} within the last ${n} sessions`;
+    }
+  }
+  return "";
+}
+// One line per active filter for a stock: does it pass, and the stock's own numbers.
+function explainStock(o){
+  const out = [];
+  for (const f of filterList()){
+    if (f.parts){
+      const ok = f.test(o);
+      f.parts.forEach(c => out.push({label:condText(c), ok:testCond(o, c), detail:condWhy(o, c), group:f.any ? ok : null}));
+    } else { const ok = f.test(o); out.push({label:f.label, ok, detail:f.why(o, ok), group:null}); }
+  }
+  return out;
+}
+const inList = o => filterList().every(f => f.test(o));
+function applyFilters(keep){   // keep = live refresh: keep "Show all" and scroll as they are
+  const F = filterList(), base = F.filter(f => !f.lvl), lvl = F.filter(f => f.lvl);
+  const pool = ROWS.filter(o => base.every(f => f.test(o)));   // passes everything except the pivot-level filters
+  ZONES = new Map(); for (const o of pool) ZONES.set(o.zone, (ZONES.get(o.zone) || 0) + 1);
+  POOL_N = pool.length;
+  VIEW = lvl.length ? pool.filter(o => lvl.every(f => f.test(o))) : pool;
+  sortView(); if (!keep) LIMIT = 300; renderTable(); renderActive(); renderZoneBar(); renderHidden(F); saveState();
+  if ($("findList").classList.contains("open")) renderFind();
+}
+
+/* ------------------------------------------------------------------ zone counts, hidden matches, stock finder */
+function zoneOrder(){   // every zone of the chosen pivot type, top to bottom
+  const names = TYPES[S.type].levels.filter(n => n !== "P" || TYPES[S.type].zoneP);   // R5 … S5
+  const z = ["> " + names[0]];
+  for (let i = 0; i < names.length - 1; i++) z.push(names[i + 1] + "–" + names[i]);
+  z.push("< " + names[names.length - 1]);
+  return z;
+}
+const zoneCls = z => /^(> R|R[3-9]–)/.test(z) ? "hiR" : /^(< S|S[3-9]–)/.test(z) ? "loS" : "";   // same colouring as the Zone column
+function periodAgeNote(){   // early in a new year / quarter / month almost every stock is still between S1 and R1
+  if (S.basis !== "cur" || S.type !== "Camarilla" || !LATEST || !PER[S.tf]) return "";   // Camarilla levels are centred on the previous close
+  const [y, m, d] = LATEST.split("-").map(Number);
+  let day, len, unit;
+  if (S.tf === "Y"){ day = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 864e5) + 1; len = 365; unit = "year"; }
+  else if (S.tf === "Q"){ const q0 = Math.floor((m - 1) / 3) * 3; day = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, q0, 1)) / 864e5) + 1; len = 91; unit = "quarter"; }
+  else if (S.tf === "M"){ day = d; len = 30; unit = "month"; }
+  else return "";
+  if (day / len > 0.12) return "";
+  const p = PER[S.tf];
+  const prev = esc(p.prev ?? "the previous " + unit);
+  return `<div class="zonenote"><b>${esc(p.cur)} is ${day === 1 ? "1 day" : day + " days"} old.</b> Levels were reset from ${prev}'s high, low and close. Every stock starts the ${unit} at that close, between S1 and R1, so the R2 to R4 lists fill up as the ${unit} goes on. For ${prev}'s levels choose <b>Last</b> under “Levels for”.</div>`;
+}
+function renderZoneBar(){
+  const el = $("zoneBar"); if (!D){ el.innerHTML = ""; return; }
+  const order = zoneOrder(), extra = [...ZONES.keys()].filter(z => z !== "–" && !order.includes(z));
+  const chip = (z, label) => { const n = ZONES.get(z) || 0;
+    return `<span class="zchip ${zoneCls(z)} ${n ? "" : "zero"} ${S.zone === z ? "on" : ""}" data-z="${esc(z)}" title="${n ? (S.zone === z ? "Click to clear this zone filter" : "Click to list these " + n + " stocks") : "No stock here"}">${esc(label || z)}<b>${n.toLocaleString("en-IN")}</b></span>`; };
+  el.innerHTML = `<span class="sub" title="Counts use every filter except the level conditions, so they show where your stocks are before a level screen is applied.">Zones · <b>${POOL_N.toLocaleString("en-IN")}</b> stocks pass your other filters:</span>`
+    + order.concat(extra).map(z => chip(z)).join("") + (ZONES.get("–") || S.zone === "–" ? chip("–", "No levels") : "") + periodAgeNote();
+}
+function renderHidden(F){   // stocks that match the Universe search box but are hidden by another filter
+  const el = $("hiddenNote"), fq = F.find(f => f.id === "q");
+  if (!fq){ el.innerHTML = ""; return; }
+  const rest = F.filter(f => f.id !== "q"), hid = [];
+  for (const o of ROWS){ if (!fq.test(o)) continue; const bad = rest.find(f => !f.test(o)); if (bad) hid.push([o, bad]); }
+  if (!hid.length){ el.innerHTML = ""; return; }
+  const t = S.q.trim().toUpperCase();
+  hid.sort((a, b) => findRank(a[0], t) - findRank(b[0], t) || (b[0].mcap || 0) - (a[0].mcap || 0));
+  el.innerHTML = `<b>${hid.length}</b> more ${hid.length === 1 ? "stock matches" : "stocks match"} “${esc(S.q.trim())}” but ${hid.length === 1 ? "is" : "are"} hidden by your filters: `
+    + hid.slice(0, 10).map(([o, f]) => `<a data-i="${o.i}" title="${esc(o.name)}">${esc(o.sym)}</a> <span class="sub">(${esc(f.label)})</span>`).join(" · ")
+    + (hid.length > 10 ? ` · <span class="sub">+${hid.length - 10} more</span>` : "") + ` <span class="sub">— click a name to see why.</span>`;
+}
+let FIND_HITS = [], FIND_T = null;
+function renderFind(){
+  clearTimeout(FIND_T);   // a pending close from an earlier blur must not shut a list that was reopened
+  const box = $("findList"), raw = $("findBox").value.trim(), t = raw.toUpperCase();
+  if (!t || !D){ box.classList.remove("open"); box.innerHTML = ""; FIND_HITS = []; return; }
+  FIND_HITS = ROWS.map(o => [findRank(o, t), o]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || (b[1].mcap || 0) - (a[1].mcap || 0)).slice(0, 8).map(x => x[1]);
+  const F = filterList();
+  box.innerHTML = FIND_HITS.length ? FIND_HITS.map((o, j) => {
+      const bad = F.find(f => !f.test(o));
+      return `<div class="fitem ${j ? "" : "sel"}" data-i="${o.i}"><span class="fl"><b>${esc(o.sym)}</b> <span class="nm2">${esc(o.name)}</span></span>`
+        + (bad ? `<span class="fout">✗ not in your list: ${esc(bad.label.length > 60 ? bad.label.slice(0, 58) + "…" : bad.label)}</span>` : `<span class="fin">✓ in your list</span>`) + `</div>`; }).join("")
+    : `<div class="fnone">No stock in the screener matches “${esc(raw)}”. It covers NSE equities (EQ, BE, BZ and SME series) that traded in the last 60 days; ETFs, bonds, rights entitlements and BSE-only stocks are left out. Try the NSE symbol, for example ACE or BSE.</div>`;
+  box.classList.add("open");
+}
+function pickFind(i){ const o = ROWS[+i]; if (!o) return; $("findList").classList.remove("open"); $("findBox").blur(); openDetail(o); }
 function sortView(){
   const {k, d} = S.sort;
   const get = k === "zone" ? (o => o.zr) : k.startsWith("L:") ? (o => o.L ? o.L[k.slice(2)] : null) : (o => o[k]);
@@ -793,6 +954,7 @@ function renderActive(){
   const a = [];
   a.push(`${S.type} · ${TF_NAMES[S.tf]} · ${basisText()}${S.tick ? "" : " · exact (not tick-rounded)"}`);
   S.conds.filter(c=>c.a).forEach(c => a.push(condText(c)));
+  if (S.zone) a.push("Zone " + (S.zone === "–" ? "no levels" : S.zone));
   if (S.index) a.push(INDEXES.find(x=>x[0]===S.index)[1]);
   if (S.sector) a.push(S.sector);
   if (S.fo) a.push("F&O only");
@@ -834,7 +996,7 @@ function renderConds(){
           : `<span></span>`}
         <button class="x" data-del="${i}" title="Remove">×</button>
       </div>
-    </div>`).join("") || '<div class="sub" style="margin-bottom:8px">No level conditions – showing all stocks.</div>';
+    </div>`).join("") || `<div class="sub" style="margin-bottom:8px">${S.zone ? "No level conditions – zone " + esc(S.zone === "–" ? "“no levels”" : S.zone) + " is selected in the zone counts above the table (click it again to clear)." : "No level conditions – showing all stocks."}</div>`;
   document.querySelectorAll("#presets .chip").forEach(ch => {
     const p = PRESETS.find(x=>x.id===ch.dataset.id);
     ch.classList.toggle("on", S.conds.length===1 && p.conds.length===1 && sameCond(S.conds[0], p.conds[0])
@@ -902,6 +1064,7 @@ function wire(){
   $("presets").addEventListener("click", e => {
     const ch = e.target.closest(".chip"); if (!ch) return;
     const p = PRESETS.find(x=>x.id===ch.dataset.id);
+    S.zone = null;
     S.conds = p.conds.map(c => Object.assign({b:"R5",pct:2,n:5}, c));
     const need = p.conds.map(c=>c.a).concat(p.conds.map(c=>c.b).filter(Boolean));
     if (need.some(n => !TYPES[S.type].levels.includes(n))) { S.type = "Camarilla"; $("pivType").value = "Camarilla"; renderLevelChips(); }
@@ -910,7 +1073,7 @@ function wire(){
     S.dist = p.conds[0].a; renderLevelChips();
     renderConds(); renderPeriodNote(); recompute();
   });
-  $("pivType").onchange = e => { S.type = e.target.value; S.lvl = S.lvl.filter(n => TYPES[S.type].levels.includes(n) || n==="PH"||n==="PL");
+  $("pivType").onchange = e => { S.type = e.target.value; S.zone = null; S.lvl = S.lvl.filter(n => TYPES[S.type].levels.includes(n) || n==="PH"||n==="PL");
     if (!TYPES[S.type].levels.includes(S.dist)) S.dist = TYPES[S.type].levels[0];
     renderConds(); renderLevelChips(); recompute(); };
   $("tf").onchange = e => { S.tf = e.target.value; renderPeriodNote(); recompute(); };
@@ -959,10 +1122,45 @@ function wire(){
   $("overlay").onclick = closeAll;
   $("mclose").onclick = closeAll;
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
+  // zone counts: click a zone to list its stocks (replaces the level conditions), click again to clear
+  $("zoneBar").addEventListener("click", e => { const ch = e.target.closest(".zchip"); if (!ch || ch.classList.contains("zero")) return;
+    const z = ch.dataset.z; S.zone = S.zone === z ? null : z; if (S.zone) S.conds = [];
+    renderConds(); applyFilters(); });
+  $("hiddenNote").addEventListener("click", e => { const a = e.target.closest("a[data-i]"); if (a) openDetail(ROWS[+a.dataset.i]); });
+  // find any stock, whatever the filters
+  $("findBox").addEventListener("input", renderFind);
+  $("findBox").addEventListener("focus", renderFind);
+  $("findBox").addEventListener("blur", () => { clearTimeout(FIND_T); FIND_T = setTimeout(() => $("findList").classList.remove("open"), 180); });
+  $("findBox").addEventListener("keydown", e => {
+    const items = [...document.querySelectorAll("#findList .fitem")]; let k = items.findIndex(x => x.classList.contains("sel"));
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){ if (!items.length) return; e.preventDefault();
+      items[k]?.classList.remove("sel"); k = (k + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; items[k].classList.add("sel"); }
+    else if (e.key === "Enter" && items.length){ e.preventDefault(); pickFind(items[Math.max(k, 0)].dataset.i); }
+    else if (e.key === "Escape"){ e.stopPropagation(); $("findList").classList.remove("open"); $("findBox").blur(); }
+  });
+  $("findList").addEventListener("mousedown", e => { const it = e.target.closest(".fitem"); if (it){ e.preventDefault(); pickFind(it.dataset.i); } });
 }
 function closeAll(){ ["side","drawer","modal","overlay"].forEach(id => $(id).classList.remove("open")); OPEN_I = null; }
 
 /* ------------------------------------------------------------------ detail drawer */
+function whyCard(o){   // is this stock in the list on screen, and if not, which filter hides it
+  const ex = explainStock(o), groupAny = ex.some(e => e.group != null);
+  const row = e => { const ok = e.group != null ? (e.ok || e.group) : e.ok;   // "match any": one passing condition is enough
+    return `<div class="whyrow"><span class="${e.ok ? "ok" : ok ? "d" : "bad"}">${e.ok ? "✓" : ok ? "–" : "✗"}</span><span><b>${esc(e.label)}</b> <span class="d">— ${esc(e.detail)}</span></span></div>`; };
+  const fails = ex.filter(e => e.group != null ? !(e.ok || e.group) : !e.ok), yes = inList(o);
+  // where the price sits on the chosen levels, and on the other period's levels for comparison
+  const other = S.basis === "prev" ? "cur" : "prev", oz = zoneOf(o.close, levelsFor(o, S.type, S.tf, other), S.type), pr = PER[S.tf] || {};
+  const zn = (z, cls) => `<span class="zone ${cls}">${esc(z === "–" ? "no levels" : z)}</span>`;
+  const where = `${esc(S.type)} · ${esc(TF_NAMES[S.tf])} · CMP ${pnum(o.close)} · <b>${esc(basisText())}</b>: zone ${zn(o.zone, o.zcls)}`
+    + (S.basis === "next" || (other === "prev" && !hasPrev2()) ? "" : ` · ${other === "prev" ? "last period (" + esc(pr.prev ?? "–") + ")" : "this period (" + esc(pr.cur ?? "–") + ")"}: zone ${zn(oz.z, oz.cls)}`);
+  const head = yes ? "✓ In your current list" : "✗ Not in your current list";
+  const tail = !ex.length ? "No filters are on, so every stock is listed."
+    : yes ? (groupAny ? "It passes your filters (with “Any”, one level condition is enough)." : "It passes every filter that is on.")
+    : `${fails.length} of ${ex.length} ${ex.length === 1 ? "filter" : "filters"} ${fails.length === 1 ? "hides" : "hide"} it. Change or remove the ✗ ${fails.length === 1 ? "filter" : "filters"} and it will appear in the table.`;
+  return `<div class="card why ${yes ? "yes" : "no"}"><h4>${head}</h4><div class="sub">${where}</div>
+      ${[...ex].sort((a, b) => (a.ok ? 1 : 0) - (b.ok ? 1 : 0)).map(row).join("")}
+      <div class="sub" style="margin-top:8px">${tail}</div></div>`;
+}
 function openDetail(o){
   OPEN_I = o.i;
   const r = (l, v, f, unit="") => `<div class="ratio"><span>${l}</span><span>${fmt(v, f)}${v!=null&&unit?` <span class="sub">${unit}</span>`:""}</span></div>`;
@@ -1020,6 +1218,7 @@ function openDetail(o){
       </div>
     </div>
     <div class="dbody">
+      ${whyCard(o)}
       <div class="card"><div class="ratios">${ratios}</div></div>
       <div class="sub" style="margin:8px 2px 18px">${esc(o.sector||"")}${o.industry?" · "+esc(o.industry):""}${o.next_res?" · Next results ~"+fmtDate(o.next_res):""}${o.ca?" · Price history adjusted for: "+esc(o.ca):""}</div>
       ${setup}
@@ -1061,6 +1260,7 @@ function openHelp(){
     <p><b>Conditions.</b> "Crossed above R4 (N days)" = today's close is above R4 and at least one of the previous N closes was at or below it. "Period high so far" lets you find stocks that touched a level intraday during the period even if they closed back below.</p>
     <p><b>Splits &amp; bonuses.</b> History is adjusted using NSE's daily share count (MCAP file) so yearly highs/lows match TradingView's adjusted charts.</p>
     <p><b>Fundamentals</b> (P/E, ROCE, ROE, growth, Piotroski…) come from TradingView's screener feed in one request; definitions can differ slightly from Screener.in. Not available from free sources: pledged %, 3/5-year EPS growth, ROE 5-yr variance. Market cap = NSE share count × price. P/E = price ÷ TTM EPS. Industry P/E = median P/E of profitable stocks in the same industry.</p>
+    <p><b>Can't find a stock?</b> Type its symbol or name in <i>Find any stock</i> above the table. It searches every stock whatever filters are on, says whether the stock is in your list, and opens its panel with a checklist of your filters: a ✗ marks the filter that hides it, with the stock's own numbers (for example "CMP 1,335.10 is below R2 1,480.30"). The <i>Zones</i> row shows how many of the stocks that pass your other filters sit in each zone; click a zone to list them. At the start of a year, quarter or month nearly every stock is between S1 and R1, because the new levels are built around the previous close; use <i>Last</i> under "Levels for" to keep working with the previous period's levels. Charts that show only P, R3, R4 and S4 still have R1 and R2 in between.</p>
     <p><b>Tips.</b> Click a column header to sort, a row for full detail, <i>Columns</i> to add metrics, <i>Export CSV</i> to take the list to Excel. Your filters are saved in the page link — bookmark it to keep a screen.</p>
     <p class="sub">For research only — not investment advice. Verify levels on your chart before trading.</p>`;
   $("modal").classList.add("open"); $("overlay").classList.add("open");
